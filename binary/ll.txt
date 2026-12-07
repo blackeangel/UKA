@@ -1,0 +1,3 @@
+0+1 records in
+0+1 records out
+33554432 bytes (32.0MB) copied, 0.112658 seconds, 284.0MB/s

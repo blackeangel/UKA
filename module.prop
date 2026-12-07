@@ -1,7 +1,6 @@
 id=UKA
 name=Unpacker Kitchen for Android (UKA)
-version=V5.27
-versionCode=527
+version=5.39 64-bit only
+versionCode=539
 author=kory-vadim
-description=Kitchen for unpacking, assembling and converting ROM files
-updateJson=https://raw.githubusercontent.com/blackeangel/UKA/main/update.json
+description=UKA 5.39 ARM64 | Magisk, KernelSU, APatch | RU EN DE UK

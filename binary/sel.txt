@@ -1,0 +1,9 @@
+mdm9640-sysfs.new.ubi
+mdm9640-sysfs.ubi
+sdxprairie-sysfs.ubi.img
+sdxprairie-sysfs.ubi_2.img
+sdxprairie-sysfs.ubi_2.new.img
+system.img
+vendor_a_erofs_crypto.img
+vendor_a_erofs_crypto.raw.img
+vendor_erofs.raw.img
