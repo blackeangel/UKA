@@ -105,12 +105,6 @@ if [ -f "$file" ]; then
  echo ".....Распаковка ${file}..."
  echo
  
- if [ ! -z "$(getprop ro.product.cpu.abilist64)" ]; then
- mkfs="mkfs.erofs"
- else
- mkfs="mkfs.erofs32"
- fi
- 
 unf2fs "$file" > "$r_name"_unconf.log 2>&1
  #if [ $(echo $?) -eq "0" ]; then
 #rm -rf "$r_name"
@@ -148,12 +142,10 @@ if [ $(echo $?) -eq "0" -a ! -s config/exception.log ]; then
   echo make_ext4fs -s -J -T -1 -S ./file_contexts -C ./fs_config -l "$size_basic" -a /"$r_name" '$outdir'/"$r_name".new.img $r_name > "$config"/"$r_name"_pack_sparse.sh
  
 
- arger="$(echo "$line_pack" | busybox awk -F":" '{ print $2 }' | busybox awk -F"--mount-point" '{ print $1 }' | busybox sed 's!^ *!!')"
 
 
- echo "$mkfs" -E^xattr-name-filter "$arger" --mount-point=/"$r_name" --product-out=./ --fs-config-file=./"$config"/"$r_name"_fs_config --file-contexts=./"$config"/"$r_name"_file_contexts '$outdir'/"$r_name".new.img ./"$r_name" > "$config"/"$r_name"_pack_erofs.sh
+ echo mkfs.erofs -E^xattr-name-filter --mount-point=/"$r_name" --product-out=./ --fs-config-file=./"$config"/"$r_name"_fs_config --file-contexts=./"$config"/"$r_name"_file_contexts '$outdir'/"$r_name".new.img ./"$r_name" > "$config"/"$r_name"_pack_erofs.sh
  
- #busybox cat "$config"/"$r_name"_fs_options | busybox awk '/Filesystem UUID:/ { print $3 }' > "$config"/"$r_name"_uuid.txt
 
 
 
@@ -276,7 +268,7 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
  
 busybox cat "$base_dir"/"$config"/"$r_name"_f.txt | busybox grep "_d$" | busybox sed 's!_d$!!' | while read x; do
 x="$(echo "$x" | busybox sed 's!\.!\\\\.!g')"
-busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox grep "^/$x " | busybox grep -v "/ " | busybox awk '{ print $1"(/.*)?"" "$2 }2'
+busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox grep "^/$x " | busybox grep -v "/ " | busybox awk '{ o=$0; c=$NF; $NF=""; sub(/ +$/,""); print $0"(/.*)? "c; print o }'
 done >> "$base_dir"/"$config"/"$r_name"_file_contexts
 busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox sort -u > "$base_dir"/"$config"/a.txt && busybox mv -f "$base_dir"/"$config"/a.txt "$base_dir"/"$config"/"$r_name"_file_contexts
 
@@ -384,11 +376,10 @@ else
 echo
 echo -e "     \033[31;47;1m ...error: Ошибка при распаковке!\033[0m"
 echo
- busybox rm -rf "$config" config/"$r_name"_fs_config config/"$r_name"_file_contexts config/"$r_name"_fs_options
+ busybox rm -rf "$config" config/"$r_name"_fs_config config/"$r_name"_file_contexts
 fi
 else
 echo
 echo ".....Образа "$file", нет в папке: $UKA_WORK/UnpackerSystem."
 echo
  fi
- 

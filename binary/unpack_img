@@ -535,12 +535,7 @@ conf_clean
 
 conf_ext_erof()
 {
-if [ ! -z "$(getprop ro.product.cpu.abilist64)" ]; then
- mkfs="mkfs.erofs"
- else
- mkfs="mkfs.erofs32"
- fi
-echo "$mkfs" -zlz4hc,1 -E^xattr-name-filter -T"$(busybox cat "$config"/"$r_name"_time.txt)" -U"$(busybox cat "$config"/"$r_name"_uuid.txt)" --mount-point=/'${pack_d}' --product-out=./ --fs-config-file=./'$config'/'${pack_d}'_fs_config --file-contexts=./'$config'/'${pack_d}'_file_contexts '$outdir'/'${pack_d}'.new.img ./'${pack_d}' '2>' ./'$config'/'${pack_d}'_pack_ext_erof.log > "$config"/"$r_name"_pack_erofs.sh
+echo mkfs.erofs -zlz4hc,1 -E^xattr-name-filter -T"$(busybox cat "$config"/"$r_name"_time.txt)" -U"$(busybox cat "$config"/"$r_name"_uuid.txt)" --mount-point=/'${pack_d}' --product-out=./ --fs-config-file=./'$config'/'${pack_d}'_fs_config --file-contexts=./'$config'/'${pack_d}'_file_contexts '$outdir'/'${pack_d}'.new.img ./'${pack_d}' '2>' ./'$config'/'${pack_d}'_pack_ext_erof.log > "$config"/"$r_name"_pack_erofs.sh
 return
 }
 conf_ext_erof

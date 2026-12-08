@@ -7,7 +7,7 @@
 # ============================================================================
 
 # Tools every flow depends on. A missing one means a wrong or incomplete install.
-UKA_CORE_TOOLS="busybox abr sdat2img img2sdat mkfs.erofs extract.erofs fsck.erofs dump.erofs avbtool lpmake lpunpack make_ext4fs simg2img img2simg e2fsdroid"
+UKA_CORE_TOOLS="busybox abr sdat-tools mkfs.erofs extract.erofs dump.erofs avbtool lpmake lpunpack make_ext4fs simg2img img2simg e2fsdroid"
 
 settings_work_folder() {
   echo

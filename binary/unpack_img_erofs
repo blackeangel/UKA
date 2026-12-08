@@ -20,6 +20,47 @@ opla=$(busybox hexdump -C -n 20000 "$file" | busybox grep -o "30 50 4c 41")
  erofs="$(busybox hexdump -C -n 2000 "$file" | busybox grep -o 'e2 e1 f5 e0')"
  sparse_super=$(busybox hexdump -C -n 20000 "$file" | grep -o "3a ff 26 ed")
 
+ # extract.erofs writes every path relative to the image root:
+ #     fs_config       /bin/sh 0 2000 0755        file_contexts   /bin/sh u:object_r:...
+ # The rest of UKA (space fix, a_atr, perm_fs, the ext4 pack scripts, mkfs.erofs
+ # --mount-point) wants the partition name in front: "name/bin/sh ..." and
+ # "/name/bin/sh ..."; the root entry stays "/ 0 0 0755" in fs_config and becomes
+ # "/name" in file_contexts. Done once, right after extraction.
+ erofs_to_uka_config()
+{
+ busybox sed -i -e '/^\/ /b' -e "s!^/!$1/!" "$2"
+ busybox sed -i -e "s!^/ !/$1 !" -e t -e "s!^/!/$1/!" "$3"
+}
+
+ # erofs_pack_options MKFS_OPTIONS_FILE IMAGE -> options for the repack command:
+ # what extract.erofs recorded (-z<alg> -C<pcluster> -T<time> -U<uuid>, ...) without
+ # the parts UKA writes itself (config files, mount point, output, source folder).
+ # An image that was built without the xattr name filter gets it switched off again,
+ # so that an untouched folder packs back to the very same bytes. If dump.erofs
+ # cannot tell, the filter stays off (what UKA always did).
+ erofs_pack_options()
+{
+ _eo_img="$2"
+ set -f
+ set -- $(busybox sed -n 's/^mkfs\.erofs options: *//p' "$1" | busybox head -1)
+ set +f
+ _eo_last=$(($# - 2))
+ _eo_i=0
+ _eo_out=""
+ for _eo_t in "$@"; do
+ _eo_i=$((_eo_i + 1))
+ [ "$_eo_i" -gt "$_eo_last" ] && break
+ case "$_eo_t" in
+ --fs-config-file=* | --file-contexts=* | --mount-point=* | --product-out=*) ;;
+ *) _eo_out="$_eo_out $_eo_t" ;;
+ esac
+ done
+ if ! dump.erofs -s "$_eo_img" 2> /dev/null | busybox grep -q "compatible features:.*xattr_filter"; then
+ _eo_out=" -E^xattr-name-filter$_eo_out"
+ fi
+ echo "${_eo_out# }"
+}
+
  gg()
 {
  cd $UKA_WORK/UnpackerSystem/erofs
@@ -38,7 +79,7 @@ opla=$(busybox hexdump -C -n 20000 "$file" | busybox grep -o "30 50 4c 41")
  done
 
 while read b; do
- u=$(busybox grep -o "$b" "$config"/"$r_name"_fs_config)
+ u=$(busybox grep -o "$b " "$config"/"$r_name"_fs_config)
  n=$(echo "$b" | busybox sed 's! !_!g')
 if [ ! -z "$u" ]; then
  busybox sed -i "s!$u!$n !" "$config"/"$r_name"_fs_config
@@ -105,23 +146,16 @@ if [ -f "$file" ]; then
  echo ".....Распаковка ${file}..."
  echo
  rm -f config/exception.log
- if [ ! -z "$(getprop ro.product.cpu.abilist64)" ]; then
- mkfs="mkfs.erofs"
- extract.erofs64 -x -f -i "$file" 1>/dev/null
- #fsck.erofs --force --extract="$r_name" "$file"
- 
- #extract.erofs64 -x --only-cfg -i "$file"
- 
- else
- mkfs="mkfs.erofs32"
- extract.erofs -x -f -i "$file" 1>/dev/null
- fi
+ # -o . : the folder is always ./<name> and the configs ./config/<name>_*
+ # (without -o an image called just "<name>" would be extracted to "<name>_img")
+ extract.erofs -x -f -s -i "$file" -o . 1>/dev/null
 
 if [ $(echo $?) -eq "0" -a ! -s config/exception.log ]; then
  mkdir -p "$config"
+ erofs_to_uka_config "$r_name" config/"$r_name"_fs_config config/"$r_name"_file_contexts
  busybox mv -f config/"$r_name"_file_contexts config/"$r_name"/"$r_name"_file_contexts
  busybox mv -f config/"$r_name"_fs_config config/"$r_name"/"$r_name"_fs_config
- busybox mv -f config/"$r_name"_fs_options config/"$r_name"/"$r_name"_fs_options
+ busybox mv -f config/"$r_name"_mkfs_options config/"$r_name"/"$r_name"_mkfs_options
  
   echo "$f_name" > $UKA_WORK/UnpackerSystem/erofs/"$config"/"$r_name"_name.txt
   
@@ -134,26 +168,11 @@ if [ $(echo $?) -eq "0" -a ! -s config/exception.log ]; then
   echo make_ext4fs -s -J -T -1 -S ./file_contexts -C ./fs_config -l "$size_basic" -a /"$r_name" '$outdir'/"$r_name".new.img $r_name > "$config"/"$r_name"_pack_sparse.sh
   
   
-#a="--fs-config-file=./"$config"/"$r_name"_fs_config"
-#b="--file-contexts=./"$config"/"$r_name"_file_contexts"
-#c='$outdir'/"$r_name".new.img
-#busybox cat "$config"/"$r_name"_fs_options | busybox grep "mkfs.erofs" | busybox awk -F "options:       " '{ print "mkfs.erofs"$2 }' | busybox awk -v a="$a" -v b="$b" -v c="$c" '{ print $1" "$2" "$3" "$4" "$5" "$6" "$7" "a" "b" "c" "$11}' > "$config"/"$r_name"_pack_erofs.sh
+ arger="$(erofs_pack_options "$config"/"$r_name"_mkfs_options "$file")"
 
-#busybox cat "$config"/"$r_name"_fs_options | busybox grep "mkfs.erofs" | busybox awk -F "options:" '{ print "mkfs.erofs"$2 }' | busybox awk -v a="--fs-config-file=./"$config"/"$r_name"_fs_config" -v b="--file-contexts=./"$config"/"$r_name"_file_contexts" -v c='$outdir'/"$r_name".new.img '{ print $1" "$2" -E^xattr-name-filter "$3$4" "$5$6" "$7" --product-out=./ "a" "b" "c" "$11}' > "$config"/"$r_name"_pack_erofs.sh
-
-
- line_pack="$(busybox cat "$config"/"$r_name"_fs_options | busybox grep "mkfs.erofs")"
+ echo mkfs.erofs "$arger" --mount-point=/"$r_name" --product-out=./ --fs-config-file=./"$config"/"$r_name"_fs_config --file-contexts=./"$config"/"$r_name"_file_contexts '$outdir'/"$r_name".new.img ./"$r_name" > "$config"/"$r_name"_pack_erofs.sh
  
-
- arger="$(echo "$line_pack" | busybox awk -F":" '{ print $2 }' | busybox awk -F"--mount-point" '{ print $1 }' | busybox sed 's!^ *!!')"
-
- #z="$(echo "$line_pack" | busybox awk '{ print $3 }')"
- #t="$(echo "$line_pack" | busybox awk '{ print $5 }')"
- #u="$(echo "$line_pack" | busybox awk '{ print $7 }')"
-
- echo "$mkfs" -E^xattr-name-filter "$arger" --mount-point=/"$r_name" --product-out=./ --fs-config-file=./"$config"/"$r_name"_fs_config --file-contexts=./"$config"/"$r_name"_file_contexts '$outdir'/"$r_name".new.img ./"$r_name" > "$config"/"$r_name"_pack_erofs.sh
- 
- busybox cat "$config"/"$r_name"_fs_options | busybox awk '/Filesystem UUID:/ { print $3 }' > "$config"/"$r_name"_uuid.txt
+ busybox awk '/Filesystem UUID:/ { print $3 }' "$config"/"$r_name"_mkfs_options > "$config"/"$r_name"_uuid.txt
 
 
 
@@ -276,7 +295,7 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
  
 busybox cat "$base_dir"/"$config"/"$r_name"_f.txt | busybox grep "_d$" | busybox sed 's!_d$!!' | while read x; do
 x="$(echo "$x" | busybox sed 's!\.!\\\\.!g')"
-busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox grep "^/$x " | busybox grep -v "/ " | busybox awk '{ print $1"(/.*)?"" "$2 }2'
+busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox grep "^/$x " | busybox grep -v "/ " | busybox awk '{ o=$0; c=$NF; $NF=""; sub(/ +$/,""); print $0"(/.*)? "c; print o }'
 done >> "$base_dir"/"$config"/"$r_name"_file_contexts
 busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox sort -u > "$base_dir"/"$config"/a.txt && busybox mv -f "$base_dir"/"$config"/a.txt "$base_dir"/"$config"/"$r_name"_file_contexts
 
@@ -385,11 +404,10 @@ echo
 echo -e "\033[31;47;1m ...error: Ошибка! Некорректное извлечение файлов
  Папка $UKA_WORK/UnpackerSystem/erofs/$r_name будет недоступна для сборки!             \033[0m"
 echo
- busybox rm -rf "$config" config/"$r_name"_fs_config config/"$r_name"_file_contexts config/"$r_name"_fs_options
+ busybox rm -rf "$config" config/"$r_name"_fs_config config/"$r_name"_file_contexts config/"$r_name"_mkfs_options
 fi
 else
 echo
 echo ".....Образа "$file", нет в папке: $UKA_WORK/UnpackerSystem."
 echo
  fi
- 
