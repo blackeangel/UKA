@@ -47,24 +47,24 @@ main_menu() {
       3)
         clear
 
-        my_new
+        menu_unpack_img
         break
         ;;
       4)
         clear
 
-        my10
+        menu_mount
         break
         ;;
       5)
         clear
-        my3
+        menu_unpack_dat
         break
         ;;
       6)
         clear
 
-        my_br
+        menu_unpack_br
         break
         ;;
       7) #Сборка .img начало +++++++++++++++++
@@ -72,40 +72,40 @@ main_menu() {
         dir=/data/local/binary
         cd /data/local/UnpackerSystem
 
-        my5
+        menu_build_img
         break
         ;;
         #Конец функции сборка .img
 
       8)
         clear
-        my6
+        menu_build_dat
         break
         ;;
       9)
         clear
-        my7
+        menu_build_br
         break
         ;;
       10)
         clear
-        my8
+        menu_convert
         break
         ;;
       11)
         clear
-        my2
+        menu_tools
         break
         ;;
       12)
         clear
-        my9
+        menu_clean
         break
         ;;
       13)
         clear
 
-        del_unpack
+        menu_uninstall
         break
         ;;
 

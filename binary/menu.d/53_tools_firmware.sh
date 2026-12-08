@@ -3,10 +3,10 @@
 # Other tools: qfil, super split, payload.bin, update.app, ozip, md5
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: qfil_img, split_super, split_selekt, payload, update_app, my_ozip, comp_md5
+# Functions: menu_qfil_merge, split_super_img, menu_split_super, menu_payload_extract, menu_update_app, menu_ozip, ozip_decrypt_in_dir, menu_md5
 # ============================================================================
 
-qfil_img() {
+menu_qfil_merge() {
 
   free_space="$(busybox df -h /data/local/UnpackerQfil | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo
@@ -122,7 +122,7 @@ qfil_img() {
                       echo
                     fi
                   else
-                    resize_img
+                    resize_ext4_to_blockcount
                   fi
                 else
                   echo ".....Возникла ошибка"
@@ -158,7 +158,7 @@ qfil_img() {
         clear
         echo
         echo "      Вводите цифры, соответствующие этому меню."
-        qfil_img
+        menu_qfil_merge
         break
         ;;
     esac
@@ -166,7 +166,7 @@ qfil_img() {
   return
 }
 
-split_super() {
+split_super_img() {
 
   v=$(for a in $(busybox find . -maxdepth 1 -name '*.img' -type f | busybox sed 's!./!!'); do
 
@@ -225,7 +225,7 @@ split_super() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            split_super
+            split_super_img
             return
             break
           fi
@@ -235,7 +235,7 @@ split_super() {
           clear
           echo
           echo "      Вводите цифры, соответствующие меню."
-          split_super
+          split_super_img
           return
           break
           ;;
@@ -251,7 +251,7 @@ split_super() {
   return
 }
 
-split_selekt() {
+menu_split_super() {
   echo
   echo "...Положите super.img(raw), который надо разделить, в папку: /data/local/UnpackerQfil"
 
@@ -264,7 +264,7 @@ split_selekt() {
       1)
         clear
         cd /data/local/UnpackerQfil
-        split_super
+        split_super_img
         #main_menu
         break
         ;;
@@ -281,7 +281,7 @@ split_selekt() {
         clear
         echo
         echo "      Вводите цифры, соответствующие этому меню."
-        split_selekt
+        menu_split_super
         break
         ;;
     esac
@@ -289,7 +289,7 @@ split_selekt() {
   return
 }
 
-payload() {
+menu_payload_extract() {
   echo
   echo "         Извлечение из payload.bin     "
   echo
@@ -375,7 +375,7 @@ payload() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              payload
+              menu_payload_extract
               return
               break
             fi
@@ -385,7 +385,7 @@ payload() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            payload
+            menu_payload_extract
             return
             break
             ;;
@@ -405,13 +405,13 @@ payload() {
     echo
     echo Введите директорию правильно!
     echo
-    payload
+    menu_payload_extract
     return
   fi
   return
 }
 
-update_app() {
+menu_update_app() {
   echo
   echo "         Извлечение из UPDATE.APP     "
   echo
@@ -489,7 +489,7 @@ update_app() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              update_app
+              menu_update_app
               return
               break
             fi
@@ -499,7 +499,7 @@ update_app() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            update_app
+            menu_update_app
             return
             break
             ;;
@@ -519,13 +519,13 @@ update_app() {
     echo
     echo Введите директорию правильно!
     echo
-    update_app
+    menu_update_app
     return
   fi
   return
 }
 
-my_ozip() {
+menu_ozip() {
   cd
   echo
   echo "...Перейдите в папку где находятся файлы: \".ozip\", например: cd /sdcard"
@@ -533,7 +533,7 @@ my_ozip() {
   if [ $(echo $?) -eq 0 ]; then
     nd=$(echo $b | busybox awk '{ print $2 }')
     clear
-    ss_ozip() {
+    ozip_decrypt_in_dir() {
 
       v=$(for a in $(busybox find . -maxdepth 1 -name '*.ozip' -type f | busybox sed 's!./!!'); do
         echo "$a"
@@ -575,7 +575,7 @@ my_ozip() {
                 clear
                 echo
                 echo "      Вводите цифры, соответствующие меню."
-                ss_ozip
+                ozip_decrypt_in_dir
                 return
                 break
               fi
@@ -585,7 +585,7 @@ my_ozip() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              ss_ozip
+              ozip_decrypt_in_dir
               return
               break
               ;;
@@ -600,20 +600,20 @@ my_ozip() {
       fi
       return
     }
-    ss_ozip
+    ozip_decrypt_in_dir
   else
     echo
     echo ".....error: Ошибка перехода в директорию!"
     echo
     echo "Введите директорию правильно!"
     echo
-    my_ozip
+    menu_ozip
     return
   fi
   return
 }
 
-comp_md5() {
+menu_md5() {
   echo
   echo "         Создание tar.md5     "
   echo
@@ -663,7 +663,7 @@ comp_md5() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              comp_md5
+              menu_md5
               return
               break
             fi
@@ -673,7 +673,7 @@ comp_md5() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            comp_md5
+            menu_md5
             return
             break
             ;;
@@ -693,7 +693,7 @@ comp_md5() {
     echo
     echo Введите директорию правильно!
     echo
-    comp_md5
+    menu_md5
     return
   fi
   return

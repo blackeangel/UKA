@@ -3,10 +3,10 @@
 # Main menu item 8: build and convert to .new.dat
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: pack_dat, pack_dat_my, pack_dat_new, my6
+# Functions: pack_dat_orig_size, pack_dat_custom_size, pack_dat_auto_size, menu_build_dat, pack_dat_from_custom_dir
 # ============================================================================
 
-pack_dat() {
+pack_dat_orig_size() {
   cd /data/local/UnpackerSystem
   dir=/data/local/binary
   d=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | sed 's!./!!'); do
@@ -49,7 +49,7 @@ pack_dat() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_dat
+            pack_dat_orig_size
             return
             break
           fi
@@ -59,7 +59,7 @@ pack_dat() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_dat
+          pack_dat_orig_size
           return
           break
           ;;
@@ -76,7 +76,7 @@ pack_dat() {
   return
 }
 
-pack_dat_my() {
+pack_dat_custom_size() {
   cd /data/local/UnpackerSystem
   dir=/data/local/binary
   d=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
@@ -113,9 +113,9 @@ pack_dat_my() {
             fi
             #file_size=${dir}/pack_img_dat
             if [ "$size_add" == "1" ]; then
-              my_size_add
+              ask_size_to_add
             else
-              my_size
+              ask_size_bytes
             fi
             return
 
@@ -131,7 +131,7 @@ pack_dat_my() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_dat_my
+            pack_dat_custom_size
             return
             break
           fi
@@ -141,7 +141,7 @@ pack_dat_my() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_dat_my
+          pack_dat_custom_size
           return
           break
           ;;
@@ -158,9 +158,9 @@ pack_dat_my() {
   return
 }
 
-pack_dat_new() {
+pack_dat_auto_size() {
 
-  free_place
+  ask_free_space
 
   cd /data/local/UnpackerSystem
   dir=/data/local/binary
@@ -197,11 +197,11 @@ pack_dat_new() {
             size_real="$(busybox cat "$config"/"$pack_d"_size.txt)"
             if busybox test "$size_orig" -le "10485760"; then
               get_add="8192"
-              check_size_img
+              calc_image_size
               #size_new="$(busybox expr "$size_orig" \* 109 / 105 / 4096 \* 4096)"
             else
               get_add="1048576"
-              check_size_img
+              calc_image_size
               #size_new="$(busybox expr "$size_orig" \* 12 / 11 / 4096 \* 4096)"
             fi
             size=111
@@ -231,11 +231,11 @@ pack_dat_new() {
               size_real="$(busybox cat "$config"/"$pack_d"_size.txt)"
               if busybox test "$size_orig" -le "10485760"; then
                 get_add="8192"
-                check_size_img
+                calc_image_size
                 #size_new="$(busybox expr "$size_orig" \* 109 / 105 / 4096 \* 4096)"
               else
                 get_add="1048576"
-                check_size_img
+                calc_image_size
                 #size_new="$(busybox expr "$size_orig" \* 12 / 11 / 4096 \* 4096)"
               fi
               size=111
@@ -268,7 +268,7 @@ pack_dat_new() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_dat_new
+            pack_dat_auto_size
             return
             break
           fi
@@ -278,7 +278,7 @@ pack_dat_new() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_dat_new
+          pack_dat_auto_size
           return
           break
           ;;
@@ -295,7 +295,7 @@ pack_dat_new() {
   return
 }
 
-my6() {
+menu_build_dat() {
   file_size=${dir}/pack_img_dat
   check_dat="222"
   echo
@@ -307,29 +307,29 @@ my6() {
         clear
         erof="0"
         set -- $erof
-        nn
-        pack_dat
+        choose_outdir
+        pack_dat_orig_size
         break
         ;;
       2)
         clear
         erof="0"
         set -- $erof
-        nn
-        pack_dat_my
+        choose_outdir
+        pack_dat_custom_size
         break
         ;;
       3)
         clear
         erof="0"
         set -- $erof
-        nn
-        pack_dat_new
+        choose_outdir
+        pack_dat_auto_size
         break
         ;;
       4)
         clear
-        my_k() {
+        pack_dat_from_custom_dir() {
           echo
           echo "..Перейдите в папку где находится файл \".img\", например: cd /sdcard"
           read b && $b
@@ -371,7 +371,7 @@ my6() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      my_k
+                      pack_dat_from_custom_dir
                       return
                       break
                     fi
@@ -381,7 +381,7 @@ my6() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    my_k
+                    pack_dat_from_custom_dir
                     return
                     break
                     ;;
@@ -401,12 +401,12 @@ my6() {
             echo
             echo Введите директорию правильно!
             echo
-            my_k
+            pack_dat_from_custom_dir
             return
           fi
           return
         }
-        my_k
+        pack_dat_from_custom_dir
         break
         ;;
       5)

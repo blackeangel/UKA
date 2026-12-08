@@ -3,7 +3,7 @@
 # Other tools: Rockchip, OPPO ofp/ops, Spreadtrum pac
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: rokchip_extract, rokchip_pack, menu_rok, aa, ofp, ofp_extract, menu_ofp, pac_extract, menu_pac
+# Functions: rokchip_extract, rokchip_pack, menu_rok, ofp_choose_region, ofp, ofp_extract, menu_ofp, pac_extract, menu_pac
 # ============================================================================
 
 rokchip_extract() {
@@ -376,7 +376,7 @@ menu_rok() {
   return
 }
 
-aa() {
+ofp_choose_region() {
   #m_name="$(busybox basename "$file" | busybox sed 's!.ofp$!!')"
   cd /data/local/UnpackerSystem
   if busybox test -s "$m_name"/super_map.csv; then
@@ -430,7 +430,7 @@ aa() {
           clear
           echo
           echo "      Вводите цифры, соответствующие меню."
-          aa
+          ofp_choose_region
           return
           break
         fi
@@ -440,7 +440,7 @@ aa() {
         clear
         echo
         echo "      Вводите цифры, соответствующие меню."
-        aa
+        ofp_choose_region
         return
         break
         ;;
@@ -536,7 +536,7 @@ ofp() {
         fi
       fi
     elif [ "$check_pack" == "1" -a -s "$m_name"/super_map.csv -o "$check_pack" == "1" -a -s "$m_name"/ProFile.xml ]; then
-      aa
+      ofp_choose_region
     else
       echo
       echo ".....Нет файла для склейки по регионам!"

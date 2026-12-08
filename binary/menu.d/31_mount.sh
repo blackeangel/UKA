@@ -3,10 +3,10 @@
 # Main menu item 4: mount / unmount raw images
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: my_mount, mount_my_d, my10
+# Functions: mount_images_in_dir, mount_images_in_custom_dir, menu_mount, select_mount_to_umount, umount_mounted_images
 # ============================================================================
 
-my_mount() {
+mount_images_in_dir() {
 
   #check_mount
   #if [ $(echo $?) -eq 0 ] ; then
@@ -127,7 +127,7 @@ my_mount() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            my_mount
+            mount_images_in_dir
             return
             break
           fi
@@ -137,7 +137,7 @@ my_mount() {
           clear
           echo
           echo "      Вводите цифры, соответствующие меню."
-          my_mount
+          mount_images_in_dir
           return
           break
           ;;
@@ -154,7 +154,7 @@ my_mount() {
   return
 }
 
-mount_my_d() {
+mount_images_in_custom_dir() {
   cd
   echo
   echo "...Перейдите в папку где находятся файлы: \".img\", например: cd /sdcard"
@@ -165,7 +165,7 @@ mount_my_d() {
     home_dir="$PWD/"
     print_dir="$(echo "$PWD" | busybox sed 's!^/!!')"
 
-    my_mount
+    mount_images_in_dir
     return
   else
     echo
@@ -173,13 +173,13 @@ mount_my_d() {
     echo
     echo "Введите директорию правильно!"
     echo
-    mount_my_d
+    mount_images_in_custom_dir
     return
   fi
   return
 }
 
-my10() {
+menu_mount() {
   echo
   echo "      Меню: Монтирование raw-образов *.img"
   echo "     --------------------------------------"
@@ -190,17 +190,17 @@ my10() {
         clear
         home_dir="/data/local/UnpackerSystem/"
         print_dir="data/local/UnpackerSystem"
-        my_mount
+        mount_images_in_dir
         break
         ;;
       2)
         clear
-        mount_my_d
+        mount_images_in_custom_dir
         break
         ;;
       3)
         clear
-        sel_umount() {
+        select_mount_to_umount() {
           if [ -z "$file" ]; then
             clear
             main_menu
@@ -208,7 +208,7 @@ my10() {
           else
             clear
             . /data/local/binary/my_unmounting
-            check_mount
+            no_uka_mounts
             if [ $(echo $?) -eq 0 ]; then
               busybox rm -f /data/local/binary/papka.txt
             fi
@@ -218,7 +218,7 @@ my10() {
           return
         }
 
-        my_umount() {
+        umount_mounted_images() {
           if busybox test -s /data/local/binary/papka.txt; then
             p="$(busybox cat /data/local/binary/papka.txt 2>/dev/null | busybox sed -e 's!|$!!; s!\+!\\+!')"
 
@@ -238,37 +238,37 @@ my10() {
                 1)
                   file="$1"
                   clear
-                  sel_umount
+                  select_mount_to_umount
                   break
                   ;;
                 2)
                   file="$2"
                   clear
-                  sel_umount
+                  select_mount_to_umount
                   break
                   ;;
                 3)
                   file="$3"
                   clear
-                  sel_umount
+                  select_mount_to_umount
                   break
                   ;;
                 4)
                   file="$4"
                   clear
-                  sel_umount
+                  select_mount_to_umount
                   break
                   ;;
                 5)
                   file="$5"
                   clear
-                  sel_umount
+                  select_mount_to_umount
                   break
                   ;;
                 6)
                   file="$6"
                   clear
-                  sel_umount
+                  select_mount_to_umount
                   break
                   ;;
                 *)
@@ -286,9 +286,9 @@ my10() {
           fi
           return
         }
-        my_umount
+        umount_mounted_images
         break
-        my10
+        menu_mount
         break
         ;;
       4)

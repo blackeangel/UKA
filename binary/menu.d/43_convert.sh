@@ -3,10 +3,10 @@
 # Main menu item 10: convert sparse <-> raw
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: my8
+# Functions: menu_convert, convert_raw_to_sparse_in_dir, convert_sparse_to_raw_in_dir
 # ============================================================================
 
-my8() {
+menu_convert() {
   echo
   echo "      Меню: Конвертация sparse > raw; raw > sparse"
   echo
@@ -14,7 +14,7 @@ my8() {
     case $REPLY in
       1)
         clear
-        konv_img() {
+        convert_raw_to_sparse_in_dir() {
           echo
           echo "..Перейдите в папку где находится файл \".img(raw)\", например: cd /sdcard"
           read b && $b
@@ -76,7 +76,7 @@ my8() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      konv_img
+                      convert_raw_to_sparse_in_dir
                       return
                       break
                     fi
@@ -86,7 +86,7 @@ my8() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    konv_img
+                    convert_raw_to_sparse_in_dir
                     return
                     break
                     ;;
@@ -106,17 +106,17 @@ my8() {
             echo
             echo Введите директорию правильно!
             echo
-            konv_img
+            convert_raw_to_sparse_in_dir
             return
           fi
           return
         }
-        konv_img
+        convert_raw_to_sparse_in_dir
         break
         ;;
       2)
         clear
-        konv_img() {
+        convert_sparse_to_raw_in_dir() {
           echo
           echo "..Перейдите в папку где находится файл \".img(sparse)\", например: cd /sdcard:"
           read b && $b
@@ -162,7 +162,7 @@ my8() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      konv_img
+                      convert_sparse_to_raw_in_dir
                       return
                       break
                     fi
@@ -172,7 +172,7 @@ my8() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    konv_img
+                    convert_sparse_to_raw_in_dir
                     return
                     break
                     ;;
@@ -192,12 +192,12 @@ my8() {
             echo
             echo Введите директорию правильно!
             echo
-            konv_img
+            convert_sparse_to_raw_in_dir
             return
           fi
           return
         }
-        konv_img
+        convert_sparse_to_raw_in_dir
         break
         ;;
       3)

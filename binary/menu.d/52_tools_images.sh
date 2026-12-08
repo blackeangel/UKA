@@ -3,10 +3,10 @@
 # Other tools: sparse/zstd/lz4 images, resize
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: sin_img, decomp_lz4, comp_lz4, resize_img
+# Functions: menu_sin_convert, convert_sin_in_dir, menu_decompress, decompress_in_dir, menu_compress, compress_in_dir, choose_compression_format, resize_ext4_to_blockcount
 # ============================================================================
 
-sin_img() {
+menu_sin_convert() {
   echo
   echo "..Перейдите в папку где находится файл \".sin\", например: cd /sdcard"
   read b && $b
@@ -16,7 +16,7 @@ sin_img() {
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     v=$(busybox find . -maxdepth 1 -name '*.sin' 2>/dev/null | busybox sed 's!./!!')
 
-    konv() {
+    convert_sin_in_dir() {
       echo
       echo ".....Конвертация..."
       echo
@@ -55,7 +55,7 @@ sin_img() {
             file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
             if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
               clear
-              konv
+              convert_sin_in_dir
               main_menu
               return
               break
@@ -68,7 +68,7 @@ sin_img() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              sin_img
+              menu_sin_convert
               return
               break
             fi
@@ -78,7 +78,7 @@ sin_img() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            sin_img
+            menu_sin_convert
             return
             break
             ;;
@@ -98,13 +98,13 @@ sin_img() {
     echo
     echo Введите директорию правильно!
     echo
-    sin_img
+    menu_sin_convert
     return
   fi
   return
 }
 
-decomp_lz4() {
+menu_decompress() {
   echo
   echo "..Перейдите в папку где находится файл .lz4|.zst||.xz|.lzma, например: cd /sdcard"
   read b && $b
@@ -122,7 +122,7 @@ decomp_lz4() {
       fi
     done | busybox sort -f)
 
-    konv() {
+    decompress_in_dir() {
       o="$(busybox basename $file)"
       o_name=${o%.*}
       file_or="$(echo "$file" | busybox sed 's!^./!!')"
@@ -167,7 +167,7 @@ decomp_lz4() {
             file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
             if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
               clear
-              konv
+              decompress_in_dir
               main_menu
               return
               break
@@ -180,7 +180,7 @@ decomp_lz4() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              decomp_lz4
+              menu_decompress
               return
               break
             fi
@@ -190,7 +190,7 @@ decomp_lz4() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            decomp_lz4
+            menu_decompress
             return
             break
             ;;
@@ -210,13 +210,13 @@ decomp_lz4() {
     echo
     echo Введите директорию правильно!
     echo
-    decomp_lz4
+    menu_decompress
     return
   fi
   return
 }
 
-comp_lz4() {
+menu_compress() {
   echo
   echo "..Перейдите в папку где находится файл \".img\", например: cd /sdcard"
   read b && $b
@@ -226,7 +226,7 @@ comp_lz4() {
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     v=$(busybox find . -maxdepth 1 -name '*.img' 2>/dev/null | busybox sed 's!./!!')
 
-    konv() {
+    compress_in_dir() {
       clear
       if [ "$part_name" == "zst" ]; then
         part_name="zstd"
@@ -258,7 +258,7 @@ comp_lz4() {
       return
     }
 
-    part_num() {
+    choose_compression_format() {
       clear
       v=$(echo "lz4" "zst" "xz" lzma)
 
@@ -276,7 +276,7 @@ comp_lz4() {
 
               part_name="$file"
 
-              konv
+              compress_in_dir
               return
               break
             elif [ "$REPLY" == "$i" ]; then
@@ -288,7 +288,7 @@ comp_lz4() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              part_num
+              choose_compression_format
               return
               break
             fi
@@ -298,7 +298,7 @@ comp_lz4() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            part_num
+            choose_compression_format
             return
             break
             ;;
@@ -323,7 +323,7 @@ comp_lz4() {
             if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
               clear
               file_conv="$file"
-              part_num
+              choose_compression_format
               main_menu
               return
               break
@@ -336,7 +336,7 @@ comp_lz4() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              comp_lz4
+              menu_compress
               return
               break
             fi
@@ -346,7 +346,7 @@ comp_lz4() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            comp_lz4
+            menu_compress
             return
             break
             ;;
@@ -366,13 +366,13 @@ comp_lz4() {
     echo
     echo Введите директорию правильно!
     echo
-    comp_lz4
+    menu_compress
     return
   fi
   return
 }
 
-resize_img() {
+resize_ext4_to_blockcount() {
   blockcount=$(tune2fs -l ./$obraz | busybox awk '/Block count/ { print $3 }')
   size=$(stat -c %s ./$obraz)
   size_obraz=$(busybox expr $blockcount \* 4096)

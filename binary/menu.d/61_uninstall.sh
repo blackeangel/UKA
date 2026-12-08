@@ -3,10 +3,10 @@
 # Main menu item 13: remove UKA
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: reb, del_unpack
+# Functions: reboot_device, menu_uninstall
 # ============================================================================
 
-reb() {
+reboot_device() {
   echo
   echo -ne "        Перезагрузка через 5 сек      \r"
   sleep 1
@@ -23,7 +23,7 @@ reb() {
   echo -ne "                                      \r"
 }
 
-del_unpack() {
+menu_uninstall() {
   echo
   echo -en "\E[31;47;1m"
   echo "     Удалить \"Unpacker Kitchen for Android\" с телефона?     "
@@ -55,7 +55,7 @@ del_unpack() {
           busybox chmod 755 "$delit_uka" && "$delit_uka"
           #if [ $(echo $?) -eq 0 ]; then
 
-          reb
+          reboot_device
           reboot
 
         #else
@@ -66,7 +66,7 @@ del_unpack() {
           echo "install /cache/recovery/UninstallerUnpack.zip" >/cache/recovery/openrecoveryscript
           busybox chmod 755 /cache/recovery/openrecoveryscript 2>/dev/null
 
-          reb
+          reboot_device
           reboot recovery
         fi
         #fi
@@ -83,7 +83,7 @@ del_unpack() {
         clear
         echo
         echo "      Вводите цифры, соответствующие этому меню."
-        del_unpack
+        menu_uninstall
         break
         ;;
     esac

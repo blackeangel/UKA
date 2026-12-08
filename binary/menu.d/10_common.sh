@@ -3,10 +3,10 @@
 # Shared helpers: free space, output folder, size questions, filesystem checks
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: free_place, nn1, inf_space_menu, qsn, nn, nnnnn, check_status, check_size_img, ext_check, ext_checkkk, ext_check_super, check_mount, my_size_add, fff_add, my_size, fff
+# Functions: ask_free_space, show_outdir_free_space, choose_outdir_from_list, choose_outdir, try_make_ext4, calc_image_size, is_image_file, no_uka_mounts, ask_size_to_add, confirm_size_to_add, ask_size_bytes, confirm_size_bytes
 # ============================================================================
 
-free_place() {
+ask_free_space() {
   unset get_size
   unset get_size_print
 
@@ -37,60 +37,13 @@ free_place() {
   return
 }
 
-nn1() {
-
-  echo
-  echo "     Выбор папки сохранения образа    "
-  echo "     -----------------------------    "
-  echo
-  echo ".....При вводе 0, папка сохранения: /data/local/UnpackerSuper/output"
-  echo ".....При вводе 1, папка сохранения: /data/local/UnpackerSuper"
-  echo ".....Введите 0, 1, или свой путь к папке сохранения образа..."
-  #echo "  например: 0"
-  #echo "  например: /sdcard/test"
-  #echo "  пример ввода: /storage/F960-18E7"
-  echo
-  read h && if [ "$h" = "0" ]; then
-    outdir=/data/local/UnpackerSystem
-    set -- $outdir
-
-    clear
-    echo
-    echo "     Установлена папка сохранения выходного образа:"
-    echo "     $outdir"
-  elif [ "$h" = "1" ]; then
-    outdir=/data/local/UnpackerSuper
-    set -- $outdir
-
-    clear
-    echo
-    echo "     Установлена папка сохранения выходного образа:"
-    echo "     $outdir"
-  elif [ -d "$h" ]; then
-    outdir=$h
-    set -- $outdir
-
-    clear
-    echo
-    echo "     Установлена папка сохранения выходного образа:"
-    echo "     $outdir"
-  else
-    clear
-    echo
-    echo ".....Папки сохранения не существует!"
-    nn
-    return
-  fi
-  return
-}
-
-inf_space_menu() {
+show_outdir_free_space() {
   free_space="$(busybox df -h "$outdir" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo "    В папке свободно: "$free_space""
   return
 }
 
-qsn() {
+choose_outdir_from_list() {
   if [ -f /data/local/binary/path_list.txt ]; then
     v=$(for a in $(busybox cat /data/local/binary/path_list.txt); do
 
@@ -177,7 +130,7 @@ qsn() {
   return
 }
 
-nn() {
+choose_outdir() {
 
   echo
   echo "     Выбор папки сохранения образа    "
@@ -191,7 +144,7 @@ nn() {
   echo
   read h && if [ "$h" = "0" ]; then
 
-    qsn #функция выбора папки из списка.
+    choose_outdir_from_list #функция выбора папки из списка.
     #set -- $outdir
     #mkdir "$outdir" 2> /dev/null
 
@@ -199,7 +152,7 @@ nn() {
     echo
     echo "    Установлена папка сохранения выходного образа:"
     echo "    $outdir"
-    inf_space_menu
+    show_outdir_free_space
   elif [ -d "$h" -o -d /"$h" -a ! -z "$h" ]; then
     outdir=/"$(echo "$h" | busybox sed 's!^/!!')"
     set -- $outdir
@@ -211,7 +164,7 @@ nn() {
       echo "    Установлена папка сохранения выходного образа:"
       set -- $outdir
       echo "    $outdir"
-      inf_space_menu
+      show_outdir_free_space
       busybox rm -f "$outdir"/testuka 2>/dev/null
     else
       clear
@@ -223,7 +176,7 @@ nn() {
       set -- $outdir
       mkdir "$outdir" 2>/dev/null
       echo "    $outdir"
-      inf_space_menu
+      show_outdir_free_space
       busybox rm -f "$outdir"/testuka 2>/dev/null
     fi
   else
@@ -236,67 +189,13 @@ nn() {
     set -- $outdir
     mkdir "$outdir" 2>/dev/null
     echo "    $outdir"
-    inf_space_menu
+    show_outdir_free_space
     return
   fi
   return
 }
 
-nnnnn() {
-
-  echo
-  echo "     Выбор папки сохранения образа    "
-  echo "     -----------------------------    "
-  echo
-  echo ".....При вводе 0, папка сохранения: /data/local/UnpackerSystem"
-  echo ".....Введите 0, или свой путь к папке сохранения образа..."
-  echo
-  read h && if [ "$h" = "0" ]; then
-    outdir=/data/local/UnpackerSystem
-    set -- $outdir
-
-    clear
-    echo
-    echo "     Установлена папка сохранения выходного образа:"
-    echo "     $outdir"
-  elif [ -d "$h" -o -d /"$h" ]; then
-    outdir=/"$(echo "$h" | busybox sed 's!^/!!')"
-    set -- $outdir
-    make_ext4fs -l 10485760 "$outdir"/testuka >/dev/null
-    #if [ $(echo $?) -eq 0 ]; then
-    if busybox test -s "$outdir"/testuka; then
-
-      clear
-      echo
-      echo "     Установлена папка сохранения выходного образа:"
-      set -- $outdir
-      echo "     $outdir"
-      busybox rm -f "$outdir"/testuka 2>/dev/null
-    else
-      clear
-      echo
-      echo "    \"$outdir\" недоступен для сохранения образа!"
-      echo
-      echo "    Установлена папка сохранения выходного образа:"
-      outdir=/data/local/UnpackerSystem
-      set -- $outdir
-      echo "    $outdir"
-      busybox rm -f "$outdir"/testuka 2>/dev/null
-    fi
-  else
-    outdir="$h"
-    set -- $outdir
-
-    clear
-    echo
-    echo ".....Error! Папки сохранения не существует!"
-    nnnnn
-    return
-  fi
-  return
-}
-
-check_status() {
+try_make_ext4() {
 
   make_ext4fs -s -J -T -1 -l "$i" -a /"$pack_d" tmp.img "$pack_d" &>/dev/null
   if [ $(echo $?) -eq 0 ]; then
@@ -309,7 +208,7 @@ check_status() {
   return
 }
 
-check_size_img() {
+calc_image_size() {
   #cd /data/local/UnpackerSystem
   echo
   echo ".....Определение размера для сборки..."
@@ -326,7 +225,7 @@ check_size_img() {
 
   #i=$(busybox cat "$config"/"$pack_d"_size.txt)
 
-  while check_status &>/dev/null; do
+  while try_make_ext4 &>/dev/null; do
     if [ "$gg" -eq 1 ]; then
       if busybox test -s "$config"/"$pack_d"_avb.img; then
         c="$(avbtool add_hashtree_footer --partition_size "$i" --do_not_generate_fec --calc_max_image_size)"
@@ -349,7 +248,7 @@ check_size_img() {
   return
 }
 
-ext_check() {
+is_image_file() {
   file_ext="$1"
 
   if [ ! -z "$(busybox hexdump -C -n 20000 "$file_ext" | busybox grep -Eo '3a ff 26 ed|30 50 4c 41|4d 4f 54 4f|e2 e1 f5 e0|28 b5 2f fd|55 42 49 23|10 20 f5 f2' 2>/dev/null)" -o ! -z "$(busybox hexdump -C -n 2000 "$file_ext" | busybox awk '/00000430/ { print $10$11 }' | busybox grep "53ef")" -o ! -z "$(busybox hexdump -C -n 2000 "$file_ext" | busybox grep -o "[.]cms" 2>/dev/null)" ]; then
@@ -365,32 +264,11 @@ ext_check() {
   return
 }
 
-ext_checkkk() {
-  file_ext="$1"
-
-  if [ ! -z "$(busybox hexdump -C -n 2000 "$file_ext" | busybox grep '3a ff 26 ed')" -o ! -z "$(busybox hexdump -C -n 2000 "$file_ext" | busybox awk '/00000430/ { print $10$11 }' | busybox grep "53ef")" -o ! -z "$(busybox hexdump -C -n 20000 "$file_ext" | busybox grep -o "30 50 4c 41")" -o ! -z "$(busybox hexdump -C -n 20000 "$file_ext" | busybox grep -o "4d 4f 54 4f" 2>/dev/null)" -o ! -z "$(busybox hexdump -C -n 2000 "$file_ext" | busybox grep -o "[.]cms" 2>/dev/null)" ]; then
-    return 0
-  else
-    return 1
-  fi
-  return
-}
-
-ext_check_super() {
-  file_ext="$1"
-  if [ ! -z "$(busybox hexdump -C -n 2000 "$file_ext" | busybox grep '3a ff 26 ed')" -o ! -z "$(busybox hexdump -C -n 2000 "$file_ext" | busybox awk '/00000430/ { print $10$11 }' | busybox grep "53ef")" ]; then
-    return 0
-  else
-    return 1
-  fi
-  return
-}
-
-check_mount() {
+no_uka_mounts() {
   [ -z "$(busybox mount | busybox grep "/data/local" | busybox grep -vi "AIK")" ] && return 0 || return 1
 }
 
-my_size_add() {
+ask_size_to_add() {
   clear
   real_size_orig="$(cat "$config"/"$pack_d"_size.txt)"
   real_size_orig_mb=$(busybox expr "$real_size_orig" / 1024 / 1024)
@@ -407,20 +285,20 @@ my_size_add() {
     real_size=$(busybox expr "$r_size" / 1024 / 1024)
     set -- "$r_size"
 
-    fff_add
+    confirm_size_to_add
     return
     echo
   else
     echo
     echo ".....Ошибка!"
     echo
-    my_size_add
+    ask_size_to_add
     return
   fi
   return
 }
 
-fff_add() {
+confirm_size_to_add() {
   clear
   if [ "$r_size" != 0 ]; then
     echo
@@ -449,7 +327,7 @@ fff_add() {
         ;;
       2)
         clear
-        my_size_add
+        ask_size_to_add
         return
         break
         ;;
@@ -463,7 +341,7 @@ fff_add() {
         clear
         echo
         echo "      Вводите цифры, соответствующие этому меню."
-        fff_add
+        confirm_size_to_add
         return
         break
         ;;
@@ -472,7 +350,7 @@ fff_add() {
   return
 }
 
-my_size() {
+ask_size_bytes() {
   clear
   echo
   echo ".....Введите размер в байтах:"
@@ -482,20 +360,20 @@ my_size() {
     r_size=$(busybox expr "$a" / 4096 \* 4096)
     set -- "$r_size"
 
-    fff
+    confirm_size_bytes
     return
     echo
   else
     echo
     echo ".....Ошибка!"
     echo
-    my_size
+    ask_size_bytes
     return
   fi
   return
 }
 
-fff() {
+confirm_size_bytes() {
   clear
   if [ "$a" = "$r_size" ]; then
     echo
@@ -523,7 +401,7 @@ fff() {
         ;;
       2)
         clear
-        my_size
+        ask_size_bytes
         return
         break
         ;;
@@ -537,7 +415,7 @@ fff() {
         clear
         echo
         echo "      Вводите цифры, соответствующие этому меню."
-        fff
+        confirm_size_bytes
         return
         break
         ;;

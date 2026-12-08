@@ -108,33 +108,6 @@ fi
  #pack_d="$pack_d"
 
 
-my_sparse()
-{
-if [ -f ./"$pack_d".new.img ]; then
-if [ -z "$(busybox hexdump -C -n 4 ./"$pack_d".new.img | busybox grep '3a ff 26 ed')" ]; then
-  #. ${dir}/cap_pak
-echo
-echo ".....Конвертация в sparse..."
-echo
-img2simg ./"$pack_d".new.img ./"$pack_d".sparse.img 2> /dev/nul
-            if [ $(echo $?) -eq 0 ]; then
-            busybox rm -f ./"$pack_d".new.img
-            busybox mv ./"$pack_d".sparse.img ./"$pack_d".new.img
-busybox rm -f ./file_contexts ./fs_config
-            fi
-echo ".....Получен sparse образ: \""$pack_d".new.img\"!"
-else
-echo
-echo ".....Образ уже является sparse."
-echo
-fi
-else
-echo
-echo ".....В папке нет образа "$pack_d.new.img"."
-echo
-fi
-}
-
 my_pack(){
 echo
 echo ".....Собираем со сторонним file_contexts..."

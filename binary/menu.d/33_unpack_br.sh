@@ -3,10 +3,10 @@
 # Main menu item 6: unpack .new.dat.br
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: qqq_br, my_br
+# Functions: show_free_space_br, menu_unpack_br, unpack_br_in_custom_dir, unpack_br_in_last_dir
 # ============================================================================
 
-qqq_br() {
+show_free_space_br() {
   free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo -e "\033[33;1m...В /${nb} свободно: $free_space \033[0m"
@@ -16,7 +16,7 @@ qqq_br() {
   return
 }
 
-my_br() {
+menu_unpack_br() {
   echo
   echo "      Меню: Распаковка .br"
   echo
@@ -27,7 +27,7 @@ my_br() {
         cd
         echo
         echo "...Перейдите в папку где находятся файлы: \".br\" и \".transfer.list\", например: cd /sdcard"
-        my_b() {
+        unpack_br_in_custom_dir() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -70,7 +70,7 @@ my_br() {
                       for br in "$@"; do
                         file=/"$nb"/"$br"
                         . ${dir}/unpack_br
-                        qqq_br
+                        show_free_space_br
                       done
                       main_menu
                       return
@@ -88,7 +88,7 @@ my_br() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      my_br
+                      menu_unpack_br
                       return
                       break
                     fi
@@ -98,7 +98,7 @@ my_br() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    my_br
+                    menu_unpack_br
                     return
                     break
                     ;;
@@ -118,17 +118,17 @@ my_br() {
             echo
             echo Введите директорию правильно!
             echo
-            my_b
+            unpack_br_in_custom_dir
             return
           fi
           return
         }
-        my_b
+        unpack_br_in_custom_dir
         break
         ;;
       2)
         clear
-        my_last_br() {
+        unpack_br_in_last_dir() {
 
           v=$(busybox find . -maxdepth 1 -name '*.new.dat.br' -type f 2>/dev/null | busybox sed 's!./!!')
 
@@ -168,7 +168,7 @@ my_br() {
                     for br in "$@"; do
                       file=/"$nb"/"$br"
                       . ${dir}/unpack_br
-                      qqq_br
+                      show_free_space_br
                     done
                     main_menu
                     return
@@ -186,7 +186,7 @@ my_br() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    my_br
+                    menu_unpack_br
                     return
                     break
                   fi
@@ -196,7 +196,7 @@ my_br() {
                   clear
                   echo
                   echo "      Вводите цифры, соответствующие меню."
-                  my_br
+                  menu_unpack_br
                   return
                   break
                   ;;
@@ -216,7 +216,7 @@ my_br() {
         if [ ! -z "$last_dir" -a -d /"$last_dir" ]; then
           nb="$last_dir"
           cd /"$nb"
-          my_last_br
+          unpack_br_in_last_dir
           return
         else
           echo
@@ -239,7 +239,7 @@ my_br() {
         clear
         echo
         echo ".....Вводите цифру, соответствующую этому меню."
-        my_br
+        menu_unpack_br
         break
         ;;
     esac

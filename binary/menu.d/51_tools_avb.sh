@@ -3,22 +3,22 @@
 # Other tools: AVB / vbmeta (read, patch, keys)
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: read_avb
+# Functions: menu_avb, apply_vbmeta_patch, read_vbmeta_flags, patch_vbmeta_in_dir, choose_vbmeta_file, show_avb_info, extract_avb_key, generate_avb_key
 # ============================================================================
 
-read_avb() {
+menu_avb() {
   echo
   select img in "Патч vbmeta" "Просмотр структуры AVB файла" "Извлечение публичного ключа подписи AVB" "Создание своего ключа подписи AVB" "Замена публичного ключа в образе" "Подпись boot(recovery).img с выбором ключа" "Выход в главное меню" "Завершение работы"; do
     case $REPLY in
       1)
         clear
 
-        pvbm() {
+        apply_vbmeta_patch() {
           clear
           echo
           echo ".....Ищем значения для патча..."
 
-          true_vb() {
+          read_vbmeta_flags() {
             tru="$(avbtool info_image --image "$file" | busybox awk '/Flags:/ NR == 1 {if($2 == 3) { print $2 }}')"
             rolbak="$(avbtool info_image --image "$file" | busybox awk '/Rollback Index:/ NR == 1 {if($3 == 0) { print $3 }}')"
             return
@@ -48,7 +48,7 @@ read_avb() {
 
           if [ $(echo $?) -eq 0 ]; then
             file="$file_path"
-            true_vb
+            read_vbmeta_flags
 
             #if [ "$tru" == 3 -a "$rolbak" == 0 ]; then
             if [ -z "$real_nd" ]; then
@@ -74,7 +74,7 @@ read_avb() {
           #echo
           #fi
         }
-        vbmeta() {
+        patch_vbmeta_in_dir() {
           echo
           echo "..Перейдите в папку где находится файл \"vbmeta.img\", например: cd /sdcard"
           read b && $b
@@ -104,7 +104,7 @@ read_avb() {
                     if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
                       #clear
 
-                      choice_vb() {
+                      choose_vbmeta_file() {
                         clear
                         v=$(echo "Disable_dm_verity" "Disable_dm_verification" "Disable_dm_verity+Disable_dm_verification")
 
@@ -121,13 +121,13 @@ read_avb() {
                               if [ ! -z "$file_vbm" -a "$REPLY" -lt "$i" ]; then
                                 if [ "$file_vbm" == "Disable_dm_verity" ]; then
                                   num_path="00000001"
-                                  pvbm
+                                  apply_vbmeta_patch
                                 elif [ "$file_vbm" == "Disable_dm_verification" ]; then
                                   num_path="00000002"
-                                  pvbm
+                                  apply_vbmeta_patch
                                 elif [ "$file_vbm" == "Disable_dm_verity+Disable_dm_verification" ]; then
                                   num_path="00000003"
-                                  pvbm
+                                  apply_vbmeta_patch
                                 fi
                                 main_menu
                                 return
@@ -141,7 +141,7 @@ read_avb() {
                                 clear
                                 echo
                                 echo "      Вводите цифры, соответствующие меню."
-                                choice_vb
+                                choose_vbmeta_file
                                 return
                                 break
                               fi
@@ -151,7 +151,7 @@ read_avb() {
                               clear
                               echo
                               echo "      Вводите цифры, соответствующие меню."
-                              choice_vb
+                              choose_vbmeta_file
                               return
                               break
                               ;;
@@ -159,7 +159,7 @@ read_avb() {
                         done
                         return
                       }
-                      choice_vb
+                      choose_vbmeta_file
                       #main_menu
                       return
                       break
@@ -172,7 +172,7 @@ read_avb() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      vbmeta
+                      patch_vbmeta_in_dir
                       return
                       break
                     fi
@@ -182,7 +182,7 @@ read_avb() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    vbmeta
+                    patch_vbmeta_in_dir
                     return
                     break
                     ;;
@@ -202,17 +202,17 @@ read_avb() {
             echo
             echo Введите директорию правильно!
             echo
-            vbmeta
+            patch_vbmeta_in_dir
             return
           fi
           return
         }
-        vbmeta
+        patch_vbmeta_in_dir
         break
         ;;
       2)
         clear
-        vbmeta_info() {
+        show_avb_info() {
           echo
           echo "..Перейдите в папку где находится файл \"*.img\", например: cd /sdcard"
           read b && $b
@@ -282,7 +282,7 @@ read_avb() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      vbmeta_info
+                      show_avb_info
                       return
                       break
                     fi
@@ -292,7 +292,7 @@ read_avb() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    vbmeta_info
+                    show_avb_info
                     return
                     break
                     ;;
@@ -312,19 +312,19 @@ read_avb() {
             echo
             echo Введите директорию правильно!
             echo
-            vbmeta_info
+            show_avb_info
             return
           fi
           return
         }
-        vbmeta_info
+        show_avb_info
         break
         ;;
 
       3)
         clear
         unset aik_mob
-        extract_key() {
+        extract_avb_key() {
           echo
           echo "..Перейдите в папку где находится файл \"*.img\", например: cd /sdcard"
           read b && $b
@@ -370,7 +370,7 @@ read_avb() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      extract_key
+                      extract_avb_key
                       return
                       break
                     fi
@@ -380,7 +380,7 @@ read_avb() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    extract_key
+                    extract_avb_key
                     return
                     break
                     ;;
@@ -400,17 +400,17 @@ read_avb() {
             echo
             echo Введите директорию правильно!
             echo
-            extract_key
+            extract_avb_key
             return
           fi
           return
         }
-        extract_key
+        extract_avb_key
         break
         ;;
       4)
         clear
-        gen_key() {
+        generate_avb_key() {
           v=$(echo "RSA2048" "RSA4096" "RSA8192")
 
           set -- $v
@@ -461,7 +461,7 @@ read_avb() {
                   clear
                   echo
                   echo "      Вводите цифры, соответствующие меню."
-                  gen_key
+                  generate_avb_key
                   return
                   break
                 fi
@@ -471,7 +471,7 @@ read_avb() {
                 clear
                 echo
                 echo "      Вводите цифры, соответствующие меню."
-                gen_key
+                generate_avb_key
                 return
                 break
                 ;;
@@ -479,7 +479,7 @@ read_avb() {
           done
           return
         }
-        gen_key
+        generate_avb_key
         break
         ;;
       5)
@@ -507,7 +507,7 @@ read_avb() {
         clear
         echo
         echo "      Вводите цифры, соответствующие этому меню."
-        read_avb
+        menu_avb
         return
         break
         ;;

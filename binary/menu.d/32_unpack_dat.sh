@@ -3,10 +3,10 @@
 # Main menu item 5: unpack .new.dat
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: my3
+# Functions: menu_unpack_dat, unpack_dat_in_custom_dir, unpack_dat_in_last_dir
 # ============================================================================
 
-my3() {
+menu_unpack_dat() {
   echo
   echo "      Меню: Распаковка .dat"
   echo
@@ -17,7 +17,7 @@ my3() {
         cd
         echo
         echo "..Перейдите в папку где находятся файлы: \".dat\" и \".transfer.list\", например: cd /sdcard"
-        my_d() {
+        unpack_dat_in_custom_dir() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -67,7 +67,7 @@ my3() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      my3
+                      menu_unpack_dat
                       return
                       break
                     fi
@@ -77,7 +77,7 @@ my3() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    my3
+                    menu_unpack_dat
                     return
                     break
                     ;;
@@ -97,17 +97,17 @@ my3() {
             echo
             echo "Введите директорию правильно!"
             echo
-            my_d
+            unpack_dat_in_custom_dir
             return
           fi
           return
         }
-        my_d
+        unpack_dat_in_custom_dir
         break
         ;;
       2)
         clear
-        my_last_dat() {
+        unpack_dat_in_last_dir() {
           v=$(busybox find . -maxdepth 1 -name '*.new.dat' 2>/dev/null | busybox sed 's!./!!')
 
           set -- $v
@@ -152,7 +152,7 @@ my3() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    my3
+                    menu_unpack_dat
                     return
                     break
                   fi
@@ -162,7 +162,7 @@ my3() {
                   clear
                   echo
                   echo "      Вводите цифры, соответствующие меню."
-                  my3
+                  menu_unpack_dat
                   return
                   break
                   ;;
@@ -183,7 +183,7 @@ my3() {
         if [ ! -z "$last_dir" -a -d /"$last_dir" ]; then
           ndd="$last_dir"
           cd /"$ndd"
-          my_last_dat
+          unpack_dat_in_last_dir
           return
         else
           echo
@@ -206,7 +206,7 @@ my3() {
         clear
         echo
         echo ".....Вводите цифру, соответствующую этому меню."
-        my3
+        menu_unpack_dat
         break
         ;;
     esac

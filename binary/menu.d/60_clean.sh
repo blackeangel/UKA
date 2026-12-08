@@ -3,10 +3,10 @@
 # Main menu item 12: clean the work folders
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: del_papka, my9
+# Functions: clean_folder, menu_clean
 # ============================================================================
 
-del_papka() {
+clean_folder() {
   rm -rf $del
   mkdir $del
   chmod 755 $del
@@ -17,7 +17,7 @@ del_papka() {
   return
 }
 
-my9() {
+menu_clean() {
   echo
   echo "      Меню: Очистка рабочих папок"
   echo
@@ -31,49 +31,49 @@ my9() {
       1)
         clear
         del=/data/local/UnpackerSystem
-        del_papka
+        clean_folder
         main_menu
         break
         ;;
       2)
         clear
         del=/data/local/UnpackerQfil
-        del_papka
+        clean_folder
         main_menu
         break
         ;;
       3)
         clear
         del=/data/local/UnpackerContexts
-        del_papka
+        clean_folder
         main_menu
         break
         ;;
       4)
         clear
         del=/data/local/UnpackerPayload
-        del_papka
+        clean_folder
         main_menu
         break
         ;;
       5)
         clear
         del=/data/local/UnpackerSuper
-        del_papka
+        clean_folder
         main_menu
         break
         ;;
       6)
         clear
         del=/data/local/UnpackerUpdateApp
-        del_papka
+        clean_folder
         main_menu
         break
         ;;
       7)
         clear
         del=/data/local/UnpackerPreloader
-        del_papka
+        clean_folder
         main_menu
         break
         ;;

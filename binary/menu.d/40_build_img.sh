@@ -3,10 +3,10 @@
 # Main menu item 7: build .img
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: check_d, qqq_space, pack_img_my, pack_img_orig, pack_img_raw_orig, pack_img_raw_my, pack_img_raw_new, pack_img_new, pack_img_erofs, pack_img_e2fs, my5
+# Functions: has_file_contexts, show_free_space_outdir, pack_img_custom_size, pack_img_orig_size, pack_img_raw_orig_size, pack_img_raw_custom_size, pack_img_raw_auto_size, pack_img_auto_size, pack_img_erofs, pack_img_e2fs, menu_build_img, menu_size_sparse, menu_size_raw, pick_folder_to_pack, menu_symlinks
 # ============================================================================
 
-check_d() {
+has_file_contexts() {
   #cd /data/local/UnpackerSystem
   for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
@@ -16,7 +16,7 @@ check_d() {
   return
 }
 
-qqq_space() {
+show_free_space_outdir() {
   free_space="$(busybox df -h "$outdir" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo -e "\033[33;1m...В $outdir свободно: $free_space \033[0m"
@@ -26,7 +26,7 @@ qqq_space() {
   return
 }
 
-pack_img_my() {
+pack_img_custom_size() {
   b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       echo "$a"
@@ -62,9 +62,9 @@ pack_img_my() {
               file_sh=./"$config"/"$pack_d"*_pack_sparse.sh
             fi
             if [ "$size_add" == "1" ]; then
-              my_size_add
+              ask_size_to_add
             else
-              my_size
+              ask_size_bytes
             fi
             return
             break
@@ -80,7 +80,7 @@ pack_img_my() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_img_my
+            pack_img_custom_size
             return
             break
           fi
@@ -90,7 +90,7 @@ pack_img_my() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_img_my
+          pack_img_custom_size
           return
           break
           ;;
@@ -107,7 +107,7 @@ pack_img_my() {
   return
 }
 
-pack_img_orig() {
+pack_img_orig_size() {
   b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       echo "$a"
@@ -148,7 +148,7 @@ pack_img_orig() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_img_orig
+            pack_img_orig_size
             return
             break
           fi
@@ -158,7 +158,7 @@ pack_img_orig() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_img_orig
+          pack_img_orig_size
           return
           break
           ;;
@@ -175,7 +175,7 @@ pack_img_orig() {
   return
 }
 
-pack_img_raw_orig() {
+pack_img_raw_orig_size() {
   b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       echo "$a"
@@ -216,7 +216,7 @@ pack_img_raw_orig() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_img_raw_orig
+            pack_img_raw_orig_size
             return
             break
           fi
@@ -226,7 +226,7 @@ pack_img_raw_orig() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_img_raw_orig
+          pack_img_raw_orig_size
           return
           break
           ;;
@@ -243,7 +243,7 @@ pack_img_raw_orig() {
   return
 }
 
-pack_img_raw_my() {
+pack_img_raw_custom_size() {
   b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       echo "$a"
@@ -280,9 +280,9 @@ pack_img_raw_my() {
             fi
             #my_size
             if [ "$size_add" == "1" ]; then
-              my_size_add
+              ask_size_to_add
             else
-              my_size
+              ask_size_bytes
             fi
             return
             break
@@ -298,7 +298,7 @@ pack_img_raw_my() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_img_raw_my
+            pack_img_raw_custom_size
             return
             break
           fi
@@ -308,7 +308,7 @@ pack_img_raw_my() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_img_raw_my
+          pack_img_raw_custom_size
           return
           break
           ;;
@@ -325,9 +325,9 @@ pack_img_raw_my() {
   return
 }
 
-pack_img_raw_new() {
+pack_img_raw_auto_size() {
 
-  free_place
+  ask_free_space
   #if [ "$erof" == "1" ]; then
   #cd /data/local/UnpackerSystem/erofs
   #elif [ "$erof" == "0" ]; then
@@ -367,11 +367,11 @@ pack_img_raw_new() {
             size_real="$(busybox cat "$config"/"$pack_d"_size.txt)"
             if busybox test "$size_orig" -le "10485760"; then
               get_add="8192"
-              check_size_img
+              calc_image_size
               #size_new="$(busybox expr "$size_orig" \* 109 / 105 / 4096 \* 4096)"
             else
               get_add="1048576"
-              check_size_img
+              calc_image_size
               #size_new="$(busybox expr "$size_orig" \* 12 / 11 / 4096 \* 4096)"
             fi
             size=111
@@ -404,10 +404,10 @@ pack_img_raw_new() {
               size_real="$(busybox cat "$config"/"$pack_d"_size.txt)"
               if busybox test "$size_orig" -le "10485760"; then
                 get_add="8192"
-                check_size_img
+                calc_image_size
               else
                 get_add="1048576"
-                check_size_img
+                calc_image_size
               fi
               size=111
               set -- $size
@@ -421,7 +421,7 @@ pack_img_raw_new() {
                 busybox sed -e "s!-l [0-9]*!-l "$r_size"!" $file_sh >"$config"/"$pack_d"_gsize.sh
               fi
               . $file_size
-              qqq_space
+              show_free_space_outdir
               sleep 2
             done
             main_menu
@@ -441,7 +441,7 @@ pack_img_raw_new() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_img_raw_new
+            pack_img_raw_auto_size
             return
             break
           fi
@@ -451,7 +451,7 @@ pack_img_raw_new() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_img_raw_new
+          pack_img_raw_auto_size
           return
           break
           ;;
@@ -468,8 +468,8 @@ pack_img_raw_new() {
   return
 }
 
-pack_img_new() {
-  free_place
+pack_img_auto_size() {
+  ask_free_space
 
   #if [ "$erof" == "1" ]; then
   #cd /data/local/UnpackerSystem/erofs
@@ -510,11 +510,11 @@ pack_img_new() {
             size_real="$(busybox cat "$config"/"$pack_d"_size.txt)"
             if busybox test "$size_orig" -le "10485760"; then
               get_add="8192"
-              check_size_img
+              calc_image_size
               #size_new="$(busybox expr "$size_orig" \* 109 / 105 / 4096 \* 4096)"
             else
               get_add="1048576"
-              check_size_img
+              calc_image_size
               #size_new="$(busybox expr "$size_orig" \* 12 / 11 / 4096 \* 4096)"
             fi
             size=111
@@ -548,11 +548,11 @@ pack_img_new() {
               size_real="$(busybox cat "$config"/"$pack_d"_size.txt)"
               if busybox test "$size_orig" -le "10485760"; then
                 get_add="8192"
-                check_size_img
+                calc_image_size
                 #size_new="$(busybox expr "$size_orig" \* 109 / 105 / 4096 \* 4096)"
               else
                 get_add="1048576"
-                check_size_img
+                calc_image_size
                 #size_new="$(busybox expr "$size_orig" \* 12 / 11 / 4096 \* 4096)"
               fi
               size=111
@@ -567,7 +567,7 @@ pack_img_new() {
                 busybox sed -e "s!-l [0-9]*!-l "$r_size"!" $file_sh >"$config"/"$pack_d"_gsize.sh
               fi
               . $file_size
-              qqq_space
+              show_free_space_outdir
               sleep 2
             done
             main_menu
@@ -586,7 +586,7 @@ pack_img_new() {
             clear
             echo
             echo " Вводите цифры, соответствующие меню."
-            pack_img_new
+            pack_img_auto_size
             return
             break
           fi
@@ -596,7 +596,7 @@ pack_img_new() {
           clear
           echo
           echo " Вводите цифры, соответствующие меню."
-          pack_img_new
+          pack_img_auto_size
           return
           break
           ;;
@@ -661,7 +661,7 @@ pack_img_erofs() {
 
               . ${dir}/pack_img_erofs
               unset ext_erof
-              qqq_space
+              show_free_space_outdir
               sleep 2
             done
             main_menu
@@ -758,7 +758,7 @@ pack_img_e2fs() {
 
               . ${dir}/pack_img_e2fsdroid
               unset config_e2fs
-              qqq_space
+              show_free_space_outdir
               sleep 2
             done
             main_menu
@@ -804,9 +804,9 @@ pack_img_e2fs() {
   return
 }
 
-my5() {
+menu_build_img() {
   clear
-  check_d
+  has_file_contexts
   if [ $(echo $?) -eq 0 ]; then
     echo
     echo "      Меню: Сборка .img"
@@ -816,7 +816,7 @@ my5() {
         1)
           clear
 
-          sparse_s() {
+          menu_size_sparse() {
             echo
             select img in "Собрать .img(sparse) с оригинальным размером" "Собрать .img(sparse) с вводом размера образа" "Собрать .img(sparse) с размером папки для сборки" "Собрать .img(sparse) в ro с shared_blocks" "Собрать .img(sparse)(erofs в ext4)" "Собрать .img(sparse)(erofs в erofs)" "Собрать .img(sparse)(ext4 в erofs)" "Собрать .img(sparse)(f2fs в ext4)" "Собрать .img(sparse)(ubifs)" "Выход в главное меню" "Завершение работы"; do
               case $REPLY in
@@ -824,29 +824,29 @@ my5() {
                   clear
                   erof="0"
                   set -- $erof
-                  nn
-                  pack_img_orig
+                  choose_outdir
+                  pack_img_orig_size
                   break
                   ;;
                 2)
                   clear
                   erof="0"
                   set -- $erof
-                  nn
-                  pack_img_my
+                  choose_outdir
+                  pack_img_custom_size
                   break
                   ;;
                 3)
                   clear
                   erof="0"
                   set -- $erof
-                  nn
-                  pack_img_new
+                  choose_outdir
+                  pack_img_auto_size
                   break
                   ;;
                 4)
                   clear
-                  nn
+                  choose_outdir
                   sparse_e2fs="1"
                   set -- $sparse_e2fs
                   #config_e2fs="1"
@@ -860,10 +860,10 @@ my5() {
                   clear
                   erof="1"
                   set -- $erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
                   cd /data/local/UnpackerSystem/erofs
-                  pack_img_new
+                  pack_img_auto_size
                   break
                   ;;
                 6)
@@ -874,7 +874,7 @@ my5() {
                   set -- $sparse_erof
                   ext_erof="0"
                   set -- $ext_erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
                   cd /data/local/UnpackerSystem/erofs
                   pack_img_erofs
@@ -888,7 +888,7 @@ my5() {
                   set -- $sparse_erof
                   ext_erof="1"
                   set -- $ext_erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem 2>/dev/null
                   cd /data/local/UnpackerSystem
                   pack_img_erofs
@@ -898,10 +898,10 @@ my5() {
                   clear
                   erof="2"
                   set -- $erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem/f2fs 2>/dev/null
                   cd /data/local/UnpackerSystem/f2fs
-                  pack_img_new
+                  pack_img_auto_size
                   break
                   ;;
                 9)
@@ -963,50 +963,50 @@ my5() {
                   echo
                   echo "      Вводите цифры, соответствующие меню."
                   echo
-                  sparse_s
+                  menu_size_sparse
                   break
                   ;;
               esac
             done
             return
           }
-          sparse_s
+          menu_size_sparse
           break
           ;;
         2)
           clear
-          raw_s() {
+          menu_size_raw() {
             echo
             select img in "Собрать .img(raw) с оригинальным размером" "Собрать .img(raw) с вводом размера образа" "Собрать .img(raw) с размером папки для сборки" "Собрать .img(raw) в ro с shared_blocks" "Собрать .img(raw)(erofs в ext4)" "Собрать .img(raw)(erofs в erofs)" "Собрать .img(raw)(ext4 в erofs)" "Собрать .img(raw)(f2fs в ext4)" "Собрать .img(raw)(ubifs)" "Выход в главное меню" "Завершение работы"; do
               case $REPLY in
                 1)
                   clear
-                  nn
+                  choose_outdir
                   erof="0"
                   set -- $erof
-                  pack_img_raw_orig
+                  pack_img_raw_orig_size
                   break
                   ;;
                 2)
                   clear
-                  nn
+                  choose_outdir
                   erof="0"
                   set -- $erof
-                  pack_img_raw_my
+                  pack_img_raw_custom_size
                   break
                   ;;
                 3)
                   clear
-                  nn
+                  choose_outdir
 
                   erof="0"
                   set -- $erof
-                  pack_img_raw_new
+                  pack_img_raw_auto_size
                   break
                   ;;
                 4)
                   clear
-                  nn
+                  choose_outdir
                   sparse_e2fs="0"
                   set -- $sparse_e2fs
                   #config_e2fs="1"
@@ -1020,10 +1020,10 @@ my5() {
                   clear
                   erof="1"
                   set -- $erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
                   cd /data/local/UnpackerSystem/erofs
-                  pack_img_raw_new
+                  pack_img_raw_auto_size
                   break
                   ;;
                 6)
@@ -1034,7 +1034,7 @@ my5() {
                   set -- $sparse_erof
                   ext_erof="0"
                   set -- $ext_erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
                   cd /data/local/UnpackerSystem/erofs
                   pack_img_erofs
@@ -1048,7 +1048,7 @@ my5() {
                   set -- $sparse_erof
                   ext_erof="1"
                   set -- $ext_erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem 2>/dev/null
                   cd /data/local/UnpackerSystem
                   pack_img_erofs
@@ -1058,10 +1058,10 @@ my5() {
                   clear
                   erof="2"
                   set -- $erof
-                  nn
+                  choose_outdir
                   mkdir /data/local/UnpackerSystem/f2fs 2>/dev/null
                   cd /data/local/UnpackerSystem/f2fs
-                  pack_img_raw_new
+                  pack_img_raw_auto_size
                   #pack_img_raw_orig
                   break
                   ;;
@@ -1107,14 +1107,14 @@ my5() {
                   clear
                   echo
                   echo "      Вводите цифры, соответствующие меню."
-                  raw_s
+                  menu_size_raw
                   break
                   ;;
               esac
             done
             return
           }
-          raw_s
+          menu_size_raw
           break
           ;;
         3)
@@ -1177,7 +1177,7 @@ my5() {
         5)
           clear
           cd /data/local/UnpackerSystem
-          size_papka() {
+          pick_folder_to_pack() {
             b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
               if [ -f "config/"$a"/"$a"_file_contexts" ]; then
                 echo "$a"
@@ -1208,11 +1208,11 @@ my5() {
                       if busybox test "$size_orig" -le "10485760"; then
                         get_size="0"
                         get_add="8192"
-                        check_size_img
+                        calc_image_size
                       else
                         get_size="0"
                         get_add="1048576"
-                        check_size_img
+                        calc_image_size
                       fi
 
                       size_real="$(busybox cat "$config"/"$pack_d"_size.txt)"
@@ -1245,7 +1245,7 @@ my5() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      size_papka
+                      pick_folder_to_pack
                       return
                       break
                     fi
@@ -1255,7 +1255,7 @@ my5() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    size_papka
+                    pick_folder_to_pack
                     return
                     break
                     ;;
@@ -1270,14 +1270,14 @@ my5() {
             fi
             return
           }
-          size_papka
+          pick_folder_to_pack
           break
           ;;
 
         6)
           clear
           cd /data/local/UnpackerSystem
-          symlink() {
+          menu_symlinks() {
             b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
               if [ -f "config/"$a"/"$a"_file_contexts" ]; then
                 echo "$a"
@@ -1330,7 +1330,7 @@ my5() {
                       clear
                       echo
                       echo " Вводите цифры, соответствующие меню."
-                      symlink
+                      menu_symlinks
                       return
                       break
                     fi
@@ -1340,7 +1340,7 @@ my5() {
                     clear
                     echo
                     echo " Вводите цифры, соответствующие меню."
-                    symlink
+                    menu_symlinks
                     return
                     break
                     ;;
@@ -1356,7 +1356,7 @@ my5() {
             fi
             return
           }
-          symlink
+          menu_symlinks
           break
           ;;
         7)

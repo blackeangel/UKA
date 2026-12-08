@@ -5,44 +5,6 @@
 
  cd
  
- n()
-{
- #clear
- echo
- echo "     Ввод папки сохранения образа    "
- echo "     -----------------------------    "
- echo
- echo ".....При вводе 0, папка сохранения: /data/local/UnpackerSystem/uka_backup"
- echo ".....Введите 0, или путь к папке сохранения образа..."
- echo
- read h && if [ "$h" = "0" ]; then
- dir_b=/data/local/UnpackerSystem/uka_backup
- mkdir "$dir_b" 2> /dev/null
-
- set -- $dir_b
- 
-            clear
-            echo
- echo "     Установлена папка сохранения образа:"
- echo "     $dir_b"
- elif [ -d "$h" ]; then
- dir_b="$(echo "$h" | busybox sed 's!/!!; s!^!/!')"
- set -- $dir_b
- 
- clear
-            echo
- echo "     Установлена папка сохранения образа:"
- echo "     $dir_b"
- else
- clear
- echo
- echo ".....Папки сохранения не существует!"
- n
- return
- fi
- return
-}
-
 inf_space_mmm()
 {
 free_space="$(busybox df -h "$dir_b" | busybox tail -1 |  busybox awk '{ print $(NF-2) }')"

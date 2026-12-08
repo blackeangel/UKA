@@ -3,10 +3,10 @@
 # Main menu item 11: other tools (the sub-menu itself)
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: my2
+# Functions: menu_tools
 # ============================================================================
 
-my2() {
+menu_tools() {
   echo
   echo "      Меню: Прочие инструменты"
   echo
@@ -15,14 +15,14 @@ my2() {
     case $REPLY in
       1)
         clear
-        read_avb
+        menu_avb
         break
         ;;
 
       2)
         clear
 
-        sin_img
+        menu_sin_convert
         break
         ;;
 
@@ -36,13 +36,13 @@ my2() {
             1)
               clear
 
-              decomp_lz4
+              menu_decompress
               break
               ;;
             2)
               clear
 
-              comp_lz4
+              menu_compress
               break
               ;;
             3)
@@ -61,24 +61,24 @@ my2() {
       4)
         clear
 
-        qfil_img
+        menu_qfil_merge
         break
         ;;
       5)
         clear
 
-        split_selekt
+        menu_split_super
         break
         ;;
       6)
         clear
-        payload
+        menu_payload_extract
         break
         ;;
 
       7)
         clear
-        update_app
+        menu_update_app
         break
         ;;
       8)
@@ -91,13 +91,13 @@ my2() {
         ;;
       9)
         clear
-        my_ozip
+        menu_ozip
         break
         ;;
       10)
         clear
 
-        comp_md5
+        menu_md5
         break
         ;;
       11)

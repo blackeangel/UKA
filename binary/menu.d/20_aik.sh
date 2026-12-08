@@ -3,7 +3,7 @@
 # Main menu item 2: boot/recovery image repack (AIK-mobile)
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: my_aik
+# Functions: my_aik, my_sel_boot, aik_avb, aik_pack, rr, clear_dm, ker_path, del_aik
 # ============================================================================
 
 my_aik() {

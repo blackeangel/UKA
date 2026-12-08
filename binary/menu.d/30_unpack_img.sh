@@ -3,81 +3,10 @@
 # Main menu item 3: unpack .img
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: my_system, my_sin, qqq, se_img, my_super, unpack_my_d, my_new
+# Functions: unpack_sin, show_free_space, select_img_to_unpack, unpack_images_in_dir, unpack_images_in_custom_dir, menu_unpack_img
 # ============================================================================
 
-my_system() {
-  cd /data/local/UnpackerSystem
-
-  #clear
-  dir_dat=/data/local/binary
-  #b=/data/local/UnpackerSuper
-  #nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
-  v=$(for a in $(busybox find . -maxdepth 1 -name '*.img' -type f | busybox sed 's!./!!'); do
-
-    ext_check "$a"
-
-    if [ $(echo $?) -eq 0 ]; then
-      echo "$a"
-    fi
-  done | busybox sort -f)
-
-  set -- $v
-
-  if [ ! -z "$v" ]; then
-    echo
-    echo ".....Находимся в папке: /$nd"
-    echo ".....Выберите файл для распаковки:"
-    echo
-    select menu in $v "Выход в главное меню"; do
-      case $REPLY in
-        [1-9]*)
-          i="$#"
-          let i=i+1
-          file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
-          if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
-            clear
-            file=/"$nd"/"$file"
-            . ${dir_dat}/unpack_img
-            main_menu
-            return
-            break
-          elif [ "$REPLY" -eq "$i" ]; then
-            clear
-            main_menu
-            return
-            break
-          else
-            clear
-            echo
-            echo "      Вводите цифры, соответствующие меню."
-            my_system
-            return
-            break
-          fi
-          break
-          ;;
-        *)
-          clear
-          echo
-          echo "      Вводите цифры, соответствующие меню."
-          my_system
-          return
-          break
-          ;;
-      esac
-    done
-  else
-    echo
-    echo ".....В папке: /$nd нет образов \".img\" для распаковки."
-    echo
-    main_menu
-    return
-  fi
-  return
-}
-
-my_sin() {
+unpack_sin() {
   if [ ! -z "$(echo "$file" | busybox grep ".sin$")" ]; then
 
     name_sin="$(busybox basename ${file%.*})"
@@ -87,7 +16,7 @@ my_sin() {
       num="$(busybox find -maxdepth 1 | busybox grep -Ev ".sin$|.crt$|.img$|.log$" | busybox grep "$name_sin")"
       busybox mv -f "$num" "$name_sin"_sin.img && file=/"$nd"/"$name_sin"_sin.img
 
-      ext_check "$file"
+      is_image_file "$file"
 
       if [ "$(echo $?)" -eq "0" ]; then
 
@@ -102,7 +31,7 @@ my_sin() {
       fi
     fi
   else
-    ext_check "$file"
+    is_image_file "$file"
     if [ "$(echo $?)" -eq "0" ]; then
       . ${dir_dat}/unpack_img
     else
@@ -114,7 +43,7 @@ my_sin() {
   return
 }
 
-qqq() {
+show_free_space() {
   free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   #echo "...В /${nd} свободно: $free_space"
@@ -126,7 +55,7 @@ qqq() {
   return
 }
 
-se_img() {
+select_img_to_unpack() {
   #clear
   #echo
   #echo ".....Поиск..."
@@ -180,13 +109,13 @@ se_img() {
             busybox sort -f "$dir_dat"/sel1.txt >"$dir_dat"/sel1.tmp
             busybox mv -f "$dir_dat"/sel1.tmp "$dir_dat"/sel1.txt
 
-            se_img
+            select_img_to_unpack
             return
             break
           elif [ "$REPLY" == "$k" ]; then
             clear
             >"$dir_dat"/sel1.txt
-            se_img
+            select_img_to_unpack
             return
             break
           elif [ "$REPLY" == "$i" ]; then
@@ -201,11 +130,11 @@ se_img() {
               else
                 file=/"$nd"/"$bin"
               fi
-              my_sin
-              qqq
+              unpack_sin
+              show_free_space
             done
             >"$dir_dat"/sel1.txt
-            se_img
+            select_img_to_unpack
             #main_menu
             return
             break
@@ -222,7 +151,7 @@ se_img() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            se_img
+            select_img_to_unpack
             return
             break
           fi
@@ -232,7 +161,7 @@ se_img() {
           clear
           echo
           echo "      Вводите цифры, соответствующие меню."
-          se_img
+          select_img_to_unpack
           return
           break
           ;;
@@ -249,7 +178,7 @@ se_img() {
   return
 }
 
-my_super() {
+unpack_images_in_dir() {
 
   dir_dat=/data/local/binary
 
@@ -275,7 +204,7 @@ my_super() {
   echo ".....Поиск образов..."
   v=$(busybox find . -maxdepth 1 -name '*.img' -o -name '*.zst' -o -name '*.PARTITION' -type f -o -name '*.sin' -o -name '*.win' -o -name "*.ubi" -o -name "*.ubifs" -type f | busybox sed 's!./!!' | while read a; do
 
-    ext_check $a
+    is_image_file $a
 
     if [ $(echo $?) -eq 0 ]; then
       echo "$a"
@@ -315,13 +244,13 @@ my_super() {
           if [ ! -z "$file" -a "$REPLY" -lt "$p" ]; then
             clear
             file=/"$nd"/"$file"
-            my_sin
+            unpack_sin
             main_menu
             return
             break
           elif [ "$REPLY" -eq "$p" ]; then
             clear
-            se_img
+            select_img_to_unpack
             return
             break
           elif [ "$REPLY" -eq "$i" ]; then
@@ -335,8 +264,8 @@ my_super() {
               else
                 file=/"$nd"/"$bin"
               fi
-              my_sin
-              qqq
+              unpack_sin
+              show_free_space
             done
             main_menu
             return
@@ -354,7 +283,7 @@ my_super() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            my_super
+            unpack_images_in_dir
             return
             break
           fi
@@ -364,7 +293,7 @@ my_super() {
           clear
           echo
           echo "      Вводите цифры, соответствующие меню."
-          my_super
+          unpack_images_in_dir
           return
           break
           ;;
@@ -380,7 +309,7 @@ my_super() {
   return
 }
 
-unpack_my_d() {
+unpack_images_in_custom_dir() {
 
   cd
   echo
@@ -395,7 +324,7 @@ unpack_my_d() {
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!') && echo "$nd" >/data/local/binary/last.txt
     v=$(for a in $(busybox find . -maxdepth 1 -name '*.img' -o -name '*.zst' -o -name '*.sin' -o -name '*.win' -o -name "*.ubi" -o -name "*.ubifs" -o -name '*.PARTITION' -type f -o -iname "*super" -type l | busybox sed 's!./!!'); do
 
-      ext_check $a
+      is_image_file $a
 
       if [ $(echo $?) -eq 0 ]; then
         echo "$a"
@@ -441,13 +370,13 @@ unpack_my_d() {
               file=/"$nd"/"$file"
               #fi
 
-              my_sin
+              unpack_sin
               main_menu
               return
               break
             elif [ "$REPLY" -eq "$p" ]; then
               clear
-              se_img
+              select_img_to_unpack
               return
               break
             elif [ "$REPLY" -eq "$i" ]; then
@@ -461,8 +390,8 @@ unpack_my_d() {
                 else
                   file=/"$nd"/"$bin"
                 fi
-                my_sin
-                qqq
+                unpack_sin
+                show_free_space
               done
               main_menu
               return
@@ -480,7 +409,7 @@ unpack_my_d() {
               clear
               echo
               echo "      Вводите цифры, соответствующие меню."
-              unpack_my_d
+              unpack_images_in_custom_dir
               return
               break
             fi
@@ -490,7 +419,7 @@ unpack_my_d() {
             clear
             echo
             echo "      Вводите цифры, соответствующие меню."
-            unpack_my_d
+            unpack_images_in_custom_dir
             return
             break
             ;;
@@ -510,13 +439,13 @@ unpack_my_d() {
     echo
     echo "Введите директорию правильно!"
     echo
-    unpack_my_d
+    unpack_images_in_custom_dir
     return
   fi
   return
 }
 
-my_new() {
+menu_unpack_img() {
 
   echo
   echo "      Меню: Распаковка .img"
@@ -526,8 +455,7 @@ my_new() {
       1)
         clear
         nd=data/local/UnpackerSystem
-        #my_system
-        my_super
+        unpack_images_in_dir
         return
         main_menu
         return
@@ -536,7 +464,7 @@ my_new() {
       2)
         clear
         nd=data/local/UnpackerSuper
-        my_super
+        unpack_images_in_dir
         return
         main_menu
         return
@@ -545,7 +473,7 @@ my_new() {
       3)
         clear
         nd=data/local/UnpackerPayload
-        my_super
+        unpack_images_in_dir
         return
         main_menu
         return
@@ -554,7 +482,7 @@ my_new() {
       4)
         clear
         nd=data/local/UnpackerSystem/uka_backup
-        my_super
+        unpack_images_in_dir
         return
         main_menu
         return
@@ -563,7 +491,7 @@ my_new() {
       5)
         clear
         nd=data/local/UnpackerQfil
-        my_super
+        unpack_images_in_dir
         return
         main_menu
         return
@@ -574,7 +502,7 @@ my_new() {
         last_dir="$(busybox cat /data/local/binary/last.txt 2>/dev/null | busybox sed 's!^/!!')"
         if [ ! -z "$last_dir" -a -d /"$last_dir" ]; then
           nd="$last_dir"
-          my_super
+          unpack_images_in_dir
           return
           main_menu
           return
@@ -595,7 +523,7 @@ my_new() {
       7)
         clear
 
-        unpack_my_d
+        unpack_images_in_custom_dir
         return
         main_menu
         return
@@ -615,7 +543,7 @@ my_new() {
         clear
         echo
         echo "      Вводите цифры, соответствующие меню."
-        my_new
+        menu_unpack_img
         break
         ;;
     esac

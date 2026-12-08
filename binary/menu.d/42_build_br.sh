@@ -3,10 +3,10 @@
 # Main menu item 9: build and convert to .new.dat.br
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: my7
+# Functions: menu_build_br, pack_br_from_img_dir, pack_br_from_dat_dir
 # ============================================================================
 
-my7() {
+menu_build_br() {
   file_size=${dir}/pack_img_br
   check_dat="222"
   echo
@@ -18,30 +18,30 @@ my7() {
         clear
         erof="0"
         set -- $erof
-        nn
+        choose_outdir
 
-        pack_dat
+        pack_dat_orig_size
         break
         ;;
       2)
         clear
         erof="0"
         set -- $erof
-        nn
-        pack_dat_my
+        choose_outdir
+        pack_dat_custom_size
         break
         ;;
       3)
         clear
         erof="0"
         set -- $erof
-        nn
-        pack_dat_new
+        choose_outdir
+        pack_dat_auto_size
         break
         ;;
       4)
         clear
-        my_imgbr() {
+        pack_br_from_img_dir() {
           echo
           echo "..Перейдите в папку где находится файл \".img\", например: cd /sdcard"
           read b && $b
@@ -83,7 +83,7 @@ my7() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      my_imgbr
+                      pack_br_from_img_dir
                       return
                       break
                     fi
@@ -93,7 +93,7 @@ my7() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    my_imgbr
+                    pack_br_from_img_dir
                     return
                     break
                     ;;
@@ -113,18 +113,18 @@ my7() {
             echo
             echo ".....Введите директорию правильно!"
             echo
-            my_imgbr
+            pack_br_from_img_dir
             return
           fi
           return
         }
-        my_imgbr
+        pack_br_from_img_dir
         break
         ;;
 
       5)
         clear
-        my_kbr() {
+        pack_br_from_dat_dir() {
 
           echo
           echo "..Перейдите в папку где находится файл \".dat\", например: cd /sdcard"
@@ -162,7 +162,7 @@ my7() {
                       clear
                       echo
                       echo "      Вводите цифры, соответствующие меню."
-                      my_kbr
+                      pack_br_from_dat_dir
                       return
                       break
                     fi
@@ -172,7 +172,7 @@ my7() {
                     clear
                     echo
                     echo "      Вводите цифры, соответствующие меню."
-                    my_kbr
+                    pack_br_from_dat_dir
                     return
                     break
                     ;;
@@ -192,12 +192,12 @@ my7() {
             echo
             echo ".....Введите директорию правильно!"
             echo
-            my_kbr
+            pack_br_from_dat_dir
             return
           fi
           return
         }
-        my_kbr
+        pack_br_from_dat_dir
         break
         ;;
       6)
