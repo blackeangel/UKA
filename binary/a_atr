@@ -1,12 +1,12 @@
 #!/system/bin/sh
 
-cd /data/local/UnpackerSystem
+cd $UKA_WORK/UnpackerSystem
 
 my_d()
 {
 echo
 echo ".....Введите путь к папке с добавленными файлами, например: system/app"
-read cc && xxx=$(echo "$cc" | busybox sed 's!/data/local/UnpackerSystem!!; s!^/!!')
+read cc && xxx=$(echo "$cc" | busybox sed "s!$UKA_WORK/UnpackerSystem!!; s!^/!!")
 if [ $(echo $?) -eq 0 ]; then
 vv=$(echo $xxx | busybox awk -F"/" '{ print $1}')
 
@@ -120,7 +120,7 @@ h="$xxx"
 echo
 echo "..Введите атрибуты для папок,добавленных в \""$xxx"\", которые надо записать в fs_config, через пробел(владелец группа права, например:0 0 755):"
 echo
-read ab && aa=$(python31 /data/local/binary/atrib.py "$ab")
+read ab && aa=$(python31 $UKA_BIN/atrib.py "$ab")
 if [ ! -z "$(echo "$aa" | busybox grep -E '([0-9]{1,4} [0-9]{1,4} [0-9]{1,4})$')" ]; then
 clear
 echo
@@ -205,7 +205,7 @@ ff_files()
 echo
 echo "..Введите атрибуты для файлов,добавленных в \""$xxx"\", которые надо записать в fs_config, через пробел(владелец группа права, например:0 0 644):"
 echo
-read ac && bb=$(python31 /data/local/binary/atrib.py "$ac")
+read ac && bb=$(python31 $UKA_BIN/atrib.py "$ac")
 if [ ! -z "$(echo "$bb" | busybox grep -E '([0-9]{1,4} [0-9]{1,4} [0-9]{1,4})$')" ]; then
 clear
 echo
@@ -440,17 +440,16 @@ return
 
 check_d()
 {
- #cd /data/local/UnpackerSystem
- for a in $(busybox find -maxdepth 1 ! -name "." -type d | sed 's!./!!'); do
- if [ -f "config/"$a"/"$a"_file_contexts" ]; then
+ for a in $(busybox find . -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
+ if [ -f "config/$a/${a}_file_contexts" ]; then
  return 0
  fi
  done
- return
+ return 1
 }
  
 
- if [ check_d -eq "0" ]; then
+ if check_d; then
  s_atr
  else
  echo

@@ -33,7 +33,7 @@ menu_avb() {
             file_orig="$file"
             file_path="${file_name}_path.img"
             busybox cp -f "$file_orig" "$file_path"
-          #python39 /data/local/binary/bin_system/int.py "$file" "7b" "03"
+          #python39 $UKA_BIN/bin_system/int.py "$file" "7b" "03"
           #echo '7b: 03' | xxd -r - "$file"
           else
             file_orig="$file"
@@ -42,7 +42,7 @@ menu_avb() {
 
           #for vb in "78: $num_path" "74: 00000000" "7c: 00000000"; do
 
-          echo "78: $num_path" | /data/local/binary/xxd -r - "$file_path"
+          echo "78: $num_path" | $UKA_BIN/xxd -r - "$file_path"
 
           #done
 
@@ -259,8 +259,8 @@ menu_avb() {
                       #echo "     Файл: /"$nd"/"$file""
                       #echo "     ------------------------------"
                       echo
-                      f_avb=/data/local/binary/avb.txt
-                      avbtool info_image --image "$file" &>"$f_avb"
+                      f_avb=$UKA_BIN/avb.txt
+                      avbtool info_image --image "$file" >"$f_avb" 2>&1
                       if [ ! -z "$(busybox cat "$f_avb" | busybox grep -o "Minimum libavb version:")" ]; then
                         busybox cat "$f_avb"
                       else
@@ -323,7 +323,7 @@ menu_avb() {
 
       3)
         clear
-        unset aik_mob
+        unset key_extract_dir
         extract_avb_key() {
           echo
           echo "..Перейдите в папку где находится файл \"*.img\", например: cd /sdcard"
@@ -356,7 +356,7 @@ menu_avb() {
                     file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
                     if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
                       clear
-                      . /data/local/binary/extract_key "$file"
+                      . $UKA_BIN/extract_key "$file"
 
                       main_menu
                       return
@@ -425,14 +425,14 @@ menu_avb() {
                 file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
                 if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
                   rs="$(echo "$file" | busybox sed 's!RSA!!')"
-                  out_gen_key=/data/local/UnpackerSystem/gen_keys
+                  out_gen_key=$UKA_WORK/UnpackerSystem/gen_keys
                   mkdir "$out_gen_key" 2>/dev/null
                   time="$(busybox date +%H_%M_%S)"
                   clear
                   echo
                   echo ".....Создание ключей ${file}_${time}_private.pem и ${file}_${time}_pubkey.pem..."
 
-                  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:"$rs" -outform PEM -out "$out_gen_key"/"$file"_${time}_private.pem &>/dev/null
+                  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:"$rs" -outform PEM -out "$out_gen_key"/"$file"_${time}_private.pem >/dev/null 2>&1
                   if [ $(echo $?) -eq 0 ]; then
 
                     echo
@@ -484,7 +484,7 @@ menu_avb() {
         ;;
       5)
         clear
-        . /data/local/binary/rem_key
+        . $UKA_BIN/rem_key
         break
         ;;
       6)

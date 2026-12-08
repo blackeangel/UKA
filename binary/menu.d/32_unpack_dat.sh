@@ -21,7 +21,7 @@ menu_unpack_dat() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
-            dir_dat=/data/local/binary
+            dir_dat=$UKA_BIN
             ndd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!') && echo "$ndd" >"$dir_dat"/last.txt
             v=$(busybox find . -maxdepth 1 -name '*.new.dat' 2>/dev/null | busybox sed 's!./!!')
 
@@ -49,7 +49,7 @@ menu_unpack_dat() {
                     file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
                     if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
                       clear
-                      #nd=data/local/UnpackerSystem
+                      #nd=${UKA_WORK#/}/UnpackerSystem
                       . ${dir}/unpack_dat
                       main_menu
                       return
@@ -134,7 +134,7 @@ menu_unpack_dat() {
                   file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
                   if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
                     clear
-                    #nd=data/local/UnpackerSystem
+                    #nd=${UKA_WORK#/}/UnpackerSystem
                     . ${dir}/unpack_dat
                     main_menu
                     return
@@ -178,8 +178,8 @@ menu_unpack_dat() {
           return
         }
 
-        dir_dat=/data/local/binary
-        last_dir="$(busybox cat /data/local/binary/last.txt 2>/dev/null | busybox sed 's!^/!!')"
+        dir_dat=$UKA_BIN
+        last_dir="$(busybox cat $UKA_STATE/last.txt 2>/dev/null | busybox sed 's!^/!!')"
         if [ ! -z "$last_dir" -a -d /"$last_dir" ]; then
           ndd="$last_dir"
           cd /"$ndd"

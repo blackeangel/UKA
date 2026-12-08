@@ -16,12 +16,12 @@ size_output_sparse()
 
  size_out="$(xxd -e -s 0xC -l 8 "$outdir"/"$pack_d".new.img | busybox awk '{a="0x"$2; b="0x"$3} {print a*b}')"
  
-# busybox dd if="$outdir"/"$pack_d".new.img of="$pack_d".tmp.img bs=65536 count=1 &> /dev/null
-# busybox dd if="$pack_d".tmp.img of="$pack_d".size.img bs=40 skip=1 &> /dev/null
+# busybox dd if="$outdir"/"$pack_d".new.img of="$pack_d".tmp.img bs=65536 count=1 > /dev/null 2>&1
+# busybox dd if="$pack_d".tmp.img of="$pack_d".size.img bs=40 skip=1 > /dev/null 2>&1
 
 xxd -ps -s 0x28 -l 65536 "$outdir"/"$pack_d".new.img | xxd -r -ps > "$pack_d".size.img
 
-#busybox dd if="$outdir"/"$pack_d".new.img ibs=1 skip=40 of="$pack_d".size.img bs=1 count=65536 &> /dev/null
+#busybox dd if="$outdir"/"$pack_d".new.img ibs=1 skip=40 of="$pack_d".size.img bs=1 count=65536 > /dev/null 2>&1
 size_free="$(busybox expr "$(tune2fs -l "$pack_d".size.img | busybox awk '/Free blocks:/ { print $3 }')" \* 4096 / 1024 / 1024)"
  busybox rm -f "$pack_d".tmp.img "$pack_d".size.img
  echo "$size_out" > "$config"/"$pack_d"_size_out.txt
@@ -52,29 +52,29 @@ if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
 }
 
 
- #baze_dir=/data/local/UnpackerSystem
- #dir_avb=/data/local/UnpackerSystem/config/"$pack_d"
+ #baze_dir=$UKA_WORK/UnpackerSystem
+ #dir_avb=$UKA_WORK/UnpackerSystem/config/"$pack_d"
  #img_name=$(busybox cat "$dir_avb"/"$pack_d"*_name.txt)
  
  #config="config/$pack_d"
  
 if [ "$erof" == "1" ]; then
- baze_dir=/data/local/UnpackerSystem/erofs
- dir_avb=/data/local/UnpackerSystem/erofs/config/"$pack_d"
+ baze_dir=$UKA_WORK/UnpackerSystem/erofs
+ dir_avb=$UKA_WORK/UnpackerSystem/erofs/config/"$pack_d"
  config="config/$pack_d"
- img_name=$(busybox cat /data/local/UnpackerSystem/erofs/"$config"/"$pack_d"*_name.txt)
+ img_name=$(busybox cat $UKA_WORK/UnpackerSystem/erofs/"$config"/"$pack_d"*_name.txt)
 elif [ "$erof" == "2" ]; then
- baze_dir=/data/local/UnpackerSystem/f2fs
- dir_avb=/data/local/UnpackerSystem/f2fs/config/"$pack_d"
+ baze_dir=$UKA_WORK/UnpackerSystem/f2fs
+ dir_avb=$UKA_WORK/UnpackerSystem/f2fs/config/"$pack_d"
  config="config/$pack_d"
- img_name=$(cat /data/local/UnpackerSystem/f2fs/"$config"/"$pack_d"*_name.txt)
+ img_name=$(cat $UKA_WORK/UnpackerSystem/f2fs/"$config"/"$pack_d"*_name.txt)
 elif [ "$erof" == "0" ]; then
- baze_dir=/data/local/UnpackerSystem
- dir_avb=/data/local/UnpackerSystem/config/"$pack_d"
+ baze_dir=$UKA_WORK/UnpackerSystem
+ dir_avb=$UKA_WORK/UnpackerSystem/config/"$pack_d"
  config="config/$pack_d"
- img_name=$(busybox cat /data/local/UnpackerSystem/"$config"/"$pack_d"*_name.txt)
+ img_name=$(busybox cat $UKA_WORK/UnpackerSystem/"$config"/"$pack_d"*_name.txt)
 fi
- . /data/local/binary/perm_fs
+ . $UKA_BIN/perm_fs
 
  unset check_alg
  unset sign_print
@@ -103,7 +103,7 @@ fi
  fi
  fi
 
- #cd /data/local/UnpackerSystem
+ #cd $UKA_WORK/UnpackerSystem
  sed -i '/^$/d' "$config"/"$pack_d"_fs_config 2> /dev/null
  #pack_d="$pack_d"
 
@@ -212,7 +212,7 @@ if [ "$size" = "111" ]; then
  fi
  else
 echo
-echo ".....Не хватает файлов конфигурации в папке: /data/local/UnpackerSystem/config."
+echo ".....Не хватает файлов конфигурации в папке: $UKA_WORK/UnpackerSystem/config."
 echo
 fi
 }
@@ -324,7 +324,7 @@ echo
  fi
 else
 echo
-echo ".....Не хватает файлов конфигурации в папке: /data/local/UnpackerSystem/config."
+echo ".....Не хватает файлов конфигурации в папке: $UKA_WORK/UnpackerSystem/config."
 echo
 fi
 else

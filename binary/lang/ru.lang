@@ -1,0 +1,93 @@
+# ============================================================================
+# UKA - Unpacker Kitchen for Android: русский язык
+# Правила записи (кратко): KEY=значение, одна строка на текст; %s - место, куда
+# программа подставит значение; знак процента пишется %%; обратные косые черты
+# не используются. Полные правила - в начале lang/en.lang.
+# Непереведённые строки показываются по-английски.
+# ============================================================================
+LANG_NAME=Русский
+
+# ---- общее ----
+back=Назад
+back_main=В главное меню
+enter_menu_digits=Вводите цифры, соответствующие меню.
+press_enter=Нажмите Enter для продолжения...
+
+# ---- главное меню ----
+main_title=Главное МЕНЮ:
+main_version=версия %s
+main_prompt=Введите цифру, соответствующую нужному действию:
+menu_settings=Меню: Настройки (язык, рабочая папка)
+menu_boot=Меню: Перепаковка boot(recovery).img (abr)
+menu_unpack_img=Меню: Распаковка .img
+menu_mount=Меню: Монтирование raw-образов *.img
+menu_unpack_dat=Меню: Распаковка .dat
+menu_unpack_br=Меню: Распаковка .br
+menu_build_img=Меню: Сборка .img
+menu_build_dat=Меню: Сборка и конвертация в .dat
+menu_build_br=Меню: Сборка и конвертация в .br
+menu_convert=Меню: Конвертация sparse > raw; raw > sparse
+menu_tools=Меню: Прочие инструменты
+menu_clean=Меню: Очистка рабочих папок
+menu_uninstall=Меню: Удаление "Unpacker Kitchen for Android"
+menu_exit=Завершение работы
+
+# ---- настройки ----
+settings_title=Меню: Настройки
+settings_lang=Язык: %s
+settings_work=Рабочая папка: %s
+settings_tools=Проверить инструменты
+settings_about=О программе / пути
+lang_choose=Выберите язык:
+work_prompt=Введите новую рабочую папку (пусто = выбрать автоматически, 0 = отмена):
+work_bad_chars=Путь должен быть абсолютным и содержать только буквы, цифры и символы . _ / @ + = , : -
+work_bad_fs=Эту папку использовать нельзя: нужна запись и поддержка симлинков и прав доступа (не /sdcard, FAT, FUSE).
+work_set=Рабочая папка: %s
+tools_title=Инструменты в %s:
+tools_ok=ок
+tools_missing=ОТСУТСТВУЕТ
+tools_noexec=нет права на запуск
+about_version=Версия UKA:                 %s
+about_bin=Инструменты (UKA_BIN):        %s
+about_work=Рабочая папка (UKA_WORK):    %s
+about_state=Настройки (UKA_STATE):      %s
+about_tmp=Временные файлы (UKA_TMP):   %s
+about_lang=Язык:                        %s
+
+# ---- boot / recovery (abr) ----
+boot_title=Меню: boot / recovery / vendor_boot / dtbo ... (abr)
+boot_hint=Положите образы в папку: %s
+boot_unpack=Распаковать образ
+boot_pack=Упаковать папку в образ
+boot_info=Показать информацию об образе
+boot_noverity=Удалить AVB/dm-verity из дерева устройств (bootpatch)
+boot_kpatch=Патч ядра 32bit / SAR для Magisk
+boot_choose_image=Выберите образ:
+boot_choose_folder=Выберите распакованную папку:
+boot_no_images=В папке нет образов: %s
+boot_no_folders=В папке нет распакованных папок (с manifest.txt): %s
+boot_unpack_done=Распаковано в: %s
+boot_unpack_fail=abr не смог распаковать: %s
+boot_pack_done=Образ собран: %s
+boot_pack_fail=abr не смог упаковать: %s
+boot_abr_missing=abr не установлен: %s
+boot_patch_search=Поиск значений для патча в файле: %s...
+boot_patch_done=Успешно завершено, получен файл: %s
+boot_patch_none=Нет значений для патча!
+boot_patch_unpack_fail=Ошибка при распаковке!
+boot_kpatch_done=Успешно пропатчен: %s -> %s
+
+# ---- очистка рабочих папок ----
+clean_title=Меню: Очистка рабочих папок
+clean_warning=Перед очисткой переместите нужные файлы в другую папку!
+clean_choose=Выберите папку для очистки:
+clean_all=Все рабочие папки
+clean_done=Выполнена очистка папки: %s
+
+# ---- удаление UKA ----
+uninstall_question=Удалить "Unpacker Kitchen for Android" с устройства?
+uninstall_confirm=Удалить UKA
+uninstall_work=Удалить также рабочие папки (всё распакованное в %s будет потеряно)?
+uninstall_done=UKA помечен на удаление; менеджер модулей удалит его при следующей загрузке.
+uninstall_portable=UKA здесь не установлен как модуль, удалять нечего. Чтобы убрать его, удалите папку %s
+reboot_in=Перезагрузка через %s сек

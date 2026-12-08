@@ -83,7 +83,7 @@ menu_tools() {
         ;;
       8)
         clear
-        . /data/local/binary/mmm
+        . $UKA_BIN/mmm
         return
         main_menu
         return

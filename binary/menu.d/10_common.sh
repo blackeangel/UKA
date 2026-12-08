@@ -3,8 +3,41 @@
 # Shared helpers: free space, output folder, size questions, filesystem checks
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: ask_free_space, show_outdir_free_space, choose_outdir_from_list, choose_outdir, try_make_ext4, calc_image_size, is_image_file, no_uka_mounts, ask_size_to_add, confirm_size_to_add, ask_size_bytes, confirm_size_bytes
+# Functions: c_green, c_white, c_alert, c_reset, uka_pick, ask_free_space, show_outdir_free_space, choose_outdir_from_list, choose_outdir, try_make_ext4, calc_image_size, is_image_file, no_uka_mounts, ask_size_to_add, confirm_size_to_add, ask_size_bytes, confirm_size_bytes
 # ============================================================================
+
+# Terminal colours. printf, not `echo -e`: the escape syntax of echo differs between
+# mksh, busybox ash and bash, printf '\033' is the same everywhere.
+c_green() { printf '\033[32;1m'; }  # menu titles
+c_white() { printf '\033[37;1m'; }  # normal bold text
+c_alert() { printf '\033[31;47;1m'; } # warnings: bold red on white
+c_reset() { printf '\033[37;0m'; }  # back to the terminal default
+
+# uka_pick TITLE ITEM... -> numbered list; sets UKA_PICK to the chosen item.
+# Returns 1 when the user chooses 0 / back or types something else.
+# (Item names must not contain spaces; the same limit as everywhere in UKA.)
+uka_pick() {
+  _pk_title=$1
+  shift
+  echo
+  echo "$_pk_title"
+  echo
+  _pk_i=0
+  for _pk_x in "$@"; do
+    _pk_i=$((_pk_i + 1))
+    echo "   $_pk_i) $_pk_x"
+  done
+  echo "   0) $M_back"
+  echo
+  printf '%s' "=> "
+  read -r _pk_r
+  case $_pk_r in
+    '' | 0 | *[!0-9]*) return 1 ;;
+  esac
+  [ "$_pk_r" -le "$#" ] || return 1
+  eval "UKA_PICK=\${$_pk_r}"
+  return 0
+}
 
 ask_free_space() {
   unset get_size
@@ -44,8 +77,8 @@ show_outdir_free_space() {
 }
 
 choose_outdir_from_list() {
-  if [ -f /data/local/binary/path_list.txt ]; then
-    v=$(for a in $(busybox cat /data/local/binary/path_list.txt); do
+  if [ -f $UKA_STATE/path_list.txt ]; then
+    v=$(for a in $(busybox cat $UKA_STATE/path_list.txt); do
 
       echo "$a"
     done | busybox sort -f)
@@ -55,9 +88,9 @@ choose_outdir_from_list() {
     if [ ! -z "$v" ]; then
       clear
       echo
-      echo ".....Выберите выходную папку из списка в файле /data/local/binary/path_list.txt: "
+      echo ".....Выберите выходную папку из списка в файле $UKA_STATE/path_list.txt: "
       echo
-      select menu in $v "/data/local/UnpackerSystem"; do
+      select menu in $v "$UKA_WORK/UnpackerSystem"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -73,7 +106,7 @@ choose_outdir_from_list() {
 
               else
                 clear
-                outdir="/data/local/UnpackerSystem"
+                outdir="$UKA_WORK/UnpackerSystem"
                 set -- $outdir
                 echo
                 echo ".....Папки $file не существует!"
@@ -83,7 +116,7 @@ choose_outdir_from_list() {
             elif [ "$REPLY" == "$i" ]; then
               clear
               #main_menu
-              outdir="/data/local/UnpackerSystem"
+              outdir="$UKA_WORK/UnpackerSystem"
               set -- $outdir
               return
               break
@@ -91,7 +124,7 @@ choose_outdir_from_list() {
               clear
               #echo
               #echo "      Вводите цифры, соответствующие меню."
-              outdir="/data/local/UnpackerSystem"
+              outdir="$UKA_WORK/UnpackerSystem"
               set -- $outdir
               return
               break
@@ -102,7 +135,7 @@ choose_outdir_from_list() {
             clear
             #echo
             #echo "      Вводите цифры, соответствующие меню."
-            outdir="/data/local/UnpackerSystem"
+            outdir="$UKA_WORK/UnpackerSystem"
             set -- $outdir
             return
             break
@@ -114,16 +147,16 @@ choose_outdir_from_list() {
       echo
       echo ....."В файле path_list.txt нет записанных путей."
       echo
-      outdir="/data/local/UnpackerSystem"
+      outdir="$UKA_WORK/UnpackerSystem"
       set -- $outdir
       return
     fi
   else
     clear
     echo
-    echo ....."Нет файла /data/local/binary/path_list.txt!"
+    echo ....."Нет файла $UKA_STATE/path_list.txt!"
     echo
-    outdir="/data/local/UnpackerSystem"
+    outdir="$UKA_WORK/UnpackerSystem"
     set -- $outdir
     return
   fi
@@ -136,9 +169,9 @@ choose_outdir() {
   echo "     Выбор папки сохранения образа    "
   echo "     -----------------------------    "
   echo
-  #echo ".....При вводе 0, папка сохранения: /data/local/UnpackerSystem"
-  echo ".....При нажатии \"Enter\", папка сохранения /data/local/UnpackerSystem..."
-  echo ".....При вводе 0, выбор папки из списка в файле /data/local/binary/path_list.txt..."
+  #echo ".....При вводе 0, папка сохранения: $UKA_WORK/UnpackerSystem"
+  echo ".....При нажатии \"Enter\", папка сохранения $UKA_WORK/UnpackerSystem..."
+  echo ".....При вводе 0, выбор папки из списка в файле $UKA_STATE/path_list.txt..."
   echo
   echo ".....Нажмите \"Enter\", введите 0 или свой путь к папке сохранения образа..."
   echo
@@ -172,7 +205,7 @@ choose_outdir() {
       echo "    \"$outdir\" недоступен для сохранения образа!"
       echo
       echo "    Установлена папка сохранения выходного образа:"
-      outdir=/data/local/UnpackerSystem
+      outdir=$UKA_WORK/UnpackerSystem
       set -- $outdir
       mkdir "$outdir" 2>/dev/null
       echo "    $outdir"
@@ -185,7 +218,7 @@ choose_outdir() {
     echo "....Внимание! Папки сохранения не существует!"
     echo
     echo "    Установлена папка сохранения выходного образа:"
-    outdir=/data/local/UnpackerSystem
+    outdir=$UKA_WORK/UnpackerSystem
     set -- $outdir
     mkdir "$outdir" 2>/dev/null
     echo "    $outdir"
@@ -197,7 +230,7 @@ choose_outdir() {
 
 try_make_ext4() {
 
-  make_ext4fs -s -J -T -1 -l "$i" -a /"$pack_d" tmp.img "$pack_d" &>/dev/null
+  make_ext4fs -s -J -T -1 -l "$i" -a /"$pack_d" tmp.img "$pack_d" >/dev/null 2>&1
   if [ $(echo $?) -eq 0 ]; then
     gg=1
     return
@@ -209,7 +242,7 @@ try_make_ext4() {
 }
 
 calc_image_size() {
-  #cd /data/local/UnpackerSystem
+  #cd $UKA_WORK/UnpackerSystem
   echo
   echo ".....Определение размера для сборки..."
   echo
@@ -225,7 +258,7 @@ calc_image_size() {
 
   #i=$(busybox cat "$config"/"$pack_d"_size.txt)
 
-  while try_make_ext4 &>/dev/null; do
+  while try_make_ext4 >/dev/null 2>&1; do
     if [ "$gg" -eq 1 ]; then
       if busybox test -s "$config"/"$pack_d"_avb.img; then
         c="$(avbtool add_hashtree_footer --partition_size "$i" --do_not_generate_fec --calc_max_image_size)"
@@ -265,7 +298,7 @@ is_image_file() {
 }
 
 no_uka_mounts() {
-  [ -z "$(busybox mount | busybox grep "/data/local" | busybox grep -vi "AIK")" ] && return 0 || return 1
+  [ -z "$(busybox mount | busybox grep " on $UKA_WORK/")" ] && return 0 || return 1
 }
 
 ask_size_to_add() {

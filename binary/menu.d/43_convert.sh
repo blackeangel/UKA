@@ -20,7 +20,7 @@ menu_convert() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
-            dir_dat=/data/local/binary
+            dir_dat=$UKA_BIN
             nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
             #v=$(busybox find . -maxdepth 1 -name 'vendor*.img' -type f -o -name 'system*.img' -type f | busybox sed 's!./!!')
 
@@ -122,7 +122,7 @@ menu_convert() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
-            dir_dat=/data/local/binary
+            dir_dat=$UKA_BIN
             nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
             v=$(for sparse in $(busybox find . -maxdepth 1 -name '*.img' -type f 2>/dev/null); do
               if [ ! -z "$(busybox hexdump -C -n 2000 "$sparse" | busybox grep '3a ff 26 ed')" ]; then

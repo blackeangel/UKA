@@ -1,58 +1,71 @@
 # ============================================================================
 # menu.d/90_main.sh
-# Main menu (item list and dispatch)
+# Main menu: the list of items and where each one goes
+#
+#   1  Settings .............. 11_settings.sh     (language, work folder, checks)
+#   2  Boot/recovery (abr) ... 20_boot.sh
+#   3  Unpack .img ........... 30_unpack_img.sh
+#   4  Mount raw images ...... 31_mount.sh
+#   5  Unpack .dat ........... 32_unpack_dat.sh
+#   6  Unpack .br ............ 33_unpack_br.sh
+#   7  Build .img ............ 40_build_img.sh
+#   8  Build / convert .dat .. 41_build_dat.sh
+#   9  Build / convert .br ... 42_build_br.sh
+#  10  Convert sparse <> raw . 43_convert.sh
+#  11  Other tools ........... 50_tools.sh (+ 51_tools_avb, 52_tools_images,
+#                                            53_tools_firmware, 54_tools_vendor)
+#  12  Clean work folders .... 60_clean.sh
+#  13  Remove UKA ............ 61_uninstall.sh
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
 # Functions: main_menu
 # ============================================================================
 
 main_menu() {
-  echo -en "\E[32;1m"
-  MENU=("Меню: Извлечение file_contexts"
-    "Меню: AIK-mobile Перепаковка boot(recovery).img"
-    "Меню: Распаковка .img"
-    "Меню: Монтирование raw-образов *.img"
-    "Меню: Распаковка .dat"
-    "Меню: Распаковка .br"
-    "Меню: Сборка .img"
-    "Меню: Сборка и конвертация в .dat"
-    "Меню: Сборка и конвертация в .br"
-    "Меню: Конвертация sparse > raw; raw > sparse"
-    "Меню: Прочие инструменты"
-    "Меню: Очистка рабочих папок"
-    "Меню: Удаление \"Unpacker Kitchen for Android\""
-    "Завершение работы"
+  c_green
+  MENU=("$M_menu_settings"
+    "$M_menu_boot"
+    "$M_menu_unpack_img"
+    "$M_menu_mount"
+    "$M_menu_unpack_dat"
+    "$M_menu_unpack_br"
+    "$M_menu_build_img"
+    "$M_menu_build_dat"
+    "$M_menu_build_br"
+    "$M_menu_convert"
+    "$M_menu_tools"
+    "$M_menu_clean"
+    "$M_menu_uninstall"
+    "$M_menu_exit"
   )
   echo
-  echo "               Главное МЕНЮ:"
-  echo "           версия 5.39 64-bit only"
+  echo "               $M_main_title"
+  printf "           $M_main_version\n" "$UKA_VERSION"
   echo "              --------------"
   echo
-  echo "   Введите цифру, соответствующую нужному действию:"
+  echo "   $M_main_prompt"
   echo
-  echo -en "\E[37;1m"
+  c_white
 
   select menu in "${MENU[@]}"; do
     case $REPLY in
       1)
         clear
-        my1
+        menu_settings
         break
         ;;
       2)
         clear
-        my_aik
+        menu_boot
         break
         ;;
       3)
         clear
-
         menu_unpack_img
         break
         ;;
       4)
         clear
-
         menu_mount
         break
         ;;
@@ -63,20 +76,16 @@ main_menu() {
         ;;
       6)
         clear
-
         menu_unpack_br
         break
         ;;
-      7) #Сборка .img начало +++++++++++++++++
-
-        dir=/data/local/binary
-        cd /data/local/UnpackerSystem
-
+      7)
+        clear
+        dir=$UKA_BIN
+        cd "$UKA_WORK/UnpackerSystem"
         menu_build_img
         break
         ;;
-        #Конец функции сборка .img
-
       8)
         clear
         menu_build_dat
@@ -104,16 +113,14 @@ main_menu() {
         ;;
       13)
         clear
-
         menu_uninstall
         break
         ;;
-
       14)
         clear
         break
         ;;
-      *) echo "Вводите цифру, соответствующую пунктам меню." ;;
+      *) echo "$M_enter_menu_digits" ;;
     esac
   done
   return

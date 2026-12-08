@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import re
 
-WORKDIR = "/data/local/UnpackerSystem"
+WORKDIR = os.path.join(os.environ.get("UKA_WORK") or os.getcwd(), "UnpackerSystem")
 UBIFS_ROOT = os.path.join(WORKDIR, "ubifs-root")
 
 
@@ -56,7 +56,7 @@ def patch_ini(path):
 
 def patch_shell_script(path, volumes, ubi_name, ext):
 
-    WORKDIR = "/data/local/UnpackerSystem"
+    WORKDIR = os.path.join(os.environ.get("UKA_WORK") or os.getcwd(), "UnpackerSystem")
     ROOT = f"{WORKDIR}/ubifs-root"
 
     file_pack = shutil.which("mkfs.ubifs") or \

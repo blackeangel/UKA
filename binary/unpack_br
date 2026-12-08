@@ -23,7 +23,7 @@
  rm -f $PWD/"$br_name".new.dat
  file=/"$nb"/"$br_name".img
  nd="$nb"
- . /data/local/binary/unpack_img
+ . $UKA_BIN/unpack_img
  else
  echo
  echo ".....Ошибка при конвертации "$br_name".new.dat"

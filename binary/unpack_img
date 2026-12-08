@@ -2,7 +2,7 @@
 
  nd=$nd
  
- cd /data/local/UnpackerSystem
+ cd $UKA_WORK/UnpackerSystem
  #r_name=$(echo $file | grep -Eo "system|vendor")
  
  #r_name=$(echo $file | busybox sed 's!.*\/!!' | busybox awk -F"-|[+]|[.]|[{]|[(]" '{ print $1 }')
@@ -20,7 +20,7 @@
 
 
 
- super_dir=/data/local/UnpackerSuper
+ super_dir=$UKA_WORK/UnpackerSuper
 opla=$(busybox hexdump -C -n 20000 "$file" | busybox grep -o "30 50 4c 41")
 zst=$(busybox hexdump -C -n 2000 "$file" | busybox grep -o "28 b5 2f fd")
  ubi=$(busybox hexdump -C -n 2000 "$file" | busybox grep -o "55 42 49 23") 
@@ -140,7 +140,7 @@ return
  echo ".....Образ подписан, удаляем подпись образа..."
  
  ofset_sig="$(bin_utils foffset "$file" "3aff26ed" -d -n 1)"
- busybox dd if="$file" of="$super_dir"/super_unsign.img bs="$ofset_sig" skip=1 &> /dev/null
+ busybox dd if="$file" of="$super_dir"/super_unsign.img bs="$ofset_sig" skip=1 > /dev/null 2>&1
 file="$super_dir/super_unsign.img"
 fi
  echo
@@ -152,7 +152,7 @@ fi
  echo ".....Конвертация "$file"(sparse) -> $super_dir/super.raw.img(raw)..."
  echo
 
- for clean_file in $(busybox find /data/local/UnpackerSuper/* -maxdepth 1 ! -name "super*" -a ! -name "output" 2> /dev/null); do
+ for clean_file in $(busybox find $UKA_WORK/UnpackerSuper/* -maxdepth 1 ! -name "super*" -a ! -name "output" 2> /dev/null); do
  opla_file=$(busybox hexdump -C -n 20000 "$clean_file" 2> /dev/null | busybox grep -o "30 50 4c 41")
  if [ -z "$opla_file" -a -z "$zst" ]; then
  busybox rm -rf $clean_file
@@ -209,7 +209,7 @@ fi
  #echo ".....Извлечение образов из "$file"..."
  echo
 
- for clean_file in $(busybox find /data/local/UnpackerSuper/* -maxdepth 1 ! -name "super*" -a ! -name "output" 2> /dev/null); do
+ for clean_file in $(busybox find $UKA_WORK/UnpackerSuper/* -maxdepth 1 ! -name "super*" -a ! -name "output" 2> /dev/null); do
  opla_file=$(busybox hexdump -C -n 20000 "$clean_file" 2> /dev/null | busybox grep -o "30 50 4c 41")
  if [ -z "$opla_file" ]; then
  busybox rm -rf $clean_file
@@ -267,7 +267,7 @@ if [ ! -z "$zst" ]; then
  echo ".....Конвертация $file(zst) -> $super_dir/super.tmp.img..."
  echo
 
- for clean_file in $(busybox find /data/local/UnpackerSuper/* -maxdepth 1 ! -name "super*" -a ! -name "output" 2> /dev/null); do
+ for clean_file in $(busybox find $UKA_WORK/UnpackerSuper/* -maxdepth 1 ! -name "super*" -a ! -name "output" 2> /dev/null); do
  opla_file=$(busybox hexdump -C -n 20000 "$clean_file" 2> /dev/null | busybox grep -o "30 50 4c 41")
  if [ -z "$opla_file" -a -z "$zst" ]; then
  busybox rm -rf $clean_file
@@ -301,7 +301,7 @@ return
 
  gg()
 {
- cd /data/local/UnpackerSystem
+ cd $UKA_WORK/UnpackerSystem
  busybox find "$r_name" -type f | busybox grep [[:space:]] | while read a; do
  if [ ! -z "$(echo ${a##*/} | busybox grep [[:space:]])" ]; then
  ff="${a%\/*}"/"$(echo ${a##*/} | busybox sed 's! !_!g')"
@@ -342,7 +342,7 @@ busybox find "$r_name" -type l | busybox xargs busybox tar -cf "$config"/"$r_nam
 }
  if [ ! -z "$ubi" ]; then
 
-python31 /data/local/binary/ubifs_unpack.py "$file"
+python31 $UKA_BIN/ubifs_unpack.py "$file"
 # . ubifs_unpack "$file"
  elif [ ! -z "$zst" ]; then
  zst_my
@@ -420,18 +420,18 @@ if [ -f "$file" ]; then
  check_obraz()
 {
  mkdir -p "$config" 2> /dev/null
- #ld_path="$(echo "$LD_LIBRARY_PATH" | busybox grep -o "/data/local/binary/lib")" 
+ #ld_path="$(echo "$LD_LIBRARY_PATH" | busybox grep -o "$UKA_BIN/lib")" 
  #if [ -z "$LD_LIBRARY_PATH" ]; then
-#export LD_LIBRARY_PATH="/data/local/binary/lib"
+#export LD_LIBRARY_PATH="$UKA_BIN/lib"
  #else
  #if [ -z "$ld_path" ]; then
- #export LD_LIBRARY_PATH="/data/local/binary/lib:$LD_LIBRARY_PATH"
+ #export LD_LIBRARY_PATH="$UKA_BIN/lib:$LD_LIBRARY_PATH"
  #fi
  #fi
  if [ -z "$(busybox hexdump -C -n 20000 "$file" | grep -o "3a ff 26 ed")" ]; then
  echo
  echo ".....Проверка образа..."
- e2fsck -pf -E bmap2extent "$file" &> "$config"/"$r_name"_e2fsk.log
+ e2fsck -pf -E bmap2extent "$file" > "$config"/"$r_name"_e2fsk.log 2>&1
  
  #size_free="$(busybox expr "$(tune2fs -l "$file" | busybox awk '/Free blocks:/ { print $3 }')" \* 4096 / 1024 / 1024)" && size_free="$size_free" || size_free="-100"
  fi
@@ -451,9 +451,9 @@ if [ -f "$file" ]; then
 #busybox rm -f "$r_name"_size.img
 #fi
 
- python31 /data/local/binary/bin_system/imgextractor1.py -i "$file" -o "$PWD"
+ python31 $UKA_BIN/bin_system/imgextractor1.py -i "$file" -o "$PWD"
  
- #python31 /data/local/binary/bin_system/imgextractor1.py "$file" "$PWD"
+ #python31 $UKA_BIN/bin_system/imgextractor1.py "$file" "$PWD"
  
 if [ $(echo $?) -eq 0 ] ; then
  if [ -d ./"$r_name" -a -s "$config"/"$r_name"_fs_config ]; then
@@ -600,8 +600,8 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
 
     str_avb()
 {
- base_dir=/data/local/UnpackerSystem
- img_name=$(cat /data/local/UnpackerSystem/"$config"/"$r_name"_name.txt)
+ base_dir=$UKA_WORK/UnpackerSystem
+ img_name=$(cat $UKA_WORK/UnpackerSystem/"$config"/"$r_name"_name.txt)
 
  busybox awk '!($0 in a) {a[$0];print}' "$base_dir"/"$config"/"$r_name"_file_contexts > "$base_dir"/"$config"/"$r_name"_file_contexts.tmp && busybox mv -f "$base_dir"/"$config"/"$r_name"_file_contexts.tmp "$base_dir"/"$config"/"$r_name"_file_contexts
 
@@ -625,7 +625,7 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
 
  
  #file_avb="/$nd"/"$img_name".img
- dir_avb=/data/local/UnpackerSystem/config
+ dir_avb=$UKA_WORK/UnpackerSystem/config
 
  
  
@@ -643,7 +643,7 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
  #echo "$file_avb"
  #echo "$file_exten_avb"
 
- #python39 /data/local/binary/bin_system/find_avb.py "$file_avb" "41564230000000" "$dir_avb"
+ #python39 $UKA_BIN/bin_system/find_avb.py "$file_avb" "41564230000000" "$dir_avb"
 
  if busybox test ! -z "$(tune2fs -l "$file_avb" | busybox grep -o "shared_blocks")"; then
  echo
@@ -664,9 +664,9 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
 
  if busybox test -s "$dir_avb"/"$r_name"/"$r_name"_avb.img; then
 
- aik_mob="2"
+ key_extract_dir="$dir_avb"/"$r_name"
 
- . /data/local/binary/extract_key "$file_avb"
+ . $UKA_BIN/extract_key "$file_avb"
 
  echo 'make_ext4fs -J -T -1 -S ./file_contexts -C ./fs_config -l "$size_avb" -a /"$pack_d" "$outdir"/"$pack_d".new.img $pack_d' > "$dir_avb"/"$r_name"/"$r_name"_pack_avb.sh
  
@@ -740,8 +740,8 @@ echo
 fi
 else
 echo
-echo ".....Образа "$file", нет в папке: /data/local/UnpackerSystem."
+echo ".....Образа "$file", нет в папке: $UKA_WORK/UnpackerSystem."
 echo
  fi
  fi
- 
+

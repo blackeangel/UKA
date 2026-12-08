@@ -1,27 +1,41 @@
 #!/system/bin/sh
+# UKA - Unpacker Kitchen for Android: entry point.
+#
+# This file can live anywhere (module folder, a copy in /data/local/binary, a Termux
+# folder, ...) and can be started through a symlink: the module installer links
+# system/bin/menu to it, so "menu" works from every folder.  All code is in menu.d/.
 
-clear
-dir="/data/local/binary"
-export PATH=/data/local/binary:$PATH
-#export LD_LIBRARY_PATH="/data/local/binary/lib"
-#PS3=" =>: "
-
-dir_ch="/data/local/Unpacker"
-for dir_real in "System" "Qfil" "Payload" "UpdateApp" "Super" "Contexts" "Preloader"; do
-  if busybox test ! -d "$dir_ch""$dir_real"; then
-    busybox mkdir -p "$dir_ch""$dir_real" 2>/dev/null && busybox chmod 755 "$dir_ch""$dir_real"
-  fi
+# where am I?  (follow symlinks without depending on `readlink -f`)
+UKA_SELF=$0
+case $UKA_SELF in
+  /*) ;;
+  *) UKA_SELF=$PWD/$UKA_SELF ;;
+esac
+_n=0
+while [ -h "$UKA_SELF" ] && [ "$_n" -lt 20 ]; do
+  _t=$(readlink "$UKA_SELF") || break
+  case $_t in
+    /*) UKA_SELF=$_t ;;
+    *) UKA_SELF=${UKA_SELF%/*}/$_t ;;
+  esac
+  _n=$((_n + 1))
 done
+UKA_BIN=${UKA_SELF%/*}
+export UKA_BIN
+unset _n _t UKA_SELF
 
-busybox find /data/local/UnpackerSystem/gen_keys -maxdepth 1 -empty -exec busybox rm -rf {} \; 2>/dev/null
-busybox find /data/local/UnpackerSystem/extract_keys -maxdepth 1 -empty -exec busybox rm -rf {} \; 2>/dev/null
+if [ ! -r "$UKA_BIN/menu.d/00_env.sh" ]; then
+  echo "UKA: cannot find $UKA_BIN/menu.d" >&2
+  exit 1
+fi
 
-config="config/$pack_d"
-
-# ---- load the menu modules (menu.d/*.sh only define functions) ----
-for _f in "$dir"/menu.d/*.sh; do
+# menu.d/*.sh only define functions
+for _f in "$UKA_BIN"/menu.d/*.sh; do
   . "$_f"
 done
 unset _f
 
+uka_init || exit 1
+uka_lang_init || exit 1
+clear
 main_menu

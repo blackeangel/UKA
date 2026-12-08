@@ -1,0 +1,100 @@
+# ============================================================================
+# UKA - Unpacker Kitchen for Android: English texts (also the fallback language)
+#
+# One text per line:  KEY=value
+#  * KEY is letters, digits and _ ; the program reads it as the variable M_KEY
+#  * the value is the rest of the line as it is: no quotes, no escaping
+#  * %s marks a place the program fills in; keep the %s signs, you may reorder
+#    the sentence around them. A literal percent sign is written %%
+#  * do not use backslashes
+#  * lines starting with # and empty lines are ignored
+#  * LANG_NAME is how the language is called in the language menu
+# To add a language: copy this file to lang/<code>.lang (ru, de, uk, ...),
+# translate the values, set LANG_NAME. Texts you leave out stay English.
+# ============================================================================
+LANG_NAME=English
+
+# ---- common ----
+back=Back
+back_main=Back to the main menu
+enter_menu_digits=Enter the digits shown in the menu.
+press_enter=Press Enter to continue...
+
+# ---- main menu ----
+main_title=Main MENU:
+main_version=version %s
+main_prompt=Enter the number of the action you need:
+menu_settings=Menu: Settings (language, work folder)
+menu_boot=Menu: Boot/recovery images repack (abr)
+menu_unpack_img=Menu: Unpack .img
+menu_mount=Menu: Mount raw images *.img
+menu_unpack_dat=Menu: Unpack .dat
+menu_unpack_br=Menu: Unpack .br
+menu_build_img=Menu: Build .img
+menu_build_dat=Menu: Build and convert to .dat
+menu_build_br=Menu: Build and convert to .br
+menu_convert=Menu: Convert sparse > raw; raw > sparse
+menu_tools=Menu: Other tools
+menu_clean=Menu: Clean the work folders
+menu_uninstall=Menu: Remove "Unpacker Kitchen for Android"
+menu_exit=Exit
+
+# ---- settings ----
+settings_title=Menu: Settings
+settings_lang=Language: %s
+settings_work=Work folder: %s
+settings_tools=Check the tools
+settings_about=About / paths
+lang_choose=Choose the language:
+work_prompt=Enter the new work folder (empty = choose automatically, 0 = cancel):
+work_bad_chars=The path must be absolute and may only contain letters, digits and . _ / @ + = , : -
+work_bad_fs=This folder cannot be used: it must be writable and keep symlinks and permission bits (not /sdcard, FAT or FUSE).
+work_set=Work folder: %s
+tools_title=Tools in %s:
+tools_ok=ok
+tools_missing=MISSING
+tools_noexec=not executable
+about_version=UKA version:               %s
+about_bin=Tools (UKA_BIN):              %s
+about_work=Work folder (UKA_WORK):      %s
+about_state=Settings (UKA_STATE):       %s
+about_tmp=Temporary files (UKA_TMP):   %s
+about_lang=Language:                    %s
+
+# ---- boot / recovery images (abr) ----
+boot_title=Menu: boot / recovery / vendor_boot / dtbo ... images (abr)
+boot_hint=Put the images into the folder: %s
+boot_unpack=Unpack an image
+boot_pack=Pack a folder back into an image
+boot_info=Show information about an image
+boot_noverity=Remove AVB/dm-verity from the device tree (bootpatch)
+boot_kpatch=Patch a 32-bit / SAR kernel for Magisk
+boot_choose_image=Choose the image:
+boot_choose_folder=Choose the unpacked folder:
+boot_no_images=There are no images in the folder: %s
+boot_no_folders=There are no unpacked folders (with manifest.txt) in: %s
+boot_unpack_done=Unpacked into: %s
+boot_unpack_fail=abr could not unpack: %s
+boot_pack_done=Image built: %s
+boot_pack_fail=abr could not pack: %s
+boot_abr_missing=abr is not installed: %s
+boot_patch_search=Looking for values to patch in the file: %s...
+boot_patch_done=Done, the file is: %s
+boot_patch_none=There is nothing to patch.
+boot_patch_unpack_fail=Unpack error!
+boot_kpatch_done=Patched: %s -> %s
+
+# ---- clean the work folders ----
+clean_title=Menu: Clean the work folders
+clean_warning=Move the files you need to another folder before cleaning!
+clean_choose=Choose the folder to clean:
+clean_all=All the work folders
+clean_done=The folder has been cleaned: %s
+
+# ---- remove UKA ----
+uninstall_question=Remove "Unpacker Kitchen for Android" from this device?
+uninstall_confirm=Remove UKA
+uninstall_work=Also delete the work folders (everything unpacked in %s will be lost)?
+uninstall_done=UKA is marked for removal; the module manager deletes it at the next boot.
+uninstall_portable=UKA is not installed as a module here, so there is nothing to uninstall. To remove it, delete the folder %s
+reboot_in=Rebooting in %s sec

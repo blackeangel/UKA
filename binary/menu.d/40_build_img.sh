@@ -7,7 +7,7 @@
 # ============================================================================
 
 has_file_contexts() {
-  #cd /data/local/UnpackerSystem
+  #cd $UKA_WORK/UnpackerSystem
   for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       return 0
@@ -49,7 +49,7 @@ pack_img_custom_size() {
           file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
           if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
             clear
-            #nd=data/local/UnpackerSystem
+            #nd=${UKA_WORK#/}/UnpackerSystem
             pack_d="$file"
             config="config/$pack_d"
 
@@ -130,7 +130,7 @@ pack_img_orig_size() {
           file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
           if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
             clear
-            #nd=data/local/UnpackerSystem
+            #nd=${UKA_WORK#/}/UnpackerSystem
             pack_d="$file"
             config="config/$pack_d"
 
@@ -198,7 +198,7 @@ pack_img_raw_orig_size() {
           file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
           if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
             clear
-            #nd=data/local/UnpackerSystem
+            #nd=${UKA_WORK#/}/UnpackerSystem
             pack_d="$file"
             config="config/$pack_d"
 
@@ -266,7 +266,7 @@ pack_img_raw_custom_size() {
           file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
           if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
             clear
-            #nd=data/local/UnpackerSystem
+            #nd=${UKA_WORK#/}/UnpackerSystem
             pack_d="$file"
             config="config/$pack_d"
 
@@ -329,9 +329,9 @@ pack_img_raw_auto_size() {
 
   ask_free_space
   #if [ "$erof" == "1" ]; then
-  #cd /data/local/UnpackerSystem/erofs
+  #cd $UKA_WORK/UnpackerSystem/erofs
   #elif [ "$erof" == "0" ]; then
-  #cd /data/local/UnpackerSystem
+  #cd $UKA_WORK/UnpackerSystem
   #fi
 
   b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
@@ -359,7 +359,7 @@ pack_img_raw_auto_size() {
           file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
           if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
             clear
-            #nd=data/local/UnpackerSystem
+            #nd=${UKA_WORK#/}/UnpackerSystem
             pack_d="$file"
             config="config/$pack_d"
 
@@ -472,9 +472,9 @@ pack_img_auto_size() {
   ask_free_space
 
   #if [ "$erof" == "1" ]; then
-  #cd /data/local/UnpackerSystem/erofs
+  #cd $UKA_WORK/UnpackerSystem/erofs
   #elif [ "$erof" == "0" ]; then
-  #cd /data/local/UnpackerSystem
+  #cd $UKA_WORK/UnpackerSystem
   #fi
 
   b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
@@ -502,7 +502,7 @@ pack_img_auto_size() {
           file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
           if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
             clear
-            #nd=data/local/UnpackerSystem
+            #nd=${UKA_WORK#/}/UnpackerSystem
             pack_d="$file"
             config="config/$pack_d"
 
@@ -861,8 +861,8 @@ menu_build_img() {
                   erof="1"
                   set -- $erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
-                  cd /data/local/UnpackerSystem/erofs
+                  mkdir $UKA_WORK/UnpackerSystem/erofs 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem/erofs
                   pack_img_auto_size
                   break
                   ;;
@@ -875,8 +875,8 @@ menu_build_img() {
                   ext_erof="0"
                   set -- $ext_erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
-                  cd /data/local/UnpackerSystem/erofs
+                  mkdir $UKA_WORK/UnpackerSystem/erofs 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem/erofs
                   pack_img_erofs
                   break
                   ;;
@@ -889,8 +889,8 @@ menu_build_img() {
                   ext_erof="1"
                   set -- $ext_erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem 2>/dev/null
-                  cd /data/local/UnpackerSystem
+                  mkdir $UKA_WORK/UnpackerSystem 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem
                   pack_img_erofs
                   break
                   ;;
@@ -899,14 +899,14 @@ menu_build_img() {
                   erof="2"
                   set -- $erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem/f2fs 2>/dev/null
-                  cd /data/local/UnpackerSystem/f2fs
+                  mkdir $UKA_WORK/UnpackerSystem/f2fs 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem/f2fs
                   pack_img_auto_size
                   break
                   ;;
                 9)
                   clear
-                  [ -d /data/local/UnpackerSystem/ubifs-root ] && cd /data/local/UnpackerSystem/ubifs-root
+                  [ -d $UKA_WORK/UnpackerSystem/ubifs-root ] && cd $UKA_WORK/UnpackerSystem/ubifs-root
                   file_build="$(find -maxdepth 1 -name "*.sh" -type f)"
                   file_ini="$(find -maxdepth 1 -name "*.ini" -type f)"
                   pap_raw="$(busybox cat ubi_name.txt)"
@@ -1021,8 +1021,8 @@ menu_build_img() {
                   erof="1"
                   set -- $erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
-                  cd /data/local/UnpackerSystem/erofs
+                  mkdir $UKA_WORK/UnpackerSystem/erofs 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem/erofs
                   pack_img_raw_auto_size
                   break
                   ;;
@@ -1035,8 +1035,8 @@ menu_build_img() {
                   ext_erof="0"
                   set -- $ext_erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem/erofs 2>/dev/null
-                  cd /data/local/UnpackerSystem/erofs
+                  mkdir $UKA_WORK/UnpackerSystem/erofs 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem/erofs
                   pack_img_erofs
                   break
                   ;;
@@ -1049,8 +1049,8 @@ menu_build_img() {
                   ext_erof="1"
                   set -- $ext_erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem 2>/dev/null
-                  cd /data/local/UnpackerSystem
+                  mkdir $UKA_WORK/UnpackerSystem 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem
                   pack_img_erofs
                   break
                   ;;
@@ -1059,15 +1059,15 @@ menu_build_img() {
                   erof="2"
                   set -- $erof
                   choose_outdir
-                  mkdir /data/local/UnpackerSystem/f2fs 2>/dev/null
-                  cd /data/local/UnpackerSystem/f2fs
+                  mkdir $UKA_WORK/UnpackerSystem/f2fs 2>/dev/null
+                  cd $UKA_WORK/UnpackerSystem/f2fs
                   pack_img_raw_auto_size
                   #pack_img_raw_orig
                   break
                   ;;
                 9)
                   clear
-                  [ -d /data/local/UnpackerSystem/ubifs-root ] && cd /data/local/UnpackerSystem/ubifs-root
+                  [ -d $UKA_WORK/UnpackerSystem/ubifs-root ] && cd $UKA_WORK/UnpackerSystem/ubifs-root
                   file_build="$(find -maxdepth 1 -name "*.sh" -type f)"
                   file_ini="$(find -maxdepth 1 -name "*.ini" -type f)"
                   pap_raw="$(busybox cat ubi_name.txt)"
@@ -1120,21 +1120,21 @@ menu_build_img() {
         3)
           clear
           echo
-          echo ".....Проверьте наличие нужных образов в папке /data/local/UnpackerSuper"
+          echo ".....Проверьте наличие нужных образов в папке $UKA_WORK/UnpackerSuper"
           echo
           select img in "Собрать super.img(sparse)" "Собрать super.img(raw)" "Выход в главное меню" "Завершение работы"; do
             case $REPLY in
               1)
                 clear
                 spars=1
-                . /data/local/binary/pack_super_img
+                . $UKA_BIN/pack_super_img
                 main_menu
                 break
                 ;;
               2)
                 clear
                 spars=0
-                . /data/local/binary/pack_super_img
+                . $UKA_BIN/pack_super_img
                 main_menu
                 break
                 ;;
@@ -1161,7 +1161,7 @@ menu_build_img() {
             case $REPLY in
               1)
                 clear
-                . /data/local/binary/a_atr
+                . $UKA_BIN/a_atr
                 break
                 ;;
               2)
@@ -1176,7 +1176,7 @@ menu_build_img() {
           ;;
         5)
           clear
-          cd /data/local/UnpackerSystem
+          cd $UKA_WORK/UnpackerSystem
           pick_folder_to_pack() {
             b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
               if [ -f "config/"$a"/"$a"_file_contexts" ]; then
@@ -1276,7 +1276,7 @@ menu_build_img() {
 
         6)
           clear
-          cd /data/local/UnpackerSystem
+          cd $UKA_WORK/UnpackerSystem
           menu_symlinks() {
             b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
               if [ -f "config/"$a"/"$a"_file_contexts" ]; then

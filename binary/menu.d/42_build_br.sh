@@ -47,7 +47,7 @@ menu_build_br() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
-            dir_dat=/data/local/binary
+            dir_dat=$UKA_BIN
             nd=$(echo $b | busybox awk '{ print $2 }')
             v=$(for sparse in $(busybox find . -maxdepth 1 -name '*.img' -type f 2>/dev/null); do
               if [ ! -z "$(busybox hexdump -C -n 20000 "$sparse" | busybox grep -Eo '3a ff 26 ed|30 50 4c 41')" -o ! -z "$(busybox hexdump -C -n 2000 "$sparse" | busybox awk '/00000430/ { print $10$11 }' | busybox grep -o "53ef")" -o ! -z "$(busybox hexdump -C -n 2000 "$sparse" | busybox awk '/00000400/ { print $2$3$4$5 }' | busybox grep -o "e2e1f5e0")" ]; then
@@ -131,7 +131,7 @@ menu_build_br() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
-            dir_dat=/data/local/binary
+            dir_dat=$UKA_BIN
             nd=$(echo $b | busybox awk '{ print $2 }')
             v=$(busybox find . -maxdepth 1 -name '*.new.dat' -type f 2>/dev/null | busybox sed 's!./!!')
 

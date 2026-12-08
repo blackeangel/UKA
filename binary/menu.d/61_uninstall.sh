@@ -2,91 +2,68 @@
 # menu.d/61_uninstall.sh
 # Main menu item 13: remove UKA
 #
+# UKA is a Magisk / KernelSU / APatch module, so removing it means: leave the
+# "remove" marker in the module folder (the manager deletes the module and runs its
+# uninstall.sh at the next boot). Unpacked firmware in the work folders is deleted
+# only if the user says so.
+#
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: reboot_device, menu_uninstall
+# Functions: uka_ask_yn, reboot_device, menu_uninstall
 # ============================================================================
+
+# uka_ask_yn QUESTION -> 0 when the answer is yes (y / yes / д / да), default no
+uka_ask_yn() {
+  echo
+  printf '%s (y/N) ' "$1"
+  read -r _ay_a
+  case $_ay_a in
+    y | Y | yes | YES | Yes | д | Д | да | Да | ДА) return 0 ;;
+  esac
+  return 1
+}
 
 reboot_device() {
   echo
-  echo -ne "        Перезагрузка через 5 сек      \r"
-  sleep 1
-  echo -ne "         ..... 5 .....                \r"
-  sleep 1
-  echo -ne "          .... 4 ....                 \r"
-  sleep 1
-  echo -ne "           ... 3 ...                  \r"
-  sleep 1
-  echo -ne "            .. 2 ..                   \r"
-  sleep 1
-  echo -ne "             . 1 .                    \r"
-  sleep 1
-  echo -ne "                                      \r"
+  for _rd_n in 5 4 3 2 1; do
+    printf "\r$M_reboot_in   " "$_rd_n"
+    sleep 1
+  done
+  echo
 }
 
 menu_uninstall() {
+  case $UKA_BIN in
+    /data/adb/modules/*/*) _mu_moddir=${UKA_BIN%/*} ;;
+    /data/adb/modules_update/*/*) _mu_moddir=${UKA_BIN%/*} ;;
+    *) _mu_moddir= ;;
+  esac
   echo
-  echo -en "\E[31;47;1m"
-  echo "     Удалить \"Unpacker Kitchen for Android\" с телефона?     "
-  echo -en "\E[37;0m"
-  echo -en "\E[37;1m"
-  echo
-  select img in "Да" "Нет,выйти в главное меню"; do
-    case $REPLY in
-      1)
-        clear
-        if busybox test -d /data/local/AIK-mobile; then
-
-          echo
-          echo ".....Удаление AIK-mobile..."
-          /data/local/AIK-mobile/cleanup.sh
-          /data/local/AIK-mobile/bin/aik --uninstall 2>/dev/null
-          #busybox mount -o rw,remount / 2> /dev/null
-          #busybox mount -o rw,remount /system 2> /dev/null
-          #busybox find $(echo $PATH | busybox sed 's!:! !g') -name 'aik' -type f -o -iname 'aik-mobile' -type d | busybox xargs busybox rm -rf 2> /dev/null
-          busybox rm -rf /data/local/AIK-mobile /data/adb/modules/aik-mobile 2>/dev/null
-          #if [ $(echo $?) -eq 0 ]; then
-          echo
-          echo ".....AIK-mobile удалён!"
-          echo
-        #fi
-        fi
-        delit_uka="/data/adb/modules/UKA/uninstall.sh"
-        if busybox test -s "$delit_uka"; then
-          busybox chmod 755 "$delit_uka" && "$delit_uka"
-          #if [ $(echo $?) -eq 0 ]; then
-
-          reboot_device
-          reboot
-
-        #else
-        elif busybox test -f /data/local/binary/UninstallerUnpack.zip -a ! -f "$delit_uka"; then
-          busybox mkdir /cache/recovery 2>/dev/null
-          busybox chmod 755 /cache/recovery 2>/dev/null
-          busybox cp -f /data/local/binary/UninstallerUnpack.zip /cache/recovery/UninstallerUnpack.zip
-          echo "install /cache/recovery/UninstallerUnpack.zip" >/cache/recovery/openrecoveryscript
-          busybox chmod 755 /cache/recovery/openrecoveryscript 2>/dev/null
-
-          reboot_device
-          reboot recovery
-        fi
-        #fi
-        #fi
-        main_menu
-        break
-        ;;
-      2)
-        clear
-        main_menu
-        break
-        ;;
-      *)
-        clear
-        echo
-        echo "      Вводите цифры, соответствующие этому меню."
-        menu_uninstall
-        break
-        ;;
-    esac
-  done
-  return
+  if [ -z "$_mu_moddir" ]; then
+    # started from a plain folder: nothing is installed, nothing to unregister
+    printf "$M_uninstall_portable\n" "$UKA_BIN"
+    echo
+    main_menu
+    return
+  fi
+  c_alert
+  echo "     $M_uninstall_question     "
+  c_reset
+  c_white
+  if uka_ask_yn "$M_uninstall_confirm"; then
+    if uka_ask_yn "$(printf "$M_uninstall_work" "$UKA_WORK")"; then
+      for _mu_n in System Qfil Contexts Payload Super UpdateApp Preloader Boot; do
+        rm -rf "$UKA_WORK/Unpacker$_mu_n"
+      done
+    fi
+    rm -rf "$UKA_STATE"
+    : >"$_mu_moddir/remove"
+    clear
+    echo
+    echo "$M_uninstall_done"
+    reboot_device
+    reboot
+    return
+  fi
+  clear
+  main_menu
 }

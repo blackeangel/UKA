@@ -10,11 +10,11 @@ mount_images_in_dir() {
 
   #check_mount
   #if [ $(echo $?) -eq 0 ] ; then
-  #busybox rm -f /data/local/binary/papka.txt
+  #busybox rm -f $UKA_STATE/papka.txt
   #fi
-  #home_dir="/data/local/UnpackerSystem"
+  #home_dir="$UKA_WORK/UnpackerSystem"
   cd $home_dir
-  my_dir="/data/local/binary"
+  my_dir="$UKA_BIN"
   >$my_dir/mm
   >$my_dir/mm1
   >$my_dir/spars
@@ -36,10 +36,10 @@ mount_images_in_dir() {
 
         zik=$(echo $v)
         zik1=$(echo $v | busybox sed "s!$home_dir!!" | busybox sed 's!.img!!')
-        if [ "$home_dir" != /data/local/UnpackerSystem/ ]; then
-          echo "$zik смонтирован в папку: /data/local/$zik1" >>$my_dir/mm1
+        if [ "$home_dir" != $UKA_WORK/UnpackerSystem/ ]; then
+          echo "$zik смонтирован в папку: $UKA_WORK/$zik1" >>$my_dir/mm1
         else
-          echo "$zik смонтирован в папку: /data/local/$zik1" >>$my_dir/mm
+          echo "$zik смонтирован в папку: $UKA_WORK/$zik1" >>$my_dir/mm
         fi
       else
         if [ -z "$(busybox hexdump -C -n 20000 "$v" | busybox grep '3a ff 26 ed')" ]; then
@@ -94,9 +94,9 @@ mount_images_in_dir() {
               if [ ! -z "$(busybox hexdump -C -n 2000 "$file" | busybox awk '/00000430/ { print $10$11 }' | busybox grep "53ef")" ]; then
                 a=$(echo $file | busybox sed -e 's!./!!; s!.img!!')
 
-                . /data/local/binary/my_mounting
+                . $UKA_BIN/my_mounting
 
-                busybox echo -ne "/data/local/$a|" >>/data/local/binary/papka.txt
+                busybox echo -ne "$UKA_WORK/$a|" >>$UKA_STATE/papka.txt
 
                 main_menu
                 return
@@ -184,12 +184,12 @@ menu_mount() {
   echo "      Меню: Монтирование raw-образов *.img"
   echo "     --------------------------------------"
   echo
-  select img in "Монтировать образ из папки: /data/local/UnpackerSystem" "Ввести путь к папке с образом .img для монтирования" "Размонтировать образ" "Выход в главное меню" "Завершение работы"; do
+  select img in "Монтировать образ из папки: $UKA_WORK/UnpackerSystem" "Ввести путь к папке с образом .img для монтирования" "Размонтировать образ" "Выход в главное меню" "Завершение работы"; do
     case $REPLY in
       1)
         clear
-        home_dir="/data/local/UnpackerSystem/"
-        print_dir="data/local/UnpackerSystem"
+        home_dir="$UKA_WORK/UnpackerSystem/"
+        print_dir="${UKA_WORK#/}/UnpackerSystem"
         mount_images_in_dir
         break
         ;;
@@ -207,10 +207,10 @@ menu_mount() {
             return
           else
             clear
-            . /data/local/binary/my_unmounting
+            . $UKA_BIN/my_unmounting
             no_uka_mounts
             if [ $(echo $?) -eq 0 ]; then
-              busybox rm -f /data/local/binary/papka.txt
+              busybox rm -f $UKA_STATE/papka.txt
             fi
             main_menu
             return
@@ -219,8 +219,8 @@ menu_mount() {
         }
 
         umount_mounted_images() {
-          if busybox test -s /data/local/binary/papka.txt; then
-            p="$(busybox cat /data/local/binary/papka.txt 2>/dev/null | busybox sed -e 's!|$!!; s!\+!\\+!')"
+          if busybox test -s $UKA_STATE/papka.txt; then
+            p="$(busybox cat $UKA_STATE/papka.txt 2>/dev/null | busybox sed -e 's!|$!!; s!\+!\\+!')"
 
             b=$(busybox mount | busybox cut -d" " -f3 | busybox grep -E "$p") 2>/dev/null
           else

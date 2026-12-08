@@ -122,7 +122,7 @@ select_img_to_unpack() {
             clear
 
             busybox cat "$dir_dat"/sel1.txt | while read bin; do
-              if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "data/local/UnpackerSuper" ]; then
+              if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
                 echo
                 echo -e "\033[33;1m.....Пропущена распаковка "$bin" \033[0m"
                 unset file
@@ -180,24 +180,24 @@ select_img_to_unpack() {
 
 unpack_images_in_dir() {
 
-  dir_dat=/data/local/binary
+  dir_dat=$UKA_BIN
 
-  if [ "$nd" == "data/local/UnpackerSystem" ]; then
+  if [ "$nd" == "${UKA_WORK#/}/UnpackerSystem" ]; then
     cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
-  elif [ "$nd" == "data/local/UnpackerSuper" ]; then
+  elif [ "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
     cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
-  elif [ "$nd" == "data/local/UnpackerPayload" ]; then
+  elif [ "$nd" == "${UKA_WORK#/}/UnpackerPayload" ]; then
     cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
-  elif [ "$nd" == "data/local/UnpackerSystem/uka_backup" -a -d /"$nd" ]; then
+  elif [ "$nd" == "${UKA_WORK#/}/UnpackerSystem/uka_backup" -a -d /"$nd" ]; then
     cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
-  elif [ "$nd" == "data/local/UnpackerQfil" -a -d /"$nd" ]; then
+  elif [ "$nd" == "${UKA_WORK#/}/UnpackerQfil" -a -d /"$nd" ]; then
     cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
   elif [ "$nd" == "$(busybox cat "$dir_dat"/last.txt 2>/dev/null)" -a -d /"$nd" ]; then
     cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
   fi
 
-  #dir_dat=/data/local/binary
-  #b=/data/local/UnpackerSuper
+  #dir_dat=$UKA_BIN
+  #b=$UKA_WORK/UnpackerSuper
   #nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
 
   echo
@@ -256,7 +256,7 @@ unpack_images_in_dir() {
           elif [ "$REPLY" -eq "$i" ]; then
             clear
             for bin in "$@"; do
-              if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "data/local/UnpackerSuper" ]; then
+              if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
                 echo
                 echo -e "\033[33;1m.....Пропущена распаковка "$bin" \033[0m"
                 unset file
@@ -320,8 +320,8 @@ unpack_images_in_custom_dir() {
     echo
     echo ".....Поиск образов..."
 
-    dir_dat=/data/local/binary
-    nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!') && echo "$nd" >/data/local/binary/last.txt
+    dir_dat=$UKA_BIN
+    nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!') && echo "$nd" >$UKA_STATE/last.txt
     v=$(for a in $(busybox find . -maxdepth 1 -name '*.img' -o -name '*.zst' -o -name '*.sin' -o -name '*.win' -o -name "*.ubi" -o -name "*.ubifs" -o -name '*.PARTITION' -type f -o -iname "*super" -type l | busybox sed 's!./!!'); do
 
       is_image_file $a
@@ -382,7 +382,7 @@ unpack_images_in_custom_dir() {
             elif [ "$REPLY" -eq "$i" ]; then
               clear
               for bin in "$@"; do
-                if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "data/local/UnpackerSuper" ]; then
+                if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
                   echo
                   echo -e "\033[33;1m.....Пропущена распаковка "$bin" \033[0m"
                   unset file
@@ -450,11 +450,11 @@ menu_unpack_img() {
   echo
   echo "      Меню: Распаковка .img"
   echo
-  select menu in "Распаковка .img из папки: /data/local/UnpackerSystem" "Распаковка .img из папки: /data/local/UnpackerSuper" "Распаковка .img из папки: /data/local/UnpackerPayload" "Распаковка .img из папки: /data/local/UnpackerSystem/uka_backup" "Распаковка .img из папки: /data/local/UnpackerQfil" "Распаковка .img из последней использованной папки" "Ввести путь к папке с образом .img" "Выход в главное меню" "Завершение работы"; do
+  select menu in "Распаковка .img из папки: $UKA_WORK/UnpackerSystem" "Распаковка .img из папки: $UKA_WORK/UnpackerSuper" "Распаковка .img из папки: $UKA_WORK/UnpackerPayload" "Распаковка .img из папки: $UKA_WORK/UnpackerSystem/uka_backup" "Распаковка .img из папки: $UKA_WORK/UnpackerQfil" "Распаковка .img из последней использованной папки" "Ввести путь к папке с образом .img" "Выход в главное меню" "Завершение работы"; do
     case $REPLY in
       1)
         clear
-        nd=data/local/UnpackerSystem
+        nd=${UKA_WORK#/}/UnpackerSystem
         unpack_images_in_dir
         return
         main_menu
@@ -463,7 +463,7 @@ menu_unpack_img() {
         ;;
       2)
         clear
-        nd=data/local/UnpackerSuper
+        nd=${UKA_WORK#/}/UnpackerSuper
         unpack_images_in_dir
         return
         main_menu
@@ -472,7 +472,7 @@ menu_unpack_img() {
         ;;
       3)
         clear
-        nd=data/local/UnpackerPayload
+        nd=${UKA_WORK#/}/UnpackerPayload
         unpack_images_in_dir
         return
         main_menu
@@ -481,7 +481,7 @@ menu_unpack_img() {
         ;;
       4)
         clear
-        nd=data/local/UnpackerSystem/uka_backup
+        nd=${UKA_WORK#/}/UnpackerSystem/uka_backup
         unpack_images_in_dir
         return
         main_menu
@@ -490,7 +490,7 @@ menu_unpack_img() {
         ;;
       5)
         clear
-        nd=data/local/UnpackerQfil
+        nd=${UKA_WORK#/}/UnpackerQfil
         unpack_images_in_dir
         return
         main_menu
@@ -499,7 +499,7 @@ menu_unpack_img() {
         ;;
       6)
         clear
-        last_dir="$(busybox cat /data/local/binary/last.txt 2>/dev/null | busybox sed 's!^/!!')"
+        last_dir="$(busybox cat $UKA_STATE/last.txt 2>/dev/null | busybox sed 's!^/!!')"
         if [ ! -z "$last_dir" -a -d /"$last_dir" ]; then
           nd="$last_dir"
           unpack_images_in_dir

@@ -1,9 +1,9 @@
 #!/system/bin/sh
 
-#dir_bb="/data/local/binary/lib"
-dir_bb="/data/local/binary"
+#dir_bb="$UKA_BIN/lib"
+dir_bb="$UKA_BIN"
 
-dir_loop="/data/local/$a"
+dir_loop="$UKA_WORK/$a"
 
 if [ -z "$("$dir_bb"/busybox mount | busybox cut -d" " -f3 | busybox grep "$dir_loop$")" ] ; then
 

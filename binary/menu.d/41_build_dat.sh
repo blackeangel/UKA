@@ -7,8 +7,8 @@
 # ============================================================================
 
 pack_dat_orig_size() {
-  cd /data/local/UnpackerSystem
-  dir=/data/local/binary
+  cd $UKA_WORK/UnpackerSystem
+  dir=$UKA_BIN
   d=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       echo "$a"
@@ -77,8 +77,8 @@ pack_dat_orig_size() {
 }
 
 pack_dat_custom_size() {
-  cd /data/local/UnpackerSystem
-  dir=/data/local/binary
+  cd $UKA_WORK/UnpackerSystem
+  dir=$UKA_BIN
   d=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       echo "$a"
@@ -162,8 +162,8 @@ pack_dat_auto_size() {
 
   ask_free_space
 
-  cd /data/local/UnpackerSystem
-  dir=/data/local/binary
+  cd $UKA_WORK/UnpackerSystem
+  dir=$UKA_BIN
   d=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if [ -f "config/"$a"/"$a"_file_contexts" ]; then
       echo "$a"
@@ -335,7 +335,7 @@ menu_build_dat() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
-            dir_dat=/data/local/binary
+            dir_dat=$UKA_BIN
             nd=$(echo $b | busybox awk '{ print $2 }')
             v=$(for sparse in $(busybox find . -maxdepth 1 -name '*.img' -type f 2>/dev/null); do
               if [ ! -z "$(busybox hexdump -C -n 20000 "$sparse" | busybox grep -Eo '3a ff 26 ed|30 50 4c 41')" -o ! -z "$(busybox hexdump -C -n 2000 "$sparse" | busybox awk '/00000430/ { print $10$11 }' | busybox grep -o "53ef")" -o ! -z "$(busybox hexdump -C -n 2000 "$sparse" | busybox awk '/00000400/ { print $2$3$4$5 }' | busybox grep -o "e2e1f5e0")" ]; then

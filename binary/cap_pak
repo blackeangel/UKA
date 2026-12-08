@@ -1,11 +1,11 @@
 #!/system/bin/sh
 
  cap_name=$(cat config/"$pack_d"*_name.txt)
- dir_bb=/data/local/binary
+ dir_bb=$UKA_BIN
 
  if [ -z "$("$dir_bb"/busybox hexdump -C -n 20000 "$pack_d".new.img | "$dir_bb"/busybox grep '3a ff 26 ed')" ]; then
 
-       dir_loop=/data/local/"$pack_d".new
+       dir_loop=$UKA_WORK/"$pack_d".new
  loops=$("$dir_bb"/busybox mount | cut -d" " -f1,3 | "$dir_bb"/busybox grep "$dir_loop$" | cut -d" " -f1)
 
  if [ ! -z "$("$dir_bb"/busybox mount | cut -d" " -f3 | "$dir_bb"/busybox grep "$dir_loop$")" ] ; then
@@ -20,7 +20,7 @@ echo
 echo "....."$pack_d".new.img смонтирован в папку: $dir_loop для записи capabilities."
 echo
 
- cat /data/local/UnpackerSystem/config/"$cap_name"_cap.txt | "$dir_bb"/busybox sed "s!$cap_name!$pack_d.new!"| while read a b c; do
+ cat $UKA_WORK/UnpackerSystem/config/"$cap_name"_cap.txt | "$dir_bb"/busybox sed "s!$cap_name!$pack_d.new!"| while read a b c; do
  setcap "$c" "$a"
 echo "$c" "$a"
 done
@@ -47,7 +47,7 @@ echo
 echo "....."$cap_name".img смонтирован в папку: $dir_loop для записи capabilities."
 echo
 
- cat /data/local/UnpackerSystem/config/"$cap_name"_cap.txt | "$dir_bb"/busybox sed "s!$cap_name!$pack_d.new!"| while read a b c; do
+ cat $UKA_WORK/UnpackerSystem/config/"$cap_name"_cap.txt | "$dir_bb"/busybox sed "s!$cap_name!$pack_d.new!"| while read a b c; do
  setcap "$c" "$a"
 #echo "$c" "$a"
 done

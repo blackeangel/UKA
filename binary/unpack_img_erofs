@@ -15,14 +15,14 @@
 
 
 
- super_dir=/data/local/UnpackerSuper
+ super_dir=$UKA_WORK/UnpackerSuper
 opla=$(busybox hexdump -C -n 20000 "$file" | busybox grep -o "30 50 4c 41")
  erofs="$(busybox hexdump -C -n 2000 "$file" | busybox grep -o 'e2 e1 f5 e0')"
  sparse_super=$(busybox hexdump -C -n 20000 "$file" | grep -o "3a ff 26 ed")
 
  gg()
 {
- cd /data/local/UnpackerSystem/erofs
+ cd $UKA_WORK/UnpackerSystem/erofs
  busybox find "$r_name" -type f | busybox grep [[:space:]] | while read a; do
  if [ ! -z "$(echo ${a##*/} | busybox grep [[:space:]])" ]; then
  ff="${a%\/*}"/"$(echo ${a##*/} | busybox sed 's! !_!g')"
@@ -83,7 +83,7 @@ busybox find "$r_name" -type f -exec busybox stat -c '%N %u %g %a' {} \; | busyb
 busybox find "$r_name" -type l -exec busybox stat -c '%N %u %g %a' {} \; | busybox sed 's!$! _l!' | busybox sed -e s!\'!!g >> "$config"/"$r_name"_avto_f.txt
 }
 
- cd /data/local/UnpackerSystem/erofs
+ cd $UKA_WORK/UnpackerSystem/erofs
  echo
  echo ".....Удаление старой папки \""$r_name"\" и файлов конфигурации..."
 
@@ -123,7 +123,7 @@ if [ $(echo $?) -eq "0" -a ! -s config/exception.log ]; then
  busybox mv -f config/"$r_name"_fs_config config/"$r_name"/"$r_name"_fs_config
  busybox mv -f config/"$r_name"_fs_options config/"$r_name"/"$r_name"_fs_options
  
-  echo "$f_name" > /data/local/UnpackerSystem/erofs/"$config"/"$r_name"_name.txt
+  echo "$f_name" > $UKA_WORK/UnpackerSystem/erofs/"$config"/"$r_name"_name.txt
   
   busybox expr $(busybox du -s "$r_name" | busybox awk '{ print $1 }') \* 1024 > "$config"/"$r_name"_size.txt
   
@@ -268,8 +268,8 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
 
     str_avb()
 {
- base_dir=/data/local/UnpackerSystem/erofs
- img_name=$(cat /data/local/UnpackerSystem/erofs/"$config"/"$r_name"_name.txt)
+ base_dir=$UKA_WORK/UnpackerSystem/erofs
+ img_name=$(cat $UKA_WORK/UnpackerSystem/erofs/"$config"/"$r_name"_name.txt)
 
  #busybox awk '!($0 in a) {a[$0];print}' "$base_dir"/"$config"/"$r_name"_file_contexts > "$base_dir"/"$config"/"$r_name"_file_contexts.tmp && busybox mv -f "$base_dir"/"$config"/"$r_name"_file_contexts.tmp "$base_dir"/"$config"/"$r_name"_file_contexts
  
@@ -298,7 +298,7 @@ busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox sort -u > "$
  contet #функция для не SAR
  fi
 
-  dir_avb=/data/local/UnpackerSystem/erofs/config
+  dir_avb=$UKA_WORK/UnpackerSystem/erofs/config
   
  q="$(busybox basename $file)"
  file_exten_raw="$(echo "$img_name" | busybox grep -o "raw$")"
@@ -325,7 +325,7 @@ if busybox test -s "$dir_avb"/"$r_name"/"$r_name"_avb.img; then
 
  aik_mob="2"
 
- . /data/local/binary/extract_key "$file_avb"
+ . $UKA_BIN/extract_key "$file_avb"
 
  echo 'make_ext4fs -J -T -1 -S ./file_contexts -C ./fs_config -l "$size_avb" -a /"$pack_d" "$outdir"/"$pack_d".new.img $pack_d' > "$dir_avb"/"$r_name"/"$r_name"_pack_avb.sh
  
@@ -383,13 +383,13 @@ else
 
 echo
 echo -e "\033[31;47;1m ...error: Ошибка! Некорректное извлечение файлов
- Папка /data/local/UnpackerSystem/erofs/$r_name будет недоступна для сборки!             \033[0m"
+ Папка $UKA_WORK/UnpackerSystem/erofs/$r_name будет недоступна для сборки!             \033[0m"
 echo
  busybox rm -rf "$config" config/"$r_name"_fs_config config/"$r_name"_file_contexts config/"$r_name"_fs_options
 fi
 else
 echo
-echo ".....Образа "$file", нет в папке: /data/local/UnpackerSystem."
+echo ".....Образа "$file", нет в папке: $UKA_WORK/UnpackerSystem."
 echo
  fi
  

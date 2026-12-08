@@ -36,18 +36,18 @@ if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
 }
 
 if [ "$ext_erof" == "0" ]; then
- baze_dir=/data/local/UnpackerSystem/erofs
- dir_avb=/data/local/UnpackerSystem/erofs/config/"$pack_d"
+ baze_dir=$UKA_WORK/UnpackerSystem/erofs
+ dir_avb=$UKA_WORK/UnpackerSystem/erofs/config/"$pack_d"
  config="config/$pack_d"
- img_name=$(cat /data/local/UnpackerSystem/erofs/"$config"/"$pack_d"*_name.txt)
+ img_name=$(cat $UKA_WORK/UnpackerSystem/erofs/"$config"/"$pack_d"*_name.txt)
  elif [ "$ext_erof" == "1" ]; then
- baze_dir=/data/local/UnpackerSystem
- dir_avb=/data/local/UnpackerSystem/config/"$pack_d"
+ baze_dir=$UKA_WORK/UnpackerSystem
+ dir_avb=$UKA_WORK/UnpackerSystem/config/"$pack_d"
  config="config/$pack_d"
- img_name=$(cat /data/local/UnpackerSystem/"$config"/"$pack_d"*_name.txt)
+ img_name=$(cat $UKA_WORK/UnpackerSystem/"$config"/"$pack_d"*_name.txt)
  fi
  
- . /data/local/binary/perm_fs
+ . $UKA_BIN/perm_fs
 
  unset check_alg
  unset sign_file

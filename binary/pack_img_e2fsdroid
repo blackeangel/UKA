@@ -36,10 +36,10 @@ if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
 }
 
 
- baze_dir=/data/local/UnpackerSystem
- dir_avb=/data/local/UnpackerSystem/config/"$pack_d"
+ baze_dir=$UKA_WORK/UnpackerSystem
+ dir_avb=$UKA_WORK/UnpackerSystem/config/"$pack_d"
  config="config/$pack_d"
- img_name=$(cat /data/local/UnpackerSystem/"$config"/"$pack_d"*_name.txt)
+ img_name=$(cat $UKA_WORK/UnpackerSystem/"$config"/"$pack_d"*_name.txt)
  
  
  razn="$(busybox expr "$(busybox du -s "$pack_d" | busybox awk '{ print $1 }')" \* 1024 - "$(busybox cat "$config"/"$pack_d"_size_papka.txt)")"
@@ -52,7 +52,7 @@ if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
 
 
  
- . /data/local/binary/perm_fs
+ . $UKA_BIN/perm_fs
 
  unset check_alg
  unset sign_file
@@ -96,9 +96,9 @@ echo
 chmod 755 ./"$config"/"$pack_d"_pack_e2fsdroid.sh && . ./"$config"/"$pack_d"*_pack_e2fsdroid.sh
  if [ $(echo $?) -eq 0 ]; then
 
- #busybox seq 3 | busybox xargs -I{} resize2fs -M "$outdir"/"$pack_d".new.img {} &>/dev/null
+ #busybox seq 3 | busybox xargs -I{} resize2fs -M "$outdir"/"$pack_d".new.img {} >/dev/null 2>&1
  
- resize2fs -M "$outdir"/"$pack_d".new.img &>/dev/null && resize2fs -M "$outdir"/"$pack_d".new.img &>/dev/null && resize2fs -M "$outdir"/"$pack_d".new.img &>/dev/null
+ resize2fs -M "$outdir"/"$pack_d".new.img >/dev/null 2>&1 && resize2fs -M "$outdir"/"$pack_d".new.img >/dev/null 2>&1 && resize2fs -M "$outdir"/"$pack_d".new.img >/dev/null 2>&1
  
  if [ "$sparse_e2fs" == "1" ]; then
  echo

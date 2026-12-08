@@ -10,7 +10,7 @@ rokchip_extract() {
   echo
   echo "         Распаковка прошивок .img     "
 
-  rok_dir="/data/local/UnpackerSystem"
+  rok_dir="$UKA_WORK/UnpackerSystem"
 
   echo
   echo "..Перейдите в папку где находится файл прошивки \".img\", например: cd /sdcard"
@@ -63,7 +63,7 @@ rokchip_extract() {
                   busybox mkdir "$rok_dir"/"$name_rok" 2>/dev/null
                   echo "rkfwf" >"$rok_dir"/"$name_rok"/conf
 
-                  busybox dd if="$file" of="$rok_dir"/"$name_rok"/tmpt bs=3000000 count=1 &>/dev/null
+                  busybox dd if="$file" of="$rok_dir"/"$name_rok"/tmpt bs=3000000 count=1 >/dev/null 2>&1
                   VER="$(busybox strings "$rok_dir"/"$name_rok"/tmpt | busybox awk -F"\:" '/FIRMWARE_VER/ { print $2 }' | busybox awk -F"\." '{!$3} {$(NF+1)=0;} { print $1"."$2"."$3 }')"
                   echo "rom_version: "$VER""
                   busybox rm -f "$rok_dir"/"$name_rok"/tmpt
@@ -204,7 +204,7 @@ rokchip_extract() {
 
 rokchip_pack() {
 
-  rok_dir="/data/local/UnpackerSystem"
+  rok_dir="$UKA_WORK/UnpackerSystem"
   cd "$rok_dir"
   b=$(for a in $(busybox find -maxdepth 1 ! -name "." -type d | busybox sed 's!./!!'); do
     if busybox test -s "$a"/platform.conf; then
@@ -378,7 +378,7 @@ menu_rok() {
 
 ofp_choose_region() {
   #m_name="$(busybox basename "$file" | busybox sed 's!.ofp$!!')"
-  cd /data/local/UnpackerSystem
+  cd $UKA_WORK/UnpackerSystem
   if busybox test -s "$m_name"/super_map.csv; then
     v="$(busybox cat "$m_name"/super_map.csv | busybox awk -F"," '! /nv_text/ { print $1"-"$2 }')"
   elif busybox test -s "$m_name"/ProFile.xml; then
@@ -453,28 +453,28 @@ ofp() {
 
   m_name="$(busybox basename "$file" | busybox sed -e 's!.ofp$!!; s!.ops$!!')"
 
-  cd /data/local/UnpackerSystem
+  cd $UKA_WORK/UnpackerSystem
   mkdir "$m_name" 2>/dev/null
   >super_simg
   echo
   echo ".....Извлечение образов из "$file""
   echo ".....Ждём..."
   echo
-  #python39 /data/local/binary/bin_oppo_decrypt/ofp_mtk_decrypt.py "$file" "$m_name" 1> log.txt
-  #python39 /data/local/binary/bin_oppo_decrypt/ofp_qc_decrypt.py "$file" /"$ofp_dir"/"$m_name" 1>> log.txt
+  #python39 $UKA_BIN/bin_oppo_decrypt/ofp_mtk_decrypt.py "$file" "$m_name" 1> log.txt
+  #python39 $UKA_BIN/bin_oppo_decrypt/ofp_qc_decrypt.py "$file" /"$ofp_dir"/"$m_name" 1>> log.txt
   #busybox cp -f log.txt "$m_name"/log.txt
 
-  python31 /data/local/binary/OppoDecrypt-main -c mtk "$file" /"$ofp_dir"/"$m_name" 1>log.txt
+  python31 $UKA_BIN/OppoDecrypt-main -c mtk "$file" /"$ofp_dir"/"$m_name" 1>log.txt
   if [ -z "$(busybox cat log.txt | busybox tail -3 | busybox grep "ERROR")" -a -s log.txt ]; then
     echo
-    echo ".....Образы успешно извлечены в /data/local/UnpackerSystem/$m_name"
+    echo ".....Образы успешно извлечены в $UKA_WORK/UnpackerSystem/$m_name"
     echo
     ofp_exit="10"
   else
-    python31 /data/local//binary/OppoDecrypt-main -c qualcomm "$file" /"$ofp_dir"/"$m_name" 1>log.txt
+    python31 $UKA_BIN/OppoDecrypt-main -c qualcomm "$file" /"$ofp_dir"/"$m_name" 1>log.txt
     if [ -z "$(busybox cat log.txt | busybox tail -3 | busybox grep "ERROR")" -a -s log.txt ]; then
       echo
-      echo ".....Образы успешно извлечены в /data/local/UnpackerSystem/$m_name"
+      echo ".....Образы успешно извлечены в $UKA_WORK/UnpackerSystem/$m_name"
       echo
       ofp_exit="10"
     else
@@ -488,7 +488,7 @@ ofp() {
 
   #if [ ! -z "$(busybox cat log.txt | busybox grep -E "Files successfully|Done. Extracted")" ]; then
   #echo
-  #echo ".....Образы успешно извлечены в /data/local/UnpackerSystem/$m_name"
+  #echo ".....Образы успешно извлечены в $UKA_WORK/UnpackerSystem/$m_name"
   #echo
   #ofp_exit="10"
   #else
@@ -552,7 +552,7 @@ ofp_extract() {
   echo
   echo "         Распаковка прошивок .ofp|.ops     "
 
-  ofp_dir="/data/local/UnpackerSystem"
+  ofp_dir="$UKA_WORK/UnpackerSystem"
 
   echo
   echo "..Перейдите в папку где находится файл прошивки \".ofp|.ops\", например: cd /sdcard"
@@ -685,7 +685,7 @@ pac_extract() {
   echo
   echo "         Распаковка прошивок .pac     "
 
-  pac_dir="/data/local/UnpackerSystem"
+  pac_dir="$UKA_WORK/UnpackerSystem"
 
   echo
   echo "..Перейдите в папку где находится файл прошивки \".pac\", например: cd /sdcard"
@@ -728,7 +728,7 @@ pac_extract() {
               echo
               echo "....Извлечение образов..."
               echo
-              /data/local/binary/pacextractor -c "$file" "$pac_dir"/"$name_pac"
+              $UKA_BIN/pacextractor -c "$file" "$pac_dir"/"$name_pac"
               if [ $(echo $?) -eq 0 ]; then
                 echo
                 echo ".....Образы успешно извлечены!"

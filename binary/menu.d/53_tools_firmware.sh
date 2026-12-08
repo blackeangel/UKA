@@ -8,17 +8,17 @@
 
 menu_qfil_merge() {
 
-  free_space="$(busybox df -h /data/local/UnpackerQfil | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
+  free_space="$(busybox df -h $UKA_WORK/UnpackerQfil | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo
-  echo "     Положите в папку: /data/local/UnpackerQfil все файлы \"super_xx|system_xx|vendor_xx|userdata_xx\" и все файлы \".xml\", начинающиеся на \"rawprogram*\", либо файлы  \"super|system|vendor.img_sparsechunk.*\"."
+  echo "     Положите в папку: $UKA_WORK/UnpackerQfil все файлы \"super_xx|system_xx|vendor_xx|userdata_xx\" и все файлы \".xml\", начинающиеся на \"rawprogram*\", либо файлы  \"super|system|vendor.img_sparsechunk.*\"."
   echo
-  echo "...В /data/local/UnpackerQfil свободно: $free_space"
+  echo "...В $UKA_WORK/UnpackerQfil свободно: $free_space"
   echo
   select img in "Склеить" "Выход в главное меню" "Завершение работы"; do
     case $REPLY in
       1)
         clear
-        cd /data/local/UnpackerQfil
+        cd $UKA_WORK/UnpackerQfil
         >qfil.log
         #name_qfil="system_|vendor_|userdata_|.xml"
         if [ ! -z "$(busybox ls | busybox grep -E "super.img.*[0-9]|system_|vendor_|userdata_|.xml|chunk")" ]; then
@@ -42,7 +42,7 @@ menu_qfil_merge() {
                 if [ "$?" -eq "0" ]; then
                   #echo
                   echo ".....Успешно создан файл ${name}_chunk.raw.img"
-                  echo ".....Сохранено в /data/local/UnpackerQfil/output"
+                  echo ".....Сохранено в $UKA_WORK/UnpackerQfil/output"
                   echo
                 else
                   echo
@@ -70,7 +70,7 @@ menu_qfil_merge() {
                 if [ "$?" -eq "0" ]; then
                   #echo
                   echo ".....Успешно создан файл ${name}_chunk.raw.img"
-                  echo ".....Сохранено в /data/local/UnpackerQfil/output"
+                  echo ".....Сохранено в $UKA_WORK/UnpackerQfil/output"
                   echo
                 else
                   echo
@@ -104,9 +104,9 @@ menu_qfil_merge() {
                 echo
                 echo ".....Найден файл ${rab_file}"
                 echo ".....Склейка $obraz c использованием файла $rab_file..."
-                python31 /data/local/binary/bin_system/qfil1.py /data/local/UnpackerQfil/"$rab_file" "$name"
+                python31 $UKA_BIN/bin_system/qfil1.py $UKA_WORK/UnpackerQfil/"$rab_file" "$name"
                 if [ "$?" -eq "0" ]; then
-                  obraz_real="/data/local/UnpackerQfil/$obraz"
+                  obraz_real="$UKA_WORK/UnpackerQfil/$obraz"
                   opla_r=$(busybox hexdump -C -n 20000 "$obraz_real" | busybox grep -o "30 50 4c 41")
                   sparse_super_r=$(busybox hexdump -C -n 20000 "$obraz_real" | busybox grep -o "3a ff 26 ed")
                   size_obraz_r="$(lpdump --slot=0 "$obraz_real" | busybox awk '/Size: / { print $2 }')"
@@ -115,7 +115,7 @@ menu_qfil_merge() {
                     if [ "$?" -eq "0" ]; then
                       echo
                       echo " .....Получен образ \"$obraz\" с размером: $size_obraz_r байт."
-                      echo ".....Сохранено в /data/local/UnpackerQfil"
+                      echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
                     else
                       echo
                       echo "Ошибка при корректировке размера $obraz"
@@ -130,17 +130,17 @@ menu_qfil_merge() {
                 fi
               else
                 echo
-                echo ".....Нет файла \"$check_name\" в /data/local/UnpackerQfil" >>qfil.log
+                echo ".....Нет файла \"$check_name\" в $UKA_WORK/UnpackerQfil" >>qfil.log
               fi
             else
               #clear
               echo
-              echo ".....Нет нужного файла .xml в /data/local/UnpackerQfil" >>qfil.log
+              echo ".....Нет нужного файла .xml в $UKA_WORK/UnpackerQfil" >>qfil.log
             fi
           done
         else
           echo
-          echo ".....Нет файлов для склейки в /data/local/UnpackerQfil"
+          echo ".....Нет файлов для склейки в $UKA_WORK/UnpackerQfil"
         fi
         main_menu
         break
@@ -196,17 +196,17 @@ split_super_img() {
                 echo
                 echo "......Конвертация $file -> super.raw.img..."
                 echo
-                simg2img "$file" /data/local/UnpackerQfil/super.raw.img
+                simg2img "$file" $UKA_WORK/UnpackerQfil/super.raw.img
                 if [ "$?" -eq "0" ]; then
                   file="super.raw.img"
-                  . /data/local/binary/ai
+                  . $UKA_BIN/ai
                 else
                   echo
                   echo ".....Ошибка при конвертации $file"
                   echo
                 fi
               else
-                . /data/local/binary/ai
+                . $UKA_BIN/ai
               fi
             else
               echo
@@ -243,7 +243,7 @@ split_super_img() {
     done
   else
     echo
-    echo ....."В папке \"/data/local/UnpackerQfil\" нет подходящего super.img для разделения."
+    echo ....."В папке \"$UKA_WORK/UnpackerQfil\" нет подходящего super.img для разделения."
     echo
     main_menu
     return
@@ -253,17 +253,17 @@ split_super_img() {
 
 menu_split_super() {
   echo
-  echo "...Положите super.img(raw), который надо разделить, в папку: /data/local/UnpackerQfil"
+  echo "...Положите super.img(raw), который надо разделить, в папку: $UKA_WORK/UnpackerQfil"
 
-  free_space="$(busybox df -h /data/local/UnpackerQfil | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
+  free_space="$(busybox df -h $UKA_WORK/UnpackerQfil | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo
-  echo "...В /data/local/UnpackerQfil свободно: $free_space"
+  echo "...В $UKA_WORK/UnpackerQfil свободно: $free_space"
   echo
   select img in "Разделить super.img" "Выход в главное меню" "Завершение работы"; do
     case $REPLY in
       1)
         clear
-        cd /data/local/UnpackerQfil
+        cd $UKA_WORK/UnpackerQfil
         split_super_img
         #main_menu
         break
@@ -321,9 +321,9 @@ menu_payload_extract() {
             if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
               clear
               echo
-              echo ".....Очистка /data/local/UnpackerPayload..."
+              echo ".....Очистка $UKA_WORK/UnpackerPayload..."
               #echo
-              busybox find /data/local/UnpackerPayload/* -maxdepth 1 ! -name "*.bin" -type f -exec busybox rm -f {} \; 2>/dev/null
+              busybox find $UKA_WORK/UnpackerPayload/* -maxdepth 1 ! -name "*.bin" -type f -exec busybox rm -f {} \; 2>/dev/null
               echo
               echo ".....Извлечение из /$nd/$file..."
               echo
@@ -334,12 +334,12 @@ menu_payload_extract() {
                 otadump="otadump7x64"
               fi
 
-              "$otadump" -c 8 -o /data/local/UnpackerPayload "$file"
+              "$otadump" -c 8 -o $UKA_WORK/UnpackerPayload "$file"
               if [ $(echo $?) -eq 0 ]; then
                 clear
                 echo
                 echo ".....Образы успешно извлечены!"
-                echo ".....Сохранено в /data/local/UnpackerPayload!"
+                echo ".....Сохранено в $UKA_WORK/UnpackerPayload!"
                 echo
               else
                 echo
@@ -349,13 +349,13 @@ menu_payload_extract() {
                 echo ".....Извлечение из /$nd/$file..."
                 echo
 
-                busybox find /data/local/UnpackerPayload/* -maxdepth 1 ! -name "*.bin" -type f -exec busybox rm -f {} \; 2>/dev/null
-                payload-dumper -c 8 -o /data/local/UnpackerPayload "$file"
+                busybox find $UKA_WORK/UnpackerPayload/* -maxdepth 1 ! -name "*.bin" -type f -exec busybox rm -f {} \; 2>/dev/null
+                payload-dumper -c 8 -o $UKA_WORK/UnpackerPayload "$file"
                 if [ $(echo $?) -eq 0 ]; then
                   clear
                   echo
                   echo ".....Образы успешно извлечены!"
-                  echo ".....Сохранено в /data/local/UnpackerPayload!"
+                  echo ".....Сохранено в $UKA_WORK/UnpackerPayload!"
                   echo
                 else
                   echo
@@ -419,7 +419,7 @@ menu_update_app() {
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
-    #dir_dat=/data/local/binary
+    #dir_dat=$UKA_BIN
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     #v=$(busybox find . -maxdepth 1 -iname '*.app' 2> /dev/null | busybox sed 's!./!!')
 
@@ -447,10 +447,10 @@ menu_update_app() {
               echo
               echo ".....Извлечение из /$nd/$file..."
               echo
-              python31 /data/local/binary/bin_system/splitapp_v2.py -f "$file" -o /data/local/UnpackerUpdateApp
+              python31 $UKA_BIN/bin_system/splitapp_v2.py -f "$file" -o $UKA_WORK/UnpackerUpdateApp
 
               if [ $(echo $?) -eq 0 ]; then
-                cd /data/local/UnpackerUpdateApp
+                cd $UKA_WORK/UnpackerUpdateApp
                 napp=$(busybox find -name "super_[0-9].img" -type f | sort -n)
                 if [ ! -z "$napp" ]; then
                   echo
@@ -459,7 +459,7 @@ menu_update_app() {
                   if [ $(echo $?) -eq 0 ]; then
                     echo
                     echo ".....Образы успешно извлечены!"
-                    echo ".....Сохранено в /data/local/UnpackerUpdateApp!"
+                    echo ".....Сохранено в $UKA_WORK/UnpackerUpdateApp!"
                     echo
                   else
                     echo
@@ -469,7 +469,7 @@ menu_update_app() {
                 else
                   echo
                   echo ".....Образы успешно извлечены!"
-                  echo ".....Сохранено в /data/local/UnpackerUpdateApp!"
+                  echo ".....Сохранено в $UKA_WORK/UnpackerUpdateApp!"
                   echo
                 fi
               else
@@ -553,7 +553,7 @@ menu_ozip() {
               if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
                 clear
                 echo
-                python31 /data/local/binary/bin_system/ozipdecrypt.py "$file"
+                python31 $UKA_BIN/bin_system/ozipdecrypt.py "$file"
                 if [ $(echo $?) -eq 0 ]; then
                   echo
                   echo ".....Успешно завершено!"
@@ -621,7 +621,7 @@ menu_md5() {
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
-    dir_dat=/data/local/binary
+    dir_dat=$UKA_BIN
     nd=$(echo $b | busybox awk '{ print $2 }')
     v=$(busybox find . -maxdepth 1 -name '*.img' -o -name '*.lz4' 2>/dev/null | busybox sed 's!./!!')
 

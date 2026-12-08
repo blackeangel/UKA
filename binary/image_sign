@@ -91,9 +91,9 @@ return
 }
 
 
-aik_pack()
+avb_sign_footer()
  {
- #avb_dir=/data/local/UnpackerSystem
+ #avb_dir=$UKA_WORK/UnpackerSystem
 if busybox test "$(avbtool info_image --image "$file_real" 2> /dev/null)"; then
  size_sign="$(busybox cat "$avb_dir"/avb.img | busybox awk '/Image size:/ { print $3 }')"
  part_name="$(busybox cat "$avb_dir"/avb.img | busybox awk '/Partition Name:/ { print $3 }')"
@@ -189,7 +189,7 @@ case $REPLY in
  name_key="$(echo "$file" | busybox sed 's!^\./!!')"
  pack_file=/"$nd"/"$name_key"
 
-  aik_pack
+  avb_sign_footer
          return
          break 
          elif [ "$REPLY" == "$i" ]; then
@@ -304,7 +304,7 @@ case $REPLY in
  clear
 file=/"$nd"/"$file"
 file_real="$file"
-avb_dir=/data/local/UnpackerSystem
+avb_dir=$UKA_WORK/UnpackerSystem
 if busybox test "$(avbtool info_image --image "$file" 2> /dev/null)"; then
  
  avbtool info_image --image "$file" > "$avb_dir"/avb.img

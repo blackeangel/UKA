@@ -12,7 +12,7 @@ menu_sin_convert() {
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
-    dir_dat=/data/local/binary
+    dir_dat=$UKA_BIN
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     v=$(busybox find . -maxdepth 1 -name '*.sin' 2>/dev/null | busybox sed 's!./!!')
 
@@ -110,13 +110,13 @@ menu_decompress() {
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
-    dir_dat=/data/local/binary
+    dir_dat=$UKA_BIN
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
 
     #v=$(busybox find . -maxdepth 1 -name '*.lz4' 2> /dev/null | busybox sed 's!./!!')
 
     v=$(for fol in $(busybox find . -maxdepth 1 -name "*.lz4" -o -name "*.lzma" -o -name "*.zst" -o -name "*.xz" -type f); do
-      mag="$(/data/local/binary/file -m /data/local/binary/magic "$fol" 2>/dev/null | busybox awk '{ print $2 }')"
+      mag="$($UKA_BIN/file -m $UKA_BIN/magic "$fol" 2>/dev/null | busybox awk '{ print $2 }')"
       if [ "$mag" == "lzma" -o "$mag" == "lz4" -o "$mag" == "xz" -o ! -z "$(busybox hexdump -C -n 2000 "$fol" 2>/dev/null | busybox grep -o "28 b5 2f fd" 2>/dev/null)" ]; then
         echo "$fol"
       fi
@@ -222,7 +222,7 @@ menu_compress() {
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
-    dir_dat=/data/local/binary
+    dir_dat=$UKA_BIN
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     v=$(busybox find . -maxdepth 1 -name '*.img' 2>/dev/null | busybox sed 's!./!!')
 
@@ -381,10 +381,10 @@ resize_ext4_to_blockcount() {
     if [ "$?" -eq "0" ]; then
       busybox truncate -s $size_obraz ./$obraz
       echo " .....Получен образ \"$obraz\" с размером: $size_obraz байт."
-      echo ".....Сохранено в /data/local/UnpackerQfil"
+      echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
     else
       echo " .....Получен образ \"$obraz\" с размером: $size байт."
-      echo ".....Сохранено в /data/local/UnpackerQfil"
+      echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
     fi
   fi
 }

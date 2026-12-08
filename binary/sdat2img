@@ -22,4 +22,4 @@ err
 exit
 fi
 
-python31 /data/local/python31/sdat2img.py "$1" "$2" "$3"
+python31 $UKA_PY/sdat2img.py "$1" "$2" "$3"

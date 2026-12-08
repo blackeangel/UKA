@@ -1,6 +1,6 @@
 #!/system/bin/sh
 
- cd /data/local/UnpackerSuper
+ cd $UKA_WORK/UnpackerSuper
 
 ttt()
 {
@@ -261,7 +261,7 @@ rr="$(busybox expr "$max_size_super2" - "$F")"
  busybox echo " real = $F байт  <  max = $max_size_super2 байт"
  busybox echo
  #busybox echo "....Успешно создан $out!"
- #busybox echo "....Образ сохранён в папку: /data/local/UnpackerSuper/output"
+ #busybox echo "....Образ сохранён в папку: $UKA_WORK/UnpackerSuper/output"
  #busybox echo
 return
 }
@@ -291,7 +291,7 @@ return
  busybox chmod 755 ./config/pack_super.sh && ./config/pack_super.sh
  if busybox test $(busybox echo $?) -eq 0; then
  busybox echo "....Успешно создан $out!"
- busybox echo "....Образ сохранён в папку: /data/local/UnpackerSuper/output"
+ busybox echo "....Образ сохранён в папку: $UKA_WORK/UnpackerSuper/output"
  busybox echo
  else
  busybox echo "....Ошибка при создании $out!"

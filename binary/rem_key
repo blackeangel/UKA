@@ -6,7 +6,7 @@
  file="$1"
  file_key="$2"
  
- out_extract_key=/data/local/UnpackerSystem
+ out_extract_key=$UKA_WORK/UnpackerSystem
 
 if busybox test -s "$file"; then
 
@@ -19,7 +19,7 @@ if busybox test -s "$file"; then
 
  f_name=${r%.*}
 
- #offset_avb="$(python39 /data/local/binary/bin_system/find_avb0.py "$file" "41564230" | busybox head -1)"
+ #offset_avb="$(python39 $UKA_BIN/bin_system/find_avb0.py "$file" "41564230" | busybox head -1)"
  
  #offset_avb="$(printf "%d\n" "$(bin_utils foffset "$file" "41564230" -r -d)")"
  
@@ -51,7 +51,7 @@ if busybox test "$size_key" == "$size_new_key"; then
 
  sha11="$(avbtool info_image --image "$file" | busybox awk '/^Public key \(sha1\):/ { print $4}')"
  
- bin_utils writekey "$file" "$real_offset_key" -f "$file_key" &>/dev/null
+ bin_utils writekey "$file" "$real_offset_key" -f "$file_key" >/dev/null 2>&1
  
 if [ $(echo $?) -eq 0 ]; then
  check_new_alg="$(avbtool info_image --image "$file" 2> /dev/null | busybox awk '/^Algorithm:/ { print $2 }')"
@@ -226,7 +226,7 @@ case $REPLY in
  clear
  file=/"$nds"/"$file"
  file_real="$file"
- avb_dir=/data/local/UnpackerSystem
+ avb_dir=$UKA_WORK/UnpackerSystem
 if busybox test "$(avbtool info_image --image "$file" 2> /dev/null)"; then
  
  avbtool info_image --image "$file" > "$avb_dir"/avb.img
@@ -248,7 +248,7 @@ else
   echo ".....Файл: $file не имеет структуры AVB!"
   echo
 fi
-  busybox rm -f /data/local/UnpackerSystem/avb.img
+  busybox rm -f $UKA_WORK/UnpackerSystem/avb.img
     main_menu
         return
          break 

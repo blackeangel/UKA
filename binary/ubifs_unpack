@@ -28,8 +28,8 @@ if [ -f "$file" ]; then
  echo ".....Распаковка $file..."
  echo
  
- busybox mkdir -p /data/local/UnpackerSystem 2> /dev/null
- cd /data/local/UnpackerSystem
+ busybox mkdir -p $UKA_WORK/UnpackerSystem 2> /dev/null
+ cd $UKA_WORK/UnpackerSystem
  busybox rm -rf ubifs-root
 
 if [ "$(busybox hexdump -C -n 20 "$file" | busybox grep -o "3a ff 26 ed")" ]; then
@@ -44,7 +44,7 @@ print_extra="$(busybox cat ubifs-root/ubi.log | busybox grep "Extracting files t
 print_info="$(busybox cat ubifs-root/ubi.log | busybox grep -o "Writing to:")"
 if [ ! -z "$print_extra" -a ! -z "$print_info" ]; then
 
-echo "$print_extra" | busybox awk '{ print "....."$1" "$2" "$3" ""/data/local/UnpackerSystem/"$4}'
+echo "$print_extra" | busybox awk -v w="$UKA_WORK" '{ print "....."$1" "$2" "$3" "w"/UnpackerSystem/"$4}'
 
 #volum="$(busybox cat ubifs-root/ubi.log | busybox awk '/Volume/ { print $2 }')"
 busybox cat ubifs-root/ubi.log | busybox awk '/Writing to:/ { print $3 }' | while read rr; do
@@ -70,7 +70,7 @@ echo "${pack_exten}" > ubifs-root/part_exten.txt
 busybox sed -i -e "s!\\\$1!$name_ubi!" ubifs-root/"$u_name"
 busybox sed -i -e "s!$name_real_img!$name_out_img!" ubifs-root/"$u_name"
 busybox sed -i -e "s|#!/bin/sh|#!/system/bin/sh|" ubifs-root/"$u_name"
-busybox sed -i -e "2 s!^! cd /data/local/UnpackerSystem/ubifs-root\n!" ubifs-root/"$u_name"
+busybox sed -i -e "2 s!^! cd $UKA_WORK/UnpackerSystem/ubifs-root\n!" ubifs-root/"$u_name"
 else
 echo
 echo ".....Файл конфигурации не отредактирован!"

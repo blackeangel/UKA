@@ -2,7 +2,7 @@
 
 separ_img()
 {
- size_sup="$(lpdump --slot=0 /data/local/UnpackerQfil/"$file" | busybox awk '/Size:/ { print $2 }')"
+ size_sup="$(lpdump --slot=0 $UKA_WORK/UnpackerQfil/"$file" | busybox awk '/Size:/ { print $2 }')"
  piece_size="$(busybox expr "$(busybox expr "$(busybox expr "$size_sup" / 1024 / 1024)" \+ "$num" - 1)" / "$num")"
 
 if busybox test "$(busybox expr "$size_sup" \* 1 2> /dev/null)"; then
@@ -21,7 +21,7 @@ if busybox test "$(busybox expr "$piece_size" \* 1 2> /dev/null)"; then
 if [ $(echo $?) -eq 0 ]; then
  echo 
  echo ".....Успешно завершено!"
- echo ".....Сохранено в /data/local/UnpackerQfil"
+ echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
  echo
  busybox find -maxdepth 1 -name "*.img.[0-9]" | busybox sort -n | while read a; do
  ss="$(expr "${a##*.}" - 1)"

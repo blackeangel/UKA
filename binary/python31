@@ -1,6 +1,6 @@
 #!/system/bin/sh
 
-PYDROID_DIR="/data/local/python31"
+PYDROID_DIR="$UKA_PY"
 
 export HOME="$PYDROID_DIR"
 
@@ -9,9 +9,9 @@ export PATH="${PYDROID_DIR}/usr/bin:/data/data/com.alif.ide.cpp/files/alif/bin:$
 export LD_LIBRARY_PATH="${PYDROID_DIR}/usr/lib:${LD_LIBRARY_PATH}"
 
 [ ! "${TMPDIR}" ] &&
-  export TMPDIR="/data/local/tmp"
+  export TMPDIR="$UKA_TMP"
 
-/data/local/python31/usr/bin/python3.11 "$@"
+$UKA_PY/usr/bin/python3.11 "$@"
 
 
 
