@@ -3,13 +3,14 @@
 # Shared helpers: free space, output folder, size questions, filesystem checks
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: c_green, c_white, c_alert, c_reset, uka_pick, ask_free_space, show_outdir_free_space, choose_outdir_from_list, choose_outdir, try_make_ext4, calc_image_size, is_image_file, no_uka_mounts, ask_size_to_add, confirm_size_to_add, ask_size_bytes, confirm_size_bytes
+# Functions: c_green, c_white, c_yellow, c_alert, c_reset, uka_pick, ask_free_space, show_outdir_free_space, choose_outdir_from_list, choose_outdir, try_make_ext4, calc_image_size, is_image_file, no_uka_mounts, ask_size_to_add, confirm_size_to_add, ask_size_bytes, confirm_size_bytes
 # ============================================================================
 
 # Terminal colours. printf, not `echo -e`: the escape syntax of echo differs between
 # mksh, busybox ash and bash, printf '\033' is the same everywhere.
 c_green() { printf '\033[32;1m'; }  # menu titles
 c_white() { printf '\033[37;1m'; }  # normal bold text
+c_yellow() { printf '\033[33;1m'; } # sizes and other figures
 c_alert() { printf '\033[31;47;1m'; } # warnings: bold red on white
 c_reset() { printf '\033[37;0m'; }  # back to the terminal default
 

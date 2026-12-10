@@ -84,6 +84,41 @@ boot_patch_none=There is nothing to patch.
 boot_patch_unpack_fail=Unpack error!
 boot_kpatch_done=Patched: %s -> %s
 
+# ---- .dat / .br (sdat-tools) ----
+dat_converting=.....Converting %s...
+dat_convert_fail=.....Error converting %s
+dat_no_list=.....There is no %s.transfer.list in this folder.
+dat_api_found=.....API level found = %s, Android version: %s
+dat_no_sdk=.....SDK version not found.
+dat_sdk_unknown=.....No matching format for API level %s, choose it manually.
+dat_ask_version=.....Enter the digit of the Android version of the image you are building:
+dat_version_bad=.....Enter a digit from 1 to 4:
+dat_to_dat=.....Converting to .dat...
+dat_done=.....Done!
+dat_error_convert=.....error: Conversion failed.
+dat_size_raw=.....Raw size == %s bytes
+dat_size_free=.....Free space: %s MB
+dat_size_free_unknown=.....Free space: unknown
+dat_no_new_img=.....There is no image "%s" to convert.
+dat_no_file=.....There is no image "%s" in this folder to convert.
+dat_unsupported=.....Converting %s is not supported!
+dat_converting_to=.....Converting %s -> %s...
+dat_sparse_to_raw=.....Converting sparse -> raw...
+dat_sparse_fail=.....Error converting sparse -> raw!
+dat_ok_dat=.....Conversion to .dat completed successfully!
+dat_ok_br=.....Conversion to .br completed successfully!
+dat_fail_dat=.....error: Conversion to .dat failed!
+dat_fail_br=.....error: Conversion to .br failed!
+br_ask_level=.....Enter the compression level (a digit from 0 to 7):
+br_level_default=.....Compression level not entered. Default: 0
+br_level_range=.....Enter a digit from 0 to 7:
+br_level_used=.....Compression level: %s
+br_to_br=.....Converting to %s
+br_wait=.....Please wait...
+br_done=.....Conversion finished!
+br_dat_to_br=.....Converting to %s... please wait...
+br_no_dat=.....There is no %s in this folder.
+
 # ---- clean the work folders ----
 clean_title=Menu: Clean the work folders
 clean_warning=Move the files you need to another folder before cleaning!

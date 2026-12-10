@@ -6,7 +6,7 @@ UKA 5.39 and is listed in `docs/DEPENDENCIES.md`.
 | File | Version | Source | Replaces | sha256 |
 |------|---------|--------|----------|--------|
 | `abr` | 1.20261206.2 | github.com/blackeangel/bootimg_repacker, release asset `abr-android-arm64` | AIK-mobile | `4679b1af8f9bbc27c88fccb621c0722f74abdd5476536b93ce8e08d3d4ac4092` |
-| `sdat-tools` | 0.3.0 | github.com/blackeangel/sdat-tools, built by the maintainer from source (multi-call: `sdat-tools sdat2img`, `sdat-tools img2sdat`) | `sdat2img.py`, `img2sdat5.py`, `brotli` | `c520ad00940479a207d07f6aaa11df4841d0bd8c5a24f6a6b943e7bffec11452` |
+| `sdat-tools` | 0.3.0 | github.com/blackeangel/sdat-tools, built by the maintainer from source (multi-call: `sdat-tools sdat2img`, `sdat-tools img2sdat`) | `sdat2img.py`, `img2sdat5.py` and the rest of the python `img2sdat-master` tree | `c520ad00940479a207d07f6aaa11df4841d0bd8c5a24f6a6b943e7bffec11452` |
 | `extract.erofs` | v2.0.0-2612071833 (erofs-utils v1.9.4-gf36cadb5) | github.com/blackeangel/erofs-tools, `erofs-tools-v1.9.4-gf36cadb5-261207-Android_arm64-v8a.zip` | `extract.erofs64` | `9e7d57435c11e4dc37baf9c616590d641405b6b7126426729b27b6cf58005970` |
 | `mkfs.erofs` | v1.9.4-gf36cadb5 | same archive | old `mkfs.erofs` | `0be3a3fb3b287e1623aac1b7abdf7f3aea01369fb7dd27c7f7f513fb603dbd47` |
 | `dump.erofs` | v1.9.4-gf36cadb5 | same archive | old `dump.erofs` | `2d2e498014a6fee0a3437ad602cfec7cb1047565c2f78da9abc9e78601fd7859` |
@@ -17,9 +17,20 @@ Not shipped on purpose: `fsck.erofs` and `erofsfuse` (nothing in UKA called them
 
 * **abr** (`menu.d/20_boot.sh`): `abr unpack -i IMG -o DIR`, `abr pack -i DIR -o IMG`,
   `abr info -i IMG`.
-* **sdat-tools** (`unpack_dat`, `unpack_br`, `pack_img_dat`, `pack_img_br`,
-  `konvert_*`): one binary, called by sub-command. `.br` input is detected by the file
-  extension, `img2sdat` takes a raw, block-aligned image.
+* **sdat-tools** (helpers in `menu.d/34_sdat.sh`; used by `unpack_dat`, `unpack_br`,
+  `pack_img_dat`, `pack_img_br`, `konvert_img_dat`): one binary, called by sub-command.
+  * `sdat-tools sdat2img -f -t LIST -o OUT.img IN.new.dat[.br]`: a `.br` input is detected
+    by its extension and read directly (no temporary `.new.dat`).
+  * `sdat-tools img2sdat -f --format=N [--brotli=L] -o DIR RAW.img`: needs a raw image
+    whose size is a multiple of 4096. A sparse image goes through `simg2img` first; the
+    temporary raw file lives in a private `.sdat.<pid>` folder next to the result and is
+    removed afterwards, so a failure leaves nothing half-written. Output files are
+    `<name>.new.dat[.br]`, `<name>.transfer.list` and `<name>.patch.dat`.
+  * The transfer list format `N` comes from `ro.build.version.sdk` of the unpacked system
+    (21 -> 1, 22 -> 2, 23 -> 3, 24 and newer -> 4); if that is not found the user is asked.
+  * `.br` is written by sdat-tools itself (`--brotli=L`, levels 0-7 offered).
+  * The separate `brotli` binary is still used by `konvert_dat_br` only (recompressing an
+    existing `.new.dat` into `.new.dat.br`): sdat-tools has no such mode.
 * **erofs** (`unpack_img_erofs`, `pack_img_erofs`):
   * `extract.erofs -x -f -s -i IMG -o .` writes `./<name>/` and
     `./config/<name>_{fs_config,file_contexts,mkfs_options}`.

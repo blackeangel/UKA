@@ -1,40 +1,27 @@
 #!/system/bin/sh
+# Sourced by menu.d/33_unpack_br.sh with: file=<name>.new.dat.br, nb = the folder of the
+# .br (without the leading slash).
+# <name>.new.dat.br + <name>.transfer.list -> <name>.img (sdat-tools reads the brotli
+# stream itself, no temporary .new.dat), then unpack_img.
 
- cd /"$nb"
+ cd /"$nb" || return 1
 
- #br_name=$(echo $file | busybox sed 's!.*\/!!' | busybox awk -F"-|[+]|[.]|[{]|[(]" '{ print $1 }')
- 
-  br_name=$(echo $file | busybox sed 's!.*\/!!' | busybox awk -F".new.dat.br" '{ print $1 }')
-
+ br_name=$(echo $file | busybox sed 's!.*\/!!' | busybox awk -F".new.dat.br" '{ print $1 }')
 
  if busybox test -s "$br_name".transfer.list; then
  echo
- echo ".....Конвертация "$br_name".new.dat.br..."
- brotli -df "$br_name".new.dat.br -o "$br_name".new.dat 2> /dev/null
- 
- if [ $(echo $?) -eq 0 ]; then
+ printf "$M_dat_converting\n" "$br_name".new.dat.br
  echo
- echo ".....Конвертация "$br_name".new.dat..."
- echo
- sdat2img "$br_name".transfer.list "$br_name".new.dat "$br_name".img
- if [ $(echo $?) -eq 0 ]; then
- echo
- echo ".....Удаление "$br_name".new.dat..."
- rm -f $PWD/"$br_name".new.dat
+ if sdat_to_img "$br_name".new.dat.br "$br_name".transfer.list "$br_name".img; then
  file=/"$nb"/"$br_name".img
  nd="$nb"
  . $UKA_BIN/unpack_img
  else
  echo
- echo ".....Ошибка при конвертации "$br_name".new.dat"
+ printf "$M_dat_convert_fail\n" "$br_name".new.dat.br
  echo
  fi
  else
  echo
- echo ".....Ошибка при конвертации "$br_name".new.dat.br"
- echo
- fi
- else
- echo
- echo ".....В папке нет файла "$br_name".transfer.list."
+ printf "$M_dat_no_list\n" "$br_name"
  fi
