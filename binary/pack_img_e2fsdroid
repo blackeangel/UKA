@@ -36,7 +36,6 @@ if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
 }
 
 
- baze_dir=$UKA_WORK/UnpackerSystem
  dir_avb=$UKA_WORK/UnpackerSystem/config/"$pack_d"
  config="config/$pack_d"
  img_name=$(cat $UKA_WORK/UnpackerSystem/"$config"/"$pack_d"*_name.txt)

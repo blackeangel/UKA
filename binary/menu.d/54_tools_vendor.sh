@@ -332,47 +332,40 @@ rokchip_pack() {
 }
 
 menu_rok() {
-  if [ ! -z "$(getprop ro.product.cpu.abilist64)" ]; then
-    echo
-    echo "         Распаковка прошивок .img     "
-    echo
-    select img in "Распаковать прошивку .img" "Собрать прошивку .img(Только Amlogic)" "Выход в главное меню" "Завершение работы"; do
-      case $REPLY in
-        1)
-          clear
-          rokchip_extract
-          break
-          ;;
-        2)
-          clear
-          rokchip_pack
-          break
-          ;;
-        3)
-          clear
-          main_menu
-          break
-          ;;
-        4)
-          clear
-          break
-          ;;
-        *)
-          clear
-          echo
-          echo "      Вводите цифры, соответствующие меню."
-          echo
-          menu_rok
-          break
-          ;;
-      esac
-    done
-  else
-    echo
-    echo ".....Работа пункта меню: \"Распаковка прошивок .img\" не поддерживается на 32-битной прошивке!"
-    echo
-    main_menu
-  fi
+  echo
+  echo "         Распаковка прошивок .img     "
+  echo
+  select img in "Распаковать прошивку .img" "Собрать прошивку .img(Только Amlogic)" "Выход в главное меню" "Завершение работы"; do
+    case $REPLY in
+      1)
+        clear
+        rokchip_extract
+        break
+        ;;
+      2)
+        clear
+        rokchip_pack
+        break
+        ;;
+      3)
+        clear
+        main_menu
+        break
+        ;;
+      4)
+        clear
+        break
+        ;;
+      *)
+        clear
+        echo
+        echo "      Вводите цифры, соответствующие меню."
+        echo
+        menu_rok
+        break
+        ;;
+    esac
+  done
   return
 }
 
@@ -460,8 +453,6 @@ ofp() {
   echo ".....Извлечение образов из "$file""
   echo ".....Ждём..."
   echo
-  #python39 $UKA_BIN/bin_oppo_decrypt/ofp_mtk_decrypt.py "$file" "$m_name" 1> log.txt
-  #python39 $UKA_BIN/bin_oppo_decrypt/ofp_qc_decrypt.py "$file" /"$ofp_dir"/"$m_name" 1>> log.txt
   #busybox cp -f log.txt "$m_name"/log.txt
 
   python31 $UKA_BIN/OppoDecrypt-main -c mtk "$file" /"$ofp_dir"/"$m_name" 1>log.txt

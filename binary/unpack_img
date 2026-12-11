@@ -275,12 +275,7 @@ if [ ! -z "$zst" ]; then
  done
 
  busybox mv "$file" ${file}.zst && file=${file}.zst
- if [ -z "$(getprop ro.product.cpu.abilist64)" ]; then
- echo
- zstd32 -df "$file" -o "$super_dir"/super.tmp.img
- else
  zstd64 -df "$file" -o "$super_dir"/super.tmp.img
- fi
 
  if [ $(echo $?) -eq 0 ]; then
  file_orig="$(echo "$file" | busybox sed 's!.zst!!')"
@@ -686,15 +681,6 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
 }
  str_avb
 
-
- #. "$dir"/cap_unpak
- 
- if busybox test -s "$config"/"$r_name"*_space.txt]; then
- echo
- echo ".....В образе "${file}" есть файлы с пробелами... исправлено, сохранено в "$base_dir"/"$config"/"$r_name"_space.txt!"
- echo
- fi
-
  if [ ! -z "$h" ]; then
  echo
  echo -e "\033[33;1m.....Успешно распаковано! \033[0m"
@@ -702,7 +688,6 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
  echo "...В образе "${file}" есть файлы с пробелами, исправляем..."
  echo "$h" > "$config"/"$r_name"_space.txt
  gg
- #. "$dir"/cap_unpak
 
 if [ $(echo $?) -eq 0 ] ; then
 

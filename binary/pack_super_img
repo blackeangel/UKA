@@ -79,7 +79,6 @@ return
 
 first_sector="$(busybox cat config/super_config.txt | busybox awk '/First sector:/ { print ($3 * 512)}')"
 
- group_table="$(busybox cat config/super_config.txt | busybox grep -A7 "Group table:" | grep "Name:" | busybox tail -n 1 | busybox awk '{ print $2 }')"
 
 
  group_table2="$(busybox cat config/super_config.txt | busybox grep -A10 "Group table:" | busybox grep "Name:" | busybox awk '{ print $2 }' | busybox sed -n "2p")"
@@ -109,7 +108,6 @@ group_part="$gr_ch_real2"
 elif busybox test "$meta_slot" == "3"; then
 
 gr_ch_real3="$(busybox cat config/super_config.txt | busybox awk '/Partition table:/,/Super partition layout:/ {if ($1=="Group:") print $2 }')"
-gr_gr="$(busybox echo "$gr_ch_real3" | busybox head -1)"
 gr_gr_a="$(busybox echo "$gr_ch_real3" | busybox grep  ".*_a$" | busybox head -1)"
 gr_gr_b="$(busybox echo "$gr_ch_real3" | busybox grep ".*_b$" | busybox head -1)"
 gr_gr_cow="$(busybox echo "$gr_ch_real3" | busybox grep ".*cow" | busybox head -1)"

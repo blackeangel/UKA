@@ -163,7 +163,7 @@ nnn()
 
  cd
 
- name=$(busybox cat $UKA_STATE/ddd.txt | busybox awk '{ print $1 }')
+ name=$(busybox cat $UKA_TMP/ddd.txt | busybox awk '{ print $1 }')
  set -- $name
 if [ ! -z "$name" ]; then
  clear
@@ -177,7 +177,7 @@ case $REPLY in
                       file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
          if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
        
-         ext=$(busybox cat "$dir"/ddd.txt | busybox grep "^$file ")
+         ext=$(busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file ")
  clear
  echo
  echo "     $ext"
@@ -411,7 +411,7 @@ case $REPLY in
                return
                break ;;
           3 ) clear
-          busybox rm -f $UKA_STATE/ddd.txt
+          busybox rm -f $UKA_TMP/ddd.txt
               becap
                selekt
                return
@@ -483,7 +483,7 @@ busybox blockdev --getsize64 $(busybox readlink $p) >/dev/null 2>&1
 if [ "$?" -eq "0" ]; then
  echo ${p##*/} = $(busybox readlink $p) = $(busybox blockdev --getsize64 $(busybox readlink $p))
 fi
-done | busybox sort -u > "$dir"/ddd.txt
+done | busybox sort -u > "$UKA_TMP"/ddd.txt
 
 
  super_part=$(busybox find /dev/block -iname "super" -type l | busybox head -1)
@@ -494,7 +494,7 @@ if [ ! -z "$(busybox find "$mapper_dir" -type l | busybox grep "$f")" ]; then
 
 echo "${f}(super)" = "$mapper_dir"/"$f" = $(busybox blockdev --getsize64 "$mapper_dir"/"$f")
 fi
-done | busybox sort -u >> "$dir"/ddd.txt
+done | busybox sort -u >> "$UKA_TMP"/ddd.txt
 fi
  return
 }
@@ -502,7 +502,7 @@ fi
  bek()
 {
  #clear
- name="$(busybox cat "$dir"/ddd.txt | busybox awk '{ print $1 }')"
+ name="$(busybox cat "$UKA_TMP"/ddd.txt | busybox awk '{ print $1 }')"
  set -- $name
  if [ ! -z "$name" ]; then
  echo
@@ -516,7 +516,7 @@ fi
          if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
          clear
 
-         ext=$(busybox cat "$dir"/ddd.txt | busybox grep "^$file " | busybox awk '{ print $3 }')
+         ext=$(busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file " | busybox awk '{ print $3 }')
       opla=$(busybox hexdump -C -n 20000 "$ext" | busybox grep -o "30 50 4c 41")
       #sparse_super=$(busybox hexdump -C -n 2000 "$ext" | busybox grep -o "3a ff 26 ed")
       ext_file="$(busybox hexdump -C -n 2000 "$ext"| busybox awk '/00000430/ { print $10$11 }' | busybox grep "53ef")"
@@ -532,11 +532,11 @@ fi
          echo
          echo ".....Создание бекапа $file.img..."
          echo
-        busybox cat "$dir"/ddd.txt | busybox grep "^$file "
+        busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file "
          echo
-         $(busybox cat "$dir"/ddd.txt | busybox grep "^$file " | busybox awk -v a="$dir_b" '{ print "busybox dd if="$3" ""of="a"/"$1".img bs=64M" }') 2> "$dir"/ll.txt
+         $(busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file " | busybox awk -v a="$dir_b" '{ print "busybox dd if="$3" ""of="a"/"$1".img bs=64M" }') 2> "$UKA_TMP"/ll.txt
         if [ "$?" -eq "0" ]; then
-       busybox cat "$dir"/ll.txt | busybox grep -v "records"
+       busybox cat "$UKA_TMP"/ll.txt | busybox grep -v "records"
         echo
         echo ".....Успешно создан $file.img!"
         echo ".....Сохранено в папку: $dir_b."
@@ -560,12 +560,12 @@ case $REPLY in
                     echo
          echo ".....Создание бекапа ${file_save_raw}.img..."
          echo
-        busybox cat "$dir"/ddd.txt | busybox grep "^$file "
+        busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file "
          echo
          
-         $(busybox cat "$dir"/ddd.txt | busybox grep "^$file " | busybox awk -v a="$dir_b" -v b="$file_save_raw" '{ print "busybox dd if="$3" ""of="a"/"b".img bs=64M" }') 2> "$dir"/ll.txt
+         $(busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file " | busybox awk -v a="$dir_b" -v b="$file_save_raw" '{ print "busybox dd if="$3" ""of="a"/"b".img bs=64M" }') 2> "$UKA_TMP"/ll.txt
         if [ "$?" -eq "0" ]; then
-        busybox cat "$dir"/ll.txt | busybox grep -v "records"
+        busybox cat "$UKA_TMP"/ll.txt | busybox grep -v "records"
         echo
         echo ".....Успешно создан ${file_save_raw}.img!"
         echo ".....Сохранено в папку: $dir_b."
@@ -583,9 +583,9 @@ case $REPLY in
                      echo
          echo ".....Создание бекапа ${file_save_spars}.sparse.img..."
          echo
-        busybox cat "$dir"/ddd.txt | busybox grep "^$file "
+        busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file "
          echo
-         $(busybox cat "$dir"/ddd.txt | busybox grep "^$file " | busybox awk -v a="$dir_b" -v b="$file_save_spars" '{ print "img2simg"" "$3" "a"/"b".sparse.img" }')
+         $(busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file " | busybox awk -v a="$dir_b" -v b="$file_save_spars" '{ print "img2simg"" "$3" "a"/"b".sparse.img" }')
         if [ "$?" -eq "0" ]; then
         echo
         echo ".....Успешно создан ${file_save_spars}.sparse.img!"
@@ -648,7 +648,7 @@ case $REPLY in
 }
  clear
  nnn
- if [ ! -s "$dir"/ddd.txt ]; then
+ if [ ! -s "$UKA_TMP"/ddd.txt ]; then
  becap
  clear
  selekt

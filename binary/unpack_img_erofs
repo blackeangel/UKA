@@ -342,8 +342,6 @@ busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox sort -u > "$
 
 if busybox test -s "$dir_avb"/"$r_name"/"$r_name"_avb.img; then
 
- aik_mob="2"
-
  . $UKA_BIN/extract_key "$file_avb"
 
  echo 'make_ext4fs -J -T -1 -S ./file_contexts -C ./fs_config -l "$size_avb" -a /"$pack_d" "$outdir"/"$pack_d".new.img $pack_d' > "$dir_avb"/"$r_name"/"$r_name"_pack_avb.sh

@@ -4,10 +4,6 @@
  size_output_raw()
 {
  if busybox test -s "$outdir"/"$pack_d".new.img; then
- #if busybox test -s "$dir_avb"/*_pubkey.pem; then
- #. remove_key "$outdir"/"$pack_d".new.img "$dir_avb"/*_pubkey.pem
- #busybox cp -f "$copy_sign_file" "$dir_avb"/"$pack_d"_pubkey_new.pem
- #fi
  tune2fs -U "$(busybox cat "$dir_avb"/"$pack_d"_uuid.txt 2> /dev/null | busybox head -1)" "$outdir"/"$pack_d".new.img >/dev/null 2>&1
  echo
  echo -e "\033[33;1m.....Успешно создан "$pack_d".new.img!\033[0m"
@@ -40,17 +36,14 @@ if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
 
 
 if [ "$erof" == "1" ]; then
- baze_dir=$UKA_WORK/UnpackerSystem/erofs
  dir_avb=$UKA_WORK/UnpackerSystem/erofs/config/"$pack_d"
  config="config/$pack_d"
  img_name=$(cat $UKA_WORK/UnpackerSystem/erofs/"$config"/"$pack_d"*_name.txt)
  elif [ "$erof" == "2" ]; then
- baze_dir=$UKA_WORK/UnpackerSystem/f2fs
  dir_avb=$UKA_WORK/UnpackerSystem/f2fs/config/"$pack_d"
  config="config/$pack_d"
  img_name=$(cat $UKA_WORK/UnpackerSystem/f2fs/"$config"/"$pack_d"*_name.txt)
 elif [ "$erof" == "0" ]; then
- baze_dir=$UKA_WORK/UnpackerSystem
  dir_avb=$UKA_WORK/UnpackerSystem/config/"$pack_d"
  
  config="config/$pack_d"
@@ -94,7 +87,6 @@ fi
 
  if busybox test -s "$dir_avb"/"$pack_d"*_size_avb.txt; then
  offset="$(busybox cat "$dir_avb"/"$pack_d"*_size_avb.txt)"
- ofsize="$(busybox expr "$offset" / 4096)"
  fi
  
 

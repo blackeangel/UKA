@@ -60,17 +60,17 @@ select_img_to_unpack() {
   #echo
   #echo ".....Поиск..."
 
-  v=$(for a in $(busybox cat "$dir_dat"/sel.txt); do
-    if [ -z "$(busybox cat "$dir_dat"/sel1.txt | busybox grep "$a" 2>/dev/null)" ]; then
+  v=$(for a in $(busybox cat "$UKA_TMP"/sel.txt); do
+    if [ -z "$(busybox cat "$UKA_TMP"/sel1.txt | busybox grep "$a" 2>/dev/null)" ]; then
       echo "$a"
     fi
   done)
 
   set -- $v
 
-  if [ ! -z "$v" -o -z "$(busybox diff "$dir_dat"/sel.txt "$dir_dat"/sel1.txt)" ]; then
+  if [ ! -z "$v" -o -z "$(busybox diff "$UKA_TMP"/sel.txt "$UKA_TMP"/sel1.txt)" ]; then
     #clear
-    if [ -s "$dir_dat"/sel1.txt ]; then
+    if [ -s "$UKA_TMP"/sel1.txt ]; then
       echo
       echo -e "\033[33;1m.....Выбранные файлы: \033[0m"
       echo
@@ -79,10 +79,10 @@ select_img_to_unpack() {
       echo -e "\033[33;1m.....Нет выбранных файлов \033[0m"
     #echo
     fi
-    busybox cat "$dir_dat"/sel1.txt | while read s; do
+    busybox cat "$UKA_TMP"/sel1.txt | while read s; do
       echo -e "\033[33;1m  $s \033[0m"
     done
-    if [ -z "$(busybox diff "$dir_dat"/sel.txt "$dir_dat"/sel1.txt)" ]; then
+    if [ -z "$(busybox diff "$UKA_TMP"/sel.txt "$UKA_TMP"/sel1.txt)" ]; then
       echo
       echo ".....Выбраны все возможные файлы"
       echo
@@ -105,23 +105,23 @@ select_img_to_unpack() {
           file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
           if [ ! -z "$file" -a "$REPLY" -lt "$k" ]; then
             clear
-            echo "$file" >>"$dir_dat"/sel1.txt
-            busybox sort -f "$dir_dat"/sel1.txt >"$dir_dat"/sel1.tmp
-            busybox mv -f "$dir_dat"/sel1.tmp "$dir_dat"/sel1.txt
+            echo "$file" >>"$UKA_TMP"/sel1.txt
+            busybox sort -f "$UKA_TMP"/sel1.txt >"$UKA_TMP"/sel1.tmp
+            busybox mv -f "$UKA_TMP"/sel1.tmp "$UKA_TMP"/sel1.txt
 
             select_img_to_unpack
             return
             break
           elif [ "$REPLY" == "$k" ]; then
             clear
-            >"$dir_dat"/sel1.txt
+            >"$UKA_TMP"/sel1.txt
             select_img_to_unpack
             return
             break
           elif [ "$REPLY" == "$i" ]; then
             clear
 
-            busybox cat "$dir_dat"/sel1.txt | while read bin; do
+            busybox cat "$UKA_TMP"/sel1.txt | while read bin; do
               if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
                 echo
                 echo -e "\033[33;1m.....Пропущена распаковка "$bin" \033[0m"
@@ -133,7 +133,7 @@ select_img_to_unpack() {
               unpack_sin
               show_free_space
             done
-            >"$dir_dat"/sel1.txt
+            >"$UKA_TMP"/sel1.txt
             select_img_to_unpack
             #main_menu
             return
@@ -183,17 +183,17 @@ unpack_images_in_dir() {
   dir_dat=$UKA_BIN
 
   if [ "$nd" == "${UKA_WORK#/}/UnpackerSystem" ]; then
-    cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
+    cd /"$nd" && echo "$nd" >"$UKA_STATE"/last.txt
   elif [ "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
-    cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
+    cd /"$nd" && echo "$nd" >"$UKA_STATE"/last.txt
   elif [ "$nd" == "${UKA_WORK#/}/UnpackerPayload" ]; then
-    cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
+    cd /"$nd" && echo "$nd" >"$UKA_STATE"/last.txt
   elif [ "$nd" == "${UKA_WORK#/}/UnpackerSystem/uka_backup" -a -d /"$nd" ]; then
-    cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
+    cd /"$nd" && echo "$nd" >"$UKA_STATE"/last.txt
   elif [ "$nd" == "${UKA_WORK#/}/UnpackerQfil" -a -d /"$nd" ]; then
-    cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
-  elif [ "$nd" == "$(busybox cat "$dir_dat"/last.txt 2>/dev/null)" -a -d /"$nd" ]; then
-    cd /"$nd" && echo "$nd" >"$dir_dat"/last.txt
+    cd /"$nd" && echo "$nd" >"$UKA_STATE"/last.txt
+  elif [ "$nd" == "$(busybox cat "$UKA_STATE"/last.txt 2>/dev/null)" -a -d /"$nd" ]; then
+    cd /"$nd" && echo "$nd" >"$UKA_STATE"/last.txt
   fi
 
   #dir_dat=$UKA_BIN
@@ -209,7 +209,7 @@ unpack_images_in_dir() {
     if [ $(echo $?) -eq 0 ]; then
       echo "$a"
     fi
-  done | busybox sort -f | tee "$dir_dat"/sel.txt)
+  done | busybox sort -f | tee "$UKA_TMP"/sel.txt)
 
   set -- $v
 
@@ -224,7 +224,7 @@ unpack_images_in_dir() {
       echo "...В /data свободно: $free_data"
     fi
 
-    >"$dir_dat"/sel1.txt
+    >"$UKA_TMP"/sel1.txt
     echo
     echo ".....Выберите файл для распаковки:"
     echo
@@ -329,7 +329,7 @@ unpack_images_in_custom_dir() {
       if [ $(echo $?) -eq 0 ]; then
         echo "$a"
       fi
-    done | busybox sort -f | tee "$dir_dat"/sel.txt)
+    done | busybox sort -f | tee "$UKA_TMP"/sel.txt)
 
     set -- $v
 
@@ -344,7 +344,7 @@ unpack_images_in_custom_dir() {
         echo "...В /data свободно: $free_data"
       fi
 
-      >"$dir_dat"/sel1.txt
+      >"$UKA_TMP"/sel1.txt
 
       echo
       echo ".....Выберите файл для распаковки:"

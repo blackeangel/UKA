@@ -132,11 +132,7 @@ menu_decompress() {
       echo
       #lz4 -df --no-sparse "$file"
 
-      if [ -z "$(getprop ro.product.cpu.abilist64)" ]; then
-        zstd32 -df "$file"
-      else
-        zstd64 -df "$file"
-      fi
+      zstd64 -df "$file"
 
       if [ "$?" -eq "0" ]; then
         echo
@@ -238,11 +234,7 @@ menu_compress() {
       echo
       echo ".....Сжатие в $part_print..."
       echo
-      if [ -z "$(getprop ro.product.cpu.abilist64)" ]; then
-        zstd32 --adapt --format="$part_name" -f "$file_conv"
-      else
-        zstd64 --adapt --format="$part_name" -f "$file_conv"
-      fi
+      zstd64 --adapt --format="$part_name" -f "$file_conv"
       if [ "$?" -eq "0" ]; then
         echo
         echo ".....Успешно завершено!"

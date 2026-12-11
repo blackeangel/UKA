@@ -32,7 +32,7 @@ menu_unpack_br() {
           if [ $(echo $?) -eq 0 ]; then
             clear
             dir_dat=$UKA_BIN
-            nb=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!') && echo "$nb" >"$dir_dat"/last.txt
+            nb=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!') && echo "$nb" >"$UKA_STATE"/last.txt
             v=$(busybox find . -maxdepth 1 -name '*.new.dat.br' -type f 2>/dev/null | busybox sed 's!./!!')
 
             set -- $v

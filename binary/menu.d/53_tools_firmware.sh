@@ -190,28 +190,22 @@ split_super_img() {
           if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
             clear
 
-            if [ ! -z "$(getprop ro.product.cpu.abilist64)" ]; then
-              if [ ! -z "$(busybox hexdump -C -n 2000 "$file" | grep -o "3a ff 26 ed")" ]; then
+            if [ ! -z "$(busybox hexdump -C -n 2000 "$file" | grep -o "3a ff 26 ed")" ]; then
 
-                echo
-                echo "......Конвертация $file -> super.raw.img..."
-                echo
-                simg2img "$file" $UKA_WORK/UnpackerQfil/super.raw.img
-                if [ "$?" -eq "0" ]; then
-                  file="super.raw.img"
-                  . $UKA_BIN/ai
-                else
-                  echo
-                  echo ".....Ошибка при конвертации $file"
-                  echo
-                fi
-              else
+              echo
+              echo "......Конвертация $file -> super.raw.img..."
+              echo
+              simg2img "$file" $UKA_WORK/UnpackerQfil/super.raw.img
+              if [ "$?" -eq "0" ]; then
+                file="super.raw.img"
                 . $UKA_BIN/ai
+              else
+                echo
+                echo ".....Ошибка при конвертации $file"
+                echo
               fi
             else
-              echo
-              echo ".....Разделение super.img не поддерживается на 32-битных прошивках!"
-              echo
+              . $UKA_BIN/ai
             fi
             main_menu
             return
@@ -328,13 +322,7 @@ menu_payload_extract() {
               echo ".....Извлечение из /$nd/$file..."
               echo
 
-              if [ -z "$(getprop ro.product.cpu.abilist64)" ]; then
-                otadump="otadump7x32"
-              else
-                otadump="otadump7x64"
-              fi
-
-              "$otadump" -c 8 -o $UKA_WORK/UnpackerPayload "$file"
+              otadump7x64 -c 8 -o $UKA_WORK/UnpackerPayload "$file"
               if [ $(echo $?) -eq 0 ]; then
                 clear
                 echo

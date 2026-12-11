@@ -45,7 +45,6 @@ if busybox test ! -z "$offset_avb"; then
  
  real_offset_key="$(printf "%x\n" "$real_offset_key_dec")"
 
- real_size_key="$(busybox expr "$real_offset_key_dec" \+ "$size_key")"
 
 if busybox test "$size_key" == "$size_new_key"; then
 

@@ -259,7 +259,7 @@ menu_avb() {
                       #echo "     Файл: /"$nd"/"$file""
                       #echo "     ------------------------------"
                       echo
-                      f_avb=$UKA_BIN/avb.txt
+                      f_avb=$UKA_TMP/avb.txt
                       avbtool info_image --image "$file" >"$f_avb" 2>&1
                       if [ ! -z "$(busybox cat "$f_avb" | busybox grep -o "Minimum libavb version:")" ]; then
                         busybox cat "$f_avb"
