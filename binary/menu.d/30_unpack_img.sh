@@ -23,10 +23,10 @@ unpack_sin() {
         . ${dir_dat}/unpack_img
       else
         echo
-        echo ".....Успешно завершена конвертация!"
-        echo ".....Получен файл $file"
+        echo ".....$M_unpack_convert_ok"
+        printf ".....$M_got_file\n" "$file"
         echo
-        echo "...Файл имеет нулевой размер или неподдерживаемый формат, дальнейшая распаковка невозможна!"
+        echo "...$M_unpack_empty_or_unsupported"
         echo
       fi
     fi
@@ -36,7 +36,7 @@ unpack_sin() {
       . ${dir_dat}/unpack_img
     else
       echo
-      echo "...Файл имеет нулевой размер или неподдерживаемый формат, дальнейшая распаковка невозможна!"
+      echo "...$M_unpack_empty_or_unsupported"
       echo
     fi
   fi
@@ -47,10 +47,10 @@ show_free_space() {
   free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   #echo "...В /${nd} свободно: $free_space"
-  echo -e "\033[33;1m...В /${nd} свободно: $free_space \033[0m"
+  printf "\033[33;1m...$M_free_in \033[0m\n" "${nd}" "$free_space"
   if [ "$free_space" != "$free_data" ]; then
     #echo "...В /data свободно: $free_data"
-    echo -e "\033[33;1m...В /data свободно: $free_data \033[0m"
+    printf "\033[33;1m...$M_free_in_data \033[0m\n" "$free_data"
   fi
   return
 }
@@ -72,11 +72,11 @@ select_img_to_unpack() {
     #clear
     if [ -s "$UKA_TMP"/sel1.txt ]; then
       echo
-      echo -e "\033[33;1m.....Выбранные файлы: \033[0m"
+      printf "\033[33;1m.....$M_unpack_selected \033[0m\n"
       echo
     else
       echo
-      echo -e "\033[33;1m.....Нет выбранных файлов \033[0m"
+      printf "\033[33;1m.....$M_unpack_none_selected \033[0m\n"
     #echo
     fi
     busybox cat "$UKA_TMP"/sel1.txt | while read s; do
@@ -84,14 +84,14 @@ select_img_to_unpack() {
     done
     if [ -z "$(busybox diff "$UKA_TMP"/sel.txt "$UKA_TMP"/sel1.txt)" ]; then
       echo
-      echo ".....Выбраны все возможные файлы"
+      echo ".....$M_unpack_all_selected"
       echo
     else
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
     fi
-    select menu in $v "Очистить выбор" "Распаковать выбранные образы" "Выход в главное меню" "Завершение работы"; do
+    select menu in $v "$M_unpack_clear_selection" "$M_unpack_selected_go" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -124,7 +124,7 @@ select_img_to_unpack() {
             busybox cat "$UKA_TMP"/sel1.txt | while read bin; do
               if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
                 echo
-                echo -e "\033[33;1m.....Пропущена распаковка "$bin" \033[0m"
+                printf "\033[33;1m.....$M_unpack_skipped \033[0m\n" "$bin"
                 unset file
                 continue
               else
@@ -150,7 +150,7 @@ select_img_to_unpack() {
           else
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             select_img_to_unpack
             return
             break
@@ -160,7 +160,7 @@ select_img_to_unpack() {
         *)
           clear
           echo
-          echo "      Вводите цифры, соответствующие меню."
+          echo "      $M_enter_menu_digits"
           select_img_to_unpack
           return
           break
@@ -170,7 +170,7 @@ select_img_to_unpack() {
   else
     clear
     echo
-    echo ....."Нет образов для выбора!"
+    echo ".....$M_unpack_no_images"
     echo
     main_menu
     return
@@ -201,7 +201,7 @@ unpack_images_in_dir() {
   #nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
 
   echo
-  echo ".....Поиск образов..."
+  echo ".....$M_searching_images"
   v=$(busybox find . -maxdepth 1 -name '*.img' -o -name '*.zst' -o -name '*.PARTITION' -type f -o -name '*.sin' -o -name '*.win' -o -name "*.ubi" -o -name "*.ubifs" -type f | busybox sed 's!./!!' | while read a; do
 
     is_image_file $a
@@ -218,17 +218,17 @@ unpack_images_in_dir() {
     free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
     free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
     echo
-    echo "...Находимся в папке: /$nd"
-    echo "...В /${nd} свободно: $free_space"
+    printf "...$M_current_dir\n" "$nd"
+    printf "...$M_free_in\n" "${nd}" "$free_space"
     if [ "$free_space" != "$free_data" ]; then
-      echo "...В /data свободно: $free_data"
+      printf "...$M_free_in_data\n" "$free_data"
     fi
 
     >"$UKA_TMP"/sel1.txt
     echo
-    echo ".....Выберите файл для распаковки:"
+    echo ".....$M_choose_file_unpack"
     echo
-    select menu in $v "Выбрать несколько образов для распаковки" "Распаковать все образы" "Выход в главное меню" "Завершение работы"; do
+    select menu in $v "$M_unpack_select_several" "$M_unpack_all" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -258,7 +258,7 @@ unpack_images_in_dir() {
             for bin in "$@"; do
               if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
                 echo
-                echo -e "\033[33;1m.....Пропущена распаковка "$bin" \033[0m"
+                printf "\033[33;1m.....$M_unpack_skipped \033[0m\n" "$bin"
                 unset file
                 continue
               else
@@ -282,7 +282,7 @@ unpack_images_in_dir() {
           else
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             unpack_images_in_dir
             return
             break
@@ -292,7 +292,7 @@ unpack_images_in_dir() {
         *)
           clear
           echo
-          echo "      Вводите цифры, соответствующие меню."
+          echo "      $M_enter_menu_digits"
           unpack_images_in_dir
           return
           break
@@ -301,7 +301,7 @@ unpack_images_in_dir() {
     done
   else
     echo
-    echo ".....В папке: /$nd нет поддерживаемых образов \".img\" для распаковки."
+    printf ".....$M_unpack_no_img\n" "$nd"
     echo
     main_menu
     return
@@ -313,12 +313,12 @@ unpack_images_in_custom_dir() {
 
   cd
   echo
-  echo "...Перейдите в папку где находятся файлы: \".img\", например: cd /sdcard"
+  echo "...$M_cd_hint_img_files"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
     echo
-    echo ".....Поиск образов..."
+    echo ".....$M_searching_images"
 
     dir_dat=$UKA_BIN
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!') && echo "$nd" >$UKA_STATE/last.txt
@@ -338,18 +338,18 @@ unpack_images_in_custom_dir() {
       free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
       free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
       echo
-      echo "...Находимся в папке: /$nd"
-      echo "...В /${nd} свободно: $free_space"
+      printf "...$M_current_dir\n" "$nd"
+      printf "...$M_free_in\n" "${nd}" "$free_space"
       if [ "$free_space" != "$free_data" ]; then
-        echo "...В /data свободно: $free_data"
+        printf "...$M_free_in_data\n" "$free_data"
       fi
 
       >"$UKA_TMP"/sel1.txt
 
       echo
-      echo ".....Выберите файл для распаковки:"
+      echo ".....$M_choose_file_unpack"
       echo
-      select menu in $v "Выбрать несколько образов для распаковки" "Распаковать все образы" "Выход в главное меню" "Завершение работы"; do
+      select menu in $v "$M_unpack_select_several" "$M_unpack_all" "$M_exit_main" "$M_menu_exit"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -384,7 +384,7 @@ unpack_images_in_custom_dir() {
               for bin in "$@"; do
                 if [ ! -z "$(busybox hexdump -C -n 20000 /"$nd"/"$bin" | busybox grep -o "30 50 4c 41")" -a "$nd" == "${UKA_WORK#/}/UnpackerSuper" ]; then
                   echo
-                  echo -e "\033[33;1m.....Пропущена распаковка "$bin" \033[0m"
+                  printf "\033[33;1m.....$M_unpack_skipped \033[0m\n" "$bin"
                   unset file
                   continue
                 else
@@ -408,7 +408,7 @@ unpack_images_in_custom_dir() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               unpack_images_in_custom_dir
               return
               break
@@ -418,7 +418,7 @@ unpack_images_in_custom_dir() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             unpack_images_in_custom_dir
             return
             break
@@ -427,7 +427,7 @@ unpack_images_in_custom_dir() {
       done
     else
       echo
-      echo ".....В папке: /$nd нет поддерживаемых образов \".img\" для распаковки."
+      printf ".....$M_unpack_no_img\n" "$nd"
       echo
       main_menu
       return
@@ -435,9 +435,9 @@ unpack_images_in_custom_dir() {
     echo
   else
     echo
-    echo ".....error: Ошибка перехода в директорию!"
+    echo ".....$M_err_cd"
     echo
-    echo "Введите директорию правильно!"
+    echo "$M_err_dir_retype"
     echo
     unpack_images_in_custom_dir
     return
@@ -448,9 +448,9 @@ unpack_images_in_custom_dir() {
 menu_unpack_img() {
 
   echo
-  echo "      Меню: Распаковка .img"
+  echo "      $M_menu_unpack_img"
   echo
-  select menu in "Распаковка .img из папки: $UKA_WORK/UnpackerSystem" "Распаковка .img из папки: $UKA_WORK/UnpackerSuper" "Распаковка .img из папки: $UKA_WORK/UnpackerPayload" "Распаковка .img из папки: $UKA_WORK/UnpackerSystem/uka_backup" "Распаковка .img из папки: $UKA_WORK/UnpackerQfil" "Распаковка .img из последней использованной папки" "Ввести путь к папке с образом .img" "Выход в главное меню" "Завершение работы"; do
+  select menu in "$(printf "$M_unpack_from_system" "$UKA_WORK")" "$(printf "$M_unpack_from_super" "$UKA_WORK")" "$(printf "$M_unpack_from_payload" "$UKA_WORK")" "$(printf "$M_unpack_from_backup" "$UKA_WORK")" "$(printf "$M_unpack_from_qfil" "$UKA_WORK")" "$M_unpack_from_last" "$M_unpack_enter_path" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -508,7 +508,7 @@ menu_unpack_img() {
           return
         else
           echo
-          echo ".....Последняя папка ещё не была определена!"
+          echo ".....$M_last_dir_unknown"
           echo
           main_menu
           return
@@ -542,7 +542,7 @@ menu_unpack_img() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие меню."
+        echo "      $M_enter_menu_digits"
         menu_unpack_img
         break
         ;;

@@ -19,9 +19,9 @@ has_file_contexts() {
 show_free_space_outdir() {
   free_space="$(busybox df -h "$outdir" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
-  echo -e "\033[33;1m...В $outdir свободно: $free_space \033[0m"
+  printf "\033[33;1m...$M_free_in_dir \033[0m\n" "$outdir" "$free_space"
   if [ "$free_space" != "$free_data" ]; then
-    echo -e "\033[33;1m...В /data свободно: $free_data \033[0m"
+    printf "\033[33;1m...$M_free_in_data \033[0m\n" "$free_data"
   fi
   return
 }
@@ -37,9 +37,9 @@ pack_img_custom_size() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Выход в главное меню"; do
+    select menu in $b "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -79,7 +79,7 @@ pack_img_custom_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_custom_size
             return
             break
@@ -89,7 +89,7 @@ pack_img_custom_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_custom_size
           return
           break
@@ -99,7 +99,7 @@ pack_img_custom_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -118,9 +118,9 @@ pack_img_orig_size() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Выход в главное меню"; do
+    select menu in $b "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -147,7 +147,7 @@ pack_img_orig_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_orig_size
             return
             break
@@ -157,7 +157,7 @@ pack_img_orig_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_orig_size
           return
           break
@@ -167,7 +167,7 @@ pack_img_orig_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет папок для сборки."
+    printf ".....$M_build_no_dirs_short\n" "$PWD"
     echo
     main_menu
     return
@@ -186,9 +186,9 @@ pack_img_raw_orig_size() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Выход в главное меню"; do
+    select menu in $b "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -215,7 +215,7 @@ pack_img_raw_orig_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_raw_orig_size
             return
             break
@@ -225,7 +225,7 @@ pack_img_raw_orig_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_raw_orig_size
           return
           break
@@ -235,7 +235,7 @@ pack_img_raw_orig_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет папок для сборки."
+    printf ".....$M_build_no_dirs_short\n" "$PWD"
     echo
     main_menu
     return
@@ -254,9 +254,9 @@ pack_img_raw_custom_size() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Выход в главное меню"; do
+    select menu in $b "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -297,7 +297,7 @@ pack_img_raw_custom_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_raw_custom_size
             return
             break
@@ -307,7 +307,7 @@ pack_img_raw_custom_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_raw_custom_size
           return
           break
@@ -317,7 +317,7 @@ pack_img_raw_custom_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -344,9 +344,9 @@ pack_img_raw_auto_size() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Собрать все образы" "Выход в главное меню" "Завершение работы"; do
+    select menu in $b "$M_build_all" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -440,7 +440,7 @@ pack_img_raw_auto_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_raw_auto_size
             return
             break
@@ -450,7 +450,7 @@ pack_img_raw_auto_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_raw_auto_size
           return
           break
@@ -460,7 +460,7 @@ pack_img_raw_auto_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -487,9 +487,9 @@ pack_img_auto_size() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Собрать все образы" "Выход в главное меню" "Завершение работы"; do
+    select menu in $b "$M_build_all" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -585,7 +585,7 @@ pack_img_auto_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_auto_size
             return
             break
@@ -595,7 +595,7 @@ pack_img_auto_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_auto_size
           return
           break
@@ -605,7 +605,7 @@ pack_img_auto_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -625,9 +625,9 @@ pack_img_erofs() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Собрать все образы" "Выход в главное меню" "Завершение работы"; do
+    select menu in $b "$M_build_all" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -679,7 +679,7 @@ pack_img_erofs() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_erofs
             return
             break
@@ -689,7 +689,7 @@ pack_img_erofs() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_erofs
           return
           break
@@ -699,7 +699,7 @@ pack_img_erofs() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -719,9 +719,9 @@ pack_img_e2fs() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Собрать все образы" "Выход в главное меню" "Завершение работы"; do
+    select menu in $b "$M_build_all" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -776,7 +776,7 @@ pack_img_e2fs() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_img_e2fs
             return
             break
@@ -786,7 +786,7 @@ pack_img_e2fs() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_img_e2fs
           return
           break
@@ -796,7 +796,7 @@ pack_img_e2fs() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -809,16 +809,16 @@ menu_build_img() {
   has_file_contexts
   if [ $(echo $?) -eq 0 ]; then
     echo
-    echo "      Меню: Сборка .img"
+    echo "      $M_menu_build_img"
     echo
-    select img in "Собрать .img(sparse)" "Собрать .img(raw)" "Сборка super.img" "Запись в fs_config" "Информация о размере папки для сборки" "Восстановление симлинков" "Выход в главное меню" "Завершение работы"; do
+    select img in "$M_bimg_sparse" "$M_bimg_raw" "$M_bimg_super" "$M_bimg_fs_config" "$M_bimg_size_info" "$M_bimg_symlinks" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         1)
           clear
 
           menu_size_sparse() {
             echo
-            select img in "Собрать .img(sparse) с оригинальным размером" "Собрать .img(sparse) с вводом размера образа" "Собрать .img(sparse) с размером папки для сборки" "Собрать .img(sparse) в ro с shared_blocks" "Собрать .img(sparse)(erofs в ext4)" "Собрать .img(sparse)(erofs в erofs)" "Собрать .img(sparse)(ext4 в erofs)" "Собрать .img(sparse)(f2fs в ext4)" "Собрать .img(sparse)(ubifs)" "Выход в главное меню" "Завершение работы"; do
+            select img in "$M_bimg_sparse_orig" "$M_bimg_sparse_ask" "$M_bimg_sparse_dir" "$M_bimg_sparse_ro" "$M_bimg_sparse_erofs_ext4" "$M_bimg_sparse_erofs_erofs" "$M_bimg_sparse_ext4_erofs" "$M_bimg_sparse_f2fs_ext4" "$M_bimg_sparse_ubifs" "$M_exit_main" "$M_menu_exit"; do
               case $REPLY in
                 1)
                   clear
@@ -914,7 +914,7 @@ menu_build_img() {
 
                   if [ -s "$file_build" -a -s "$file_ini" ]; then
                     echo
-                    echo ".....Сборка ubifs(sparse): ${pap_raw}.sparse.${part_exten}..."
+                    printf ".....$M_bimg_ubifs_sparse_run\n" "${pap_raw}" "${part_exten}"
                     #echo
                     "$file_build"
                     if [ $(echo $?) -eq 0 ]; then
@@ -924,26 +924,26 @@ menu_build_img() {
                         img2simg "${pap_raw}.new.${part_exten}" "${pap_raw}.sparse.${part_exten}" && busybox rm -f "${pap_raw}.new.${part_exten}"
                         if [ $(echo $?) -eq 0 ]; then
                           echo
-                          echo ".....Успешно завершено!"
+                          echo ".....$M_done_ok"
                           echo
                         else
                           echo
-                          echo ".....Error, ошибка при сборке!"
+                          echo ".....$M_bimg_err_build"
                           echo
                         fi
                       else
                         echo
-                        echo ".....Error, нет файла для конвертации!"
+                        echo ".....$M_bimg_err_no_convert_file"
                         echo
                       fi
                     else
                       echo
-                      echo ".....Error, ошибка при сборке!"
+                      echo ".....$M_bimg_err_build"
                       echo
                     fi
                   else
                     echo
-                    echo ".....Error, нет файлов для сборки!"
+                    echo ".....$M_bimg_err_no_files"
                     echo
                   fi
                   main_menu
@@ -961,7 +961,7 @@ menu_build_img() {
                 *)
                   clear
                   echo
-                  echo "      Вводите цифры, соответствующие меню."
+                  echo "      $M_enter_menu_digits"
                   echo
                   menu_size_sparse
                   break
@@ -977,7 +977,7 @@ menu_build_img() {
           clear
           menu_size_raw() {
             echo
-            select img in "Собрать .img(raw) с оригинальным размером" "Собрать .img(raw) с вводом размера образа" "Собрать .img(raw) с размером папки для сборки" "Собрать .img(raw) в ro с shared_blocks" "Собрать .img(raw)(erofs в ext4)" "Собрать .img(raw)(erofs в erofs)" "Собрать .img(raw)(ext4 в erofs)" "Собрать .img(raw)(f2fs в ext4)" "Собрать .img(raw)(ubifs)" "Выход в главное меню" "Завершение работы"; do
+            select img in "$M_bimg_raw_orig" "$M_bimg_raw_ask" "$M_bimg_raw_dir" "$M_bimg_raw_ro" "$M_bimg_raw_erofs_ext4" "$M_bimg_raw_erofs_erofs" "$M_bimg_raw_ext4_erofs" "$M_bimg_raw_f2fs_ext4" "$M_bimg_raw_ubifs" "$M_exit_main" "$M_menu_exit"; do
               case $REPLY in
                 1)
                   clear
@@ -1075,20 +1075,20 @@ menu_build_img() {
                   if [ -s "$file_build" -a -s "$file_ini" ]; then
                     echo
                     echo
-                    echo ".....Сборка ubifs(raw): ${pap_raw}.new.${part_exten}..."
+                    printf ".....$M_bimg_ubifs_raw_run\n" "${pap_raw}" "${part_exten}"
                     "$file_build"
                     if [ $(echo $?) -eq 0 ]; then
                       echo
-                      echo ".....Успешно завершено!"
+                      echo ".....$M_done_ok"
                       echo
                     else
                       echo
-                      echo ".....Error, ошибка при сборке!"
+                      echo ".....$M_bimg_err_build"
                       echo
                     fi
                   else
                     echo
-                    echo ".....Error, нет файлов для сборки!"
+                    echo ".....$M_bimg_err_no_files"
                     echo
                   fi
                   main_menu
@@ -1106,7 +1106,7 @@ menu_build_img() {
                 *)
                   clear
                   echo
-                  echo "      Вводите цифры, соответствующие меню."
+                  echo "      $M_enter_menu_digits"
                   menu_size_raw
                   break
                   ;;
@@ -1120,9 +1120,9 @@ menu_build_img() {
         3)
           clear
           echo
-          echo ".....Проверьте наличие нужных образов в папке $UKA_WORK/UnpackerSuper"
+          printf ".....$M_bimg_super_check\n" "$UKA_WORK"
           echo
-          select img in "Собрать super.img(sparse)" "Собрать super.img(raw)" "Выход в главное меню" "Завершение работы"; do
+          select img in "$M_bimg_super_sparse" "$M_bimg_super_raw" "$M_exit_main" "$M_menu_exit"; do
             case $REPLY in
               1)
                 clear
@@ -1147,7 +1147,7 @@ menu_build_img() {
                 clear
                 break
                 ;;
-              *) echo "Вводите цифру, соответствующую пунктам этого меню." ;;
+              *) echo "$M_enter_this_menu_item" ;;
             esac
           done
           break
@@ -1155,9 +1155,9 @@ menu_build_img() {
         4)
           clear
           echo
-          echo ".....Добавьте папки или файлы в распакованный образ..."
+          echo ".....$M_bimg_add_files"
           echo
-          select img in "Запись" "Выход в главное меню"; do
+          select img in "$M_bimg_write" "$M_exit_main"; do
             case $REPLY in
               1)
                 clear
@@ -1169,7 +1169,7 @@ menu_build_img() {
                 main_menu
                 break
                 ;;
-              *) echo "Вводите цифру, соответствующую пунктам этого меню." ;;
+              *) echo "$M_enter_this_menu_item" ;;
             esac
           done
           break
@@ -1188,9 +1188,9 @@ menu_build_img() {
 
             if [ ! -z "$b" ]; then
               echo
-              echo ".....Выберите папку:"
+              echo ".....$M_choose_dir"
               echo
-              select menu in $b "Выход в главное меню" "Завершение работы"; do
+              select menu in $b "$M_exit_main" "$M_menu_exit"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -1220,14 +1220,14 @@ menu_build_img() {
                       echo "       -----------------------------"
                       echo "       -----------------------------"
                       echo
-                      echo ".....Текущий размер для сборки образа:"
-                      echo "     $size_real байт"
+                      echo ".....$M_bimg_cur_size"
+                      printf "     $M_bytes_n\n" "$size_real"
                       echo
-                      echo ".....Размер папки \"$pack_d\":"
-                      echo "     $size_orig байт"
+                      printf ".....$M_bimg_dir_size\n" "$pack_d"
+                      printf "     $M_bytes_n\n" "$size_orig"
                       echo
-                      echo ".....Примерный минимальный размер с которым соберётся образ:"
-                      echo "     $size_new байт"
+                      echo ".....$M_bimg_min_size"
+                      printf "     $M_bytes_n\n" "$size_new"
                       echo
                       main_menu
                       return
@@ -1244,7 +1244,7 @@ menu_build_img() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       pick_folder_to_pack
                       return
                       break
@@ -1254,7 +1254,7 @@ menu_build_img() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     pick_folder_to_pack
                     return
                     break
@@ -1263,7 +1263,7 @@ menu_build_img() {
               done
             else
               echo
-              echo ....."В \"$PWD\" нет папок для сборки."
+              printf ".....$M_build_no_dirs_short\n" "$PWD"
               echo
               main_menu
               return
@@ -1288,9 +1288,9 @@ menu_build_img() {
 
             if [ ! -z "$b" ]; then
               echo
-              echo ".....Выберите папку для восстановления:"
+              echo ".....$M_bimg_choose_restore"
               echo
-              select menu in $b "Выход в главное меню"; do
+              select menu in $b "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -1306,16 +1306,16 @@ menu_build_img() {
                         busybox tar -xf "$config"/"$pack_d"_sim.tar
                         if [ $(echo $?) -eq 0 ]; then
                           echo
-                          echo ".....Успешно восстановлено!"
+                          echo ".....$M_bimg_restore_ok"
                           echo
                         else
                           echo
-                          echo ".....Ошибка при восстановлении!"
+                          echo ".....$M_bimg_restore_fail"
                           echo
                         fi
                       else
                         echo
-                        echo ".....Нет сохранённого архива для восстановления!"
+                        echo ".....$M_bimg_no_backup"
                         echo
                       fi
                       main_menu
@@ -1329,7 +1329,7 @@ menu_build_img() {
                     else
                       clear
                       echo
-                      echo " Вводите цифры, соответствующие меню."
+                      echo " $M_enter_menu_digits"
                       menu_symlinks
                       return
                       break
@@ -1339,7 +1339,7 @@ menu_build_img() {
                   *)
                     clear
                     echo
-                    echo " Вводите цифры, соответствующие меню."
+                    echo " $M_enter_menu_digits"
                     menu_symlinks
                     return
                     break
@@ -1349,7 +1349,7 @@ menu_build_img() {
             else
               clear
               echo
-              echo ....."В \"$PWD\" нет папок для восстановления."
+              printf ".....$M_bimg_no_restore_dirs\n" "$PWD"
               echo
               main_menu
               return
@@ -1368,12 +1368,12 @@ menu_build_img() {
           clear
           break
           ;;
-        *) echo "Вводите цифру, соответствующую пунктам Меню: Сборка sparse.img." ;;
+        *) echo "$M_bimg_bad_choice" ;;
       esac
     done
   else
     echo
-    echo ....."В \"$PWD\" нет папок для сборки."
+    printf ".....$M_build_no_dirs_short\n" "$PWD"
     echo
     main_menu
     return

@@ -8,7 +8,7 @@
 
 menu_avb() {
   echo
-  select img in "Патч vbmeta" "Просмотр структуры AVB файла" "Извлечение публичного ключа подписи AVB" "Создание своего ключа подписи AVB" "Замена публичного ключа в образе" "Подпись boot(recovery).img с выбором ключа" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_avb_patch_vbmeta" "$M_avb_view" "$M_avb_extract_pubkey" "$M_avb_make_key" "$M_avb_replace_pubkey" "$M_avb_sign_boot" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -16,7 +16,7 @@ menu_avb() {
         apply_vbmeta_patch() {
           clear
           echo
-          echo ".....Ищем значения для патча..."
+          echo ".....$M_avb_search_values"
 
           read_vbmeta_flags() {
             tru="$(avbtool info_image --image "$file" | busybox awk '/Flags:/ NR == 1 {if($2 == 3) { print $2 }}')"
@@ -53,18 +53,18 @@ menu_avb() {
             #if [ "$tru" == 3 -a "$rolbak" == 0 ]; then
             if [ -z "$real_nd" ]; then
               echo
-              echo ".....Успешно пропатчен /"$nd"/"$file_orig" -> /"$nd"/"$file_path""
-              echo ".....Статус патча:  $file_vbm"
+              printf ".....$M_avb_patched_to\n" "$nd" "$file_orig" "$nd" "$file_path"
+              printf ".....$M_avb_patch_status\n" "$file_vbm"
               echo
             else
               echo
-              echo ".....Успешно пропатчен /"$nd"/"$file_orig""
-              echo ".....Статус патча:  $file_vbm"
+              printf ".....$M_avb_patched\n" "$nd" "$file_orig"
+              printf ".....$M_avb_patch_status\n" "$file_vbm"
               echo
             fi
           else
             echo
-            echo ".....Ошибка при патче /"$nd"/"$file""
+            printf ".....$M_avb_patch_fail\n" "$nd" "$file"
             echo
           #fi
           fi
@@ -76,7 +76,7 @@ menu_avb() {
         }
         patch_vbmeta_in_dir() {
           echo
-          echo "..Перейдите в папку где находится файл \"vbmeta.img\", например: cd /sdcard"
+          echo "..$M_cd_hint_vbmeta"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -93,9 +93,9 @@ menu_avb() {
 
             if [ ! -z "$v" ]; then
               echo
-              echo ".....Выберите файл для патча:"
+              echo ".....$M_avb_choose_patch_file"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -110,9 +110,9 @@ menu_avb() {
 
                         set -- $v
                         echo
-                        echo ".....Выберите патч для vbmeta:"
+                        echo ".....$M_avb_choose_patch"
                         echo
-                        select menu in $v "Выход в главное меню"; do
+                        select menu in $v "$M_exit_main"; do
                           case $REPLY in
                             [1-9]*)
                               i="$#"
@@ -140,7 +140,7 @@ menu_avb() {
                               else
                                 clear
                                 echo
-                                echo "      Вводите цифры, соответствующие меню."
+                                echo "      $M_enter_menu_digits"
                                 choose_vbmeta_file
                                 return
                                 break
@@ -150,7 +150,7 @@ menu_avb() {
                             *)
                               clear
                               echo
-                              echo "      Вводите цифры, соответствующие меню."
+                              echo "      $M_enter_menu_digits"
                               choose_vbmeta_file
                               return
                               break
@@ -171,7 +171,7 @@ menu_avb() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       patch_vbmeta_in_dir
                       return
                       break
@@ -181,7 +181,7 @@ menu_avb() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     patch_vbmeta_in_dir
                     return
                     break
@@ -190,7 +190,7 @@ menu_avb() {
               done
             else
               echo
-              echo ....."В папке \"/$nd\" нет файлов \"vbmeta\" для патча."
+              printf ".....$M_avb_no_vbmeta\n" "$nd"
               echo
               main_menu
               return
@@ -198,9 +198,9 @@ menu_avb() {
             echo
           else
             echo
-            echo .....error: Ошибка перехода в директорию!
+            echo ".....$M_err_cd"
             echo
-            echo Введите директорию правильно!
+            echo "$M_err_dir_retype"
             echo
             patch_vbmeta_in_dir
             return
@@ -214,12 +214,12 @@ menu_avb() {
         clear
         show_avb_info() {
           echo
-          echo "..Перейдите в папку где находится файл \"*.img\", например: cd /sdcard"
+          echo "..$M_cd_hint_any_img"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
             echo
-            echo ".....Поиск файлов..."
+            echo ".....$M_searching_files"
             nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
 
             v=$(for a in $(busybox find -maxdepth 1 -name "*.img" -o -name '*.win' -type f -o -name "vbmeta*" -a -type l | busybox sed 's!./!!'); do
@@ -234,9 +234,9 @@ menu_avb() {
             if [ ! -z "$v" ]; then
               clear
               echo
-              echo ".....Выберите файл:"
+              echo ".....$M_choose_file"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -244,7 +244,7 @@ menu_avb() {
                     file=$(echo "$@" | busybox cut -d' ' -f"$REPLY")
                     if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
 
-                      t="     Файл: /$nd/$file"
+                      t=$(printf "     $M_file_path" "$nd" "$file")
                       g=${#t}
                       ggg="$(busybox expr "$g" - 6)"
                       gg="$(busybox seq -s- "$ggg" | busybox tr -d '[:digit:]')"
@@ -264,7 +264,7 @@ menu_avb() {
                       if [ ! -z "$(busybox cat "$f_avb" | busybox grep -o "Minimum libavb version:")" ]; then
                         busybox cat "$f_avb"
                       else
-                        echo "     Структура AVB не найдена!"
+                        echo "     $M_avb_not_found"
                       fi
                       echo
                       echo "    $gg"
@@ -281,7 +281,7 @@ menu_avb() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       show_avb_info
                       return
                       break
@@ -291,7 +291,7 @@ menu_avb() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     show_avb_info
                     return
                     break
@@ -300,7 +300,7 @@ menu_avb() {
               done
             else
               echo
-              echo ....."В папке \"/$nd\" нет файлов \"*.img\""
+              printf ".....$M_no_img_files\n" "$nd"
               echo
               main_menu
               return
@@ -308,9 +308,9 @@ menu_avb() {
             echo
           else
             echo
-            echo .....error: Ошибка перехода в директорию!
+            echo ".....$M_err_cd"
             echo
-            echo Введите директорию правильно!
+            echo "$M_err_dir_retype"
             echo
             show_avb_info
             return
@@ -326,12 +326,12 @@ menu_avb() {
         unset key_extract_dir
         extract_avb_key() {
           echo
-          echo "..Перейдите в папку где находится файл \"*.img\", например: cd /sdcard"
+          echo "..$M_cd_hint_any_img"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
             echo
-            echo ".....Поиск файлов..."
+            echo ".....$M_searching_files"
             nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
 
             v=$(for a in $(busybox find . -maxdepth 1 -name "*.img" -o -name "*.win" -type f | busybox sed 's!./!!'); do
@@ -346,9 +346,9 @@ menu_avb() {
             if [ ! -z "$v" ]; then
               clear
               echo
-              echo ".....Выберите файл:"
+              echo ".....$M_choose_file"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -369,7 +369,7 @@ menu_avb() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       extract_avb_key
                       return
                       break
@@ -379,7 +379,7 @@ menu_avb() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     extract_avb_key
                     return
                     break
@@ -388,7 +388,7 @@ menu_avb() {
               done
             else
               echo
-              echo ....."В папке \"/$nd\" нет файлов \"*.img\""
+              printf ".....$M_no_img_files\n" "$nd"
               echo
               main_menu
               return
@@ -396,9 +396,9 @@ menu_avb() {
             echo
           else
             echo
-            echo .....error: Ошибка перехода в директорию!
+            echo ".....$M_err_cd"
             echo
-            echo Введите директорию правильно!
+            echo "$M_err_dir_retype"
             echo
             extract_avb_key
             return
@@ -415,9 +415,9 @@ menu_avb() {
 
           set -- $v
           echo
-          echo ".....Выберите алгоритм для создания ключа:"
+          echo ".....$M_avb_choose_algo"
           echo
-          select menu in $v "Выход в главное меню"; do
+          select menu in $v "$M_exit_main"; do
             case $REPLY in
               [1-9]*)
                 i="$#"
@@ -430,21 +430,21 @@ menu_avb() {
                   time="$(busybox date +%H_%M_%S)"
                   clear
                   echo
-                  echo ".....Создание ключей ${file}_${time}_private.pem и ${file}_${time}_pubkey.pem..."
+                  printf ".....$M_avb_making_keys\n" "${file}" "${time}" "${file}" "${time}"
 
                   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:"$rs" -outform PEM -out "$out_gen_key"/"$file"_${time}_private.pem >/dev/null 2>&1
                   if [ $(echo $?) -eq 0 ]; then
 
                     echo
-                    echo ".....Успешно создан "$file"_${time}_private.pem "
-                    echo ".....Сохранено: "$out_gen_key"/"$file"_${time}_private.pem"
+                    printf ".....$M_avb_private_ok \n" "$file" "${time}"
+                    printf ".....$M_avb_private_saved\n" "$out_gen_key" "$file" "${time}"
 
                     avbtool extract_public_key --key "$out_gen_key"/"$file"_${time}_private.pem --output "$out_gen_key"/"$file"_${time}_pubkey.pem
                     if [ $(echo $?) -eq 0 ]; then
                       sleep 1
                       echo
-                      echo ".....Успешно создан "$file"_${time}_pubkey.pem"
-                      echo ".....Сохранено: "$out_gen_key"/"$file"_${time}_pubkey.pem"
+                      printf ".....$M_avb_pubkey_ok\n" "$file" "${time}"
+                      printf ".....$M_avb_pubkey_saved\n" "$out_gen_key" "$file" "${time}"
                       echo
                     fi
                   fi
@@ -460,7 +460,7 @@ menu_avb() {
                 else
                   clear
                   echo
-                  echo "      Вводите цифры, соответствующие меню."
+                  echo "      $M_enter_menu_digits"
                   generate_avb_key
                   return
                   break
@@ -470,7 +470,7 @@ menu_avb() {
               *)
                 clear
                 echo
-                echo "      Вводите цифры, соответствующие меню."
+                echo "      $M_enter_menu_digits"
                 generate_avb_key
                 return
                 break
@@ -506,7 +506,7 @@ menu_avb() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие этому меню."
+        echo "      $M_enter_this_menu_digits"
         menu_avb
         return
         break

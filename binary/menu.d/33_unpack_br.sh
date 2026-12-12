@@ -9,24 +9,24 @@
 show_free_space_br() {
   free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
-  echo -e "\033[33;1m...В /${nb} свободно: $free_space \033[0m"
+  printf "\033[33;1m...$M_free_in \033[0m\n" "${nb}" "$free_space"
   if [ "$free_space" != "$free_data" ]; then
-    echo -e "\033[33;1m...В /data свободно: $free_data \033[0m"
+    printf "\033[33;1m...$M_free_in_data \033[0m\n" "$free_data"
   fi
   return
 }
 
 menu_unpack_br() {
   echo
-  echo "      Меню: Распаковка .br"
+  echo "      $M_menu_unpack_br"
   echo
-  select img in "Распаковать .br" "Распаковка .br из последней использованной папки" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_br_unpack_item" "$M_br_unpack_last" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
         cd
         echo
-        echo "...Перейдите в папку где находятся файлы: \".br\" и \".transfer.list\", например: cd /sdcard"
+        echo "...$M_cd_hint_br_list"
         unpack_br_in_custom_dir() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
@@ -41,15 +41,15 @@ menu_unpack_br() {
               free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
               free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
               echo
-              echo "...Находимся в папке: /$nb"
-              echo "...В /${nb} свободно: $free_space"
+              printf "...$M_current_dir\n" "$nb"
+              printf "...$M_free_in\n" "${nb}" "$free_space"
               if [ "$free_space" != "$free_data" ]; then
-                echo "...В /data свободно: $free_data"
+                printf "...$M_free_in_data\n" "$free_data"
               fi
               echo
-              echo ".....Выберите файл для распаковки:"
+              echo ".....$M_choose_file_unpack"
               echo
-              select menu in $v "Распаковать все образы" "Выход в главное меню" "Завершение работы"; do
+              select menu in $v "$M_unpack_all" "$M_exit_main" "$M_menu_exit"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -87,7 +87,7 @@ menu_unpack_br() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       menu_unpack_br
                       return
                       break
@@ -97,7 +97,7 @@ menu_unpack_br() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     menu_unpack_br
                     return
                     break
@@ -106,7 +106,7 @@ menu_unpack_br() {
               done
             else
               echo
-              echo ....."В папке \"/$nb\" нет образов \".br\" для распаковки."
+              printf ".....$M_br_no_images\n" "$nb"
               echo
               main_menu
               return
@@ -114,9 +114,9 @@ menu_unpack_br() {
             echo
           else
             echo
-            echo .....error: Ошибка перехода в директорию!
+            echo ".....$M_err_cd"
             echo
-            echo Введите директорию правильно!
+            echo "$M_err_dir_retype"
             echo
             unpack_br_in_custom_dir
             return
@@ -138,15 +138,15 @@ menu_unpack_br() {
             free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
             free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
             echo
-            echo "...Находимся в папке: /$nb"
-            echo "...В /${nb} свободно: $free_space"
+            printf "...$M_current_dir\n" "$nb"
+            printf "...$M_free_in\n" "${nb}" "$free_space"
             if [ "$free_space" != "$free_data" ]; then
-              echo "...В /data свободно: $free_data"
+              printf "...$M_free_in_data\n" "$free_data"
             fi
             echo
-            echo ".....Выберите файл для распаковки:"
+            echo ".....$M_choose_file_unpack"
             echo
-            select menu in $v "Распаковать все образы" "Выход в главное меню" "Завершение работы"; do
+            select menu in $v "$M_unpack_all" "$M_exit_main" "$M_menu_exit"; do
               case $REPLY in
                 [1-9]*)
                   i="$#"
@@ -185,7 +185,7 @@ menu_unpack_br() {
                   else
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     menu_unpack_br
                     return
                     break
@@ -195,7 +195,7 @@ menu_unpack_br() {
                 *)
                   clear
                   echo
-                  echo "      Вводите цифры, соответствующие меню."
+                  echo "      $M_enter_menu_digits"
                   menu_unpack_br
                   return
                   break
@@ -204,7 +204,7 @@ menu_unpack_br() {
             done
           else
             echo
-            echo ....."В папке \"/$nb\" нет образов \".br\" для распаковки."
+            printf ".....$M_br_no_images\n" "$nb"
             echo
             main_menu
             return
@@ -220,7 +220,7 @@ menu_unpack_br() {
           return
         else
           echo
-          echo ".....Последняя использованная папка ещё не была определена!"
+          echo ".....$M_last_used_dir_unknown"
           echo
           main_menu
         fi
@@ -238,7 +238,7 @@ menu_unpack_br() {
       *)
         clear
         echo
-        echo ".....Вводите цифру, соответствующую этому меню."
+        echo ".....$M_enter_this_item_digit"
         menu_unpack_br
         break
         ;;

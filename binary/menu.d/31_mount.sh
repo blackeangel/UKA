@@ -20,7 +20,7 @@ mount_images_in_dir() {
   >$my_dir/spars
   #> $my_dir/fs_ext
   echo
-  echo ".....Поиск образов..."
+  echo ".....$M_searching_images"
 
   obraz=$(
     a=$(busybox find "$home_dir" -maxdepth 1 -name '*.img' -type f | busybox sed "s!$home_dir!!")
@@ -37,9 +37,9 @@ mount_images_in_dir() {
         zik=$(echo $v)
         zik1=$(echo $v | busybox sed "s!$home_dir!!" | busybox sed 's!.img!!')
         if [ "$home_dir" != $UKA_WORK/UnpackerSystem/ ]; then
-          echo "$zik смонтирован в папку: $UKA_WORK/$zik1" >>$my_dir/mm1
+          printf "$M_mount_done\n" "$zik" "$UKA_WORK" "$zik1" >>$my_dir/mm1
         else
-          echo "$zik смонтирован в папку: $UKA_WORK/$zik1" >>$my_dir/mm
+          printf "$M_mount_done\n" "$zik" "$UKA_WORK" "$zik1" >>$my_dir/mm
         fi
       else
         if [ -z "$(busybox hexdump -C -n 20000 "$v" | busybox grep '3a ff 26 ed')" ]; then
@@ -60,29 +60,29 @@ mount_images_in_dir() {
     clear
     echo
     echo
-    echo "   Уже смонтированные образы в папке: \"/$print_dir\""
+    printf "   $M_mount_already\n" "$print_dir"
     busybox cat $my_dir/mm
     busybox cat $my_dir/mm1
 
   else
     clear
     echo
-    echo "   Отсутствуют смонтированные образы в папке: \"/$print_dir\""
+    printf "   $M_mount_none_mounted\n" "$print_dir"
     echo
   fi
 
   if busybox test -s "$my_dir/spars"; then
     echo
-    echo "   Образы sparse в папке /$print_dir:"
+    printf "   $M_mount_sparse_list\n" "$print_dir"
     busybox cat $my_dir/spars
   fi
 
   if [ ! -z "$obraz" ]; then
     echo
-    echo "   Доступные raw-образы для монтирования. Выберите файл:"
+    echo "   $M_mount_choose_raw"
     echo " --------------------------------------------------------"
     echo
-    select menu in $obraz "Выход в главное меню"; do
+    select menu in $obraz "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -103,7 +103,7 @@ mount_images_in_dir() {
               else
                 echo
                 echo
-                echo "   $file не является образом ext4."
+                printf "   $M_mount_not_ext4\n" "$file"
                 main_menu
                 return
                 break
@@ -111,7 +111,7 @@ mount_images_in_dir() {
             else
               echo
               echo
-              echo "   $file является sparse-образом. Чтобы смонтировать, конвертируйте в raw.img."
+              printf "   $M_mount_is_sparse\n" "$file"
               main_menu
               return
             fi
@@ -126,7 +126,7 @@ mount_images_in_dir() {
           else
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             mount_images_in_dir
             return
             break
@@ -136,7 +136,7 @@ mount_images_in_dir() {
         *)
           clear
           echo
-          echo "      Вводите цифры, соответствующие меню."
+          echo "      $M_enter_menu_digits"
           mount_images_in_dir
           return
           break
@@ -146,7 +146,7 @@ mount_images_in_dir() {
 
   else
     echo
-    echo "   В папке: \"/$print_dir\" нет файлов *.img, доступных для монтирования."
+    printf "   $M_mount_no_img\n" "$print_dir"
     echo
     main_menu
     return
@@ -157,7 +157,7 @@ mount_images_in_dir() {
 mount_images_in_custom_dir() {
   cd
   echo
-  echo "...Перейдите в папку где находятся файлы: \".img\", например: cd /sdcard"
+  echo "...$M_cd_hint_img_files"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
@@ -169,9 +169,9 @@ mount_images_in_custom_dir() {
     return
   else
     echo
-    echo ".....error: Ошибка перехода в директорию!"
+    echo ".....$M_err_cd"
     echo
-    echo "Введите директорию правильно!"
+    echo "$M_err_dir_retype"
     echo
     mount_images_in_custom_dir
     return
@@ -181,10 +181,10 @@ mount_images_in_custom_dir() {
 
 menu_mount() {
   echo
-  echo "      Меню: Монтирование raw-образов *.img"
+  echo "      $M_menu_mount"
   echo "     --------------------------------------"
   echo
-  select img in "Монтировать образ из папки: $UKA_WORK/UnpackerSystem" "Ввести путь к папке с образом .img для монтирования" "Размонтировать образ" "Выход в главное меню" "Завершение работы"; do
+  select img in "$(printf "$M_mount_from_system" "$UKA_WORK")" "$M_mount_enter_path" "$M_mount_unmount" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -231,9 +231,9 @@ menu_mount() {
 
           if [ ! -z "$b" ]; then
             echo
-            echo "     Выберите папку для размонтирования:"
+            echo "     $M_mount_choose_umount"
             echo
-            select menu in $b "Выход в Главное меню"; do
+            select menu in $b "$M_exit_main_cap"; do
               case $REPLY in
                 1)
                   file="$1"
@@ -280,7 +280,7 @@ menu_mount() {
             done
           else
             echo
-            echo "     Нет папок для размонтирования."
+            echo "     $M_mount_no_umount"
             main_menu
             return
           fi
@@ -300,7 +300,7 @@ menu_mount() {
         clear
         break
         ;;
-      *) echo "Вводите цифру, соответствующую пунктам Меню: Монтирование образов" ;;
+      *) echo "$M_mount_bad_choice" ;;
     esac
   done
   return

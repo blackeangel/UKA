@@ -8,18 +8,18 @@
 
 rokchip_extract() {
   echo
-  echo "         Распаковка прошивок .img     "
+  echo "         $M_ot_fw_img     "
 
   rok_dir="$UKA_WORK/UnpackerSystem"
 
   echo
-  echo "..Перейдите в папку где находится файл прошивки \".img\", например: cd /sdcard"
+  echo "..$M_cd_hint_fw_img"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     echo
-    echo ".....Поиск файлов..."
+    echo ".....$M_searching_files"
 
     v=$(for a in $(busybox find . -maxdepth 1 -name '*.img' -type f | busybox sed 's!./!!'); do
 
@@ -33,9 +33,9 @@ rokchip_extract() {
     if [ ! -z "$v" ]; then
       clear
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -47,7 +47,7 @@ rokchip_extract() {
 
               if [ -d "$rok_dir"/"$name_rok" -a "$rok_dir"/"$name_rok" != "$rok_dir"/ ]; then
                 echo
-                echo ".....Удаление старой папки: "$rok_dir"/"$name_rok""
+                printf ".....$M_removing_old_dir\n" "$rok_dir" "$name_rok"
                 busybox rm -rf "$rok_dir"/"$name_rok"
 
               fi
@@ -55,9 +55,9 @@ rokchip_extract() {
               if [ "$(busybox hexdump -C -n 20 /"$nd"/"$file" | busybox grep -Eo "52 4b 46 57 66|52 4b 41 46")" ]; then
 
                 echo
-                echo ".....Detected Magic Rockchip..."
+                echo ".....$M_fw_magic_rockchip"
                 echo
-                echo ".....Извлечение из /$nd/$file..."
+                printf ".....$M_extracting_from\n" "$nd" "$file"
                 echo
                 if [ ! -z "$(busybox hexdump -C -n 20 /"$nd"/"$file" | busybox grep -o "52 4b 46 57 66")" ]; then
                   busybox mkdir "$rok_dir"/"$name_rok" 2>/dev/null
@@ -65,7 +65,7 @@ rokchip_extract() {
 
                   busybox dd if="$file" of="$rok_dir"/"$name_rok"/tmpt bs=3000000 count=1 >/dev/null 2>&1
                   VER="$(busybox strings "$rok_dir"/"$name_rok"/tmpt | busybox awk -F"\:" '/FIRMWARE_VER/ { print $2 }' | busybox awk -F"\." '{!$3} {$(NF+1)=0;} { print $1"."$2"."$3 }')"
-                  echo "rom_version: "$VER""
+                  printf "$M_fw_rom_version\n" "$VER"
                   busybox rm -f "$rok_dir"/"$name_rok"/tmpt
                   img_unpack "$file" "$rok_dir"/"$name_rok"
                   if busybox test -s "$rok_dir"/"$name_rok"/update.img; then
@@ -73,18 +73,18 @@ rokchip_extract() {
                     afptool -unpack update.img .
                     if busybox test -s "$(busybox find "$rok_dir"/"$name_rok" -name "parameter*" | busybox head -1)"; then
                       echo
-                      echo ".....Образы успешно извлечены!"
-                      echo ".....Сохранено в "$rok_dir"/"$name_rok""
+                      echo ".....$M_images_extracted"
+                      printf ".....$M_saved_to\n" "$rok_dir" "$name_rok"
                       echo
                     else
                       echo
-                      echo ".....Error! Ошибка при извлечении!"
+                      echo ".....$M_err_extract_en"
                       echo
                     fi
                   #fi
                   else
                     echo
-                    echo ".....Error! Ошибка при извлечении, нет update.img!"
+                    echo ".....$M_err_no_update_img"
                     echo
                   fi
 
@@ -97,12 +97,12 @@ rokchip_extract() {
                   afptool -unpack update.img .
                   if busybox test -s "$(busybox find "$rok_dir"/"$name_rok" -name "parameter*" | busybox head -1)"; then
                     echo
-                    echo ".....Образы успешно извлечены!"
-                    echo ".....Сохранено в "$rok_dir"/"$name_rok""
+                    echo ".....$M_images_extracted"
+                    printf ".....$M_saved_to\n" "$rok_dir" "$name_rok"
                     echo
                   else
                     echo
-                    echo ".....Error! Ошибка при извлечении!"
+                    echo ".....$M_err_extract_en"
                     echo
                   fi
                 fi
@@ -111,9 +111,9 @@ rokchip_extract() {
               elif [ "$(busybox hexdump -C -n 3000 /"$nd"/"$file" | busybox grep -o "49 4d 41 47 45 57 54 59")" ]; then
                 clear
                 echo
-                echo ".....Detected Magic Alwinner..."
+                echo ".....$M_fw_magic_alwinner"
                 echo
-                echo ".....Извлечение из /$nd/$file..."
+                printf ".....$M_extracting_from\n" "$nd" "$file"
                 echo
                 busybox cp -f /"$nd"/"$file" "$rok_dir"/"$file"
                 cd "$rok_dir"
@@ -121,34 +121,34 @@ rokchip_extract() {
                 if [ $(echo $?) -eq 0 ]; then
                   busybox mv -f /"$rok_dir"/"$name_rok".img.dump /"$rok_dir"/"$name_rok"
                   echo
-                  echo ".....Образы успешно извлечены!"
-                  echo ".....Сохранено в "$rok_dir"/"$name_rok""
+                  echo ".....$M_images_extracted"
+                  printf ".....$M_saved_to\n" "$rok_dir" "$name_rok"
                   echo
                   busybox rm -f "$file"
                 else
                   echo
-                  echo ".....Error! Ошибка при извлечении!"
+                  echo ".....$M_err_extract_en"
                   echo
                 fi
 
               elif [ "$(busybox hexdump -C -n 3000 /"$nd"/"$file" | busybox grep -o "56 19 b5 27")" ]; then
                 clear
                 echo
-                echo ".....Detected Magic Amlogic..."
+                echo ".....$M_fw_magic_amlogic"
                 echo
-                echo ".....Извлечение из /$nd/$file..."
+                printf ".....$M_extracting_from\n" "$nd" "$file"
                 echo
                 busybox mkdir "$rok_dir"/"$name_rok" 2>/dev/null
                 ampack unpack /"$nd"/"$file" "$rok_dir"/"$name_rok"
                 if [ $(echo $?) -eq 0 ]; then
                   echo "amlogic" >"$rok_dir"/"$name_rok"/type_img.txt
                   echo
-                  echo ".....Образы успешно извлечены!"
-                  echo ".....Сохранено в "$rok_dir"/"$name_rok""
+                  echo ".....$M_images_extracted"
+                  printf ".....$M_saved_to\n" "$rok_dir" "$name_rok"
                   echo
                 else
                   echo
-                  echo ".....Error! Ошибка при извлечении!"
+                  echo ".....$M_err_extract_en"
                   echo
                 fi
               fi
@@ -164,7 +164,7 @@ rokchip_extract() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               rokchip_extract
               return
               break
@@ -174,7 +174,7 @@ rokchip_extract() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             rokchip_extract
             return
             break
@@ -184,7 +184,7 @@ rokchip_extract() {
     else
       clear
       echo
-      echo ....."В папке \"/$nd\" нет прошивок \".img\" для извлечения образов."
+      printf ".....$M_fw_no_img\n" "$nd"
       echo
       main_menu
       return
@@ -192,9 +192,9 @@ rokchip_extract() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     rokchip_extract
     return
@@ -216,9 +216,9 @@ rokchip_pack() {
 
   if [ ! -z "$b" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $b "Выход в главное меню" "Завершение работы"; do
+    select menu in $b "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -242,7 +242,7 @@ rokchip_pack() {
               if [ ! -z "$load" ]; then
                 clear
                 echo
-                echo ".....Сборка прошивки .img..."
+                echo ".....$M_building_fw_img"
                 echo
                 busybox sleep 2
 
@@ -252,38 +252,38 @@ rokchip_pack() {
                   chmod 755 ./pack.sh && ./pack.sh
                   if [ $(echo $?) -eq 0 ]; then
                     echo
-                    echo ".....Успешно создан "$outdir"/"$name_rok"_new.img"
+                    printf ".....$M_fw_built_ok\n" "$outdir" "$name_rok"
                     echo
                   else
                     echo
-                    echo ".....Ошибка при сборке общего образа!"
+                    echo ".....$M_fw_err_common"
                     echo
                   fi
                 else
                   echo
-                  echo ".....Ошибка при сборке первичного образа!"
+                  echo ".....$M_fw_err_primary"
                   echo
                 fi
               else
-                echo ".....Ошибка конфигурации!"
+                echo ".....$M_fw_err_config"
               fi
               busybox rm -f update.new.img pack.sh
 
             elif busybox test ! -z "$(busybox cat "$name_rok"/type_img.txt | busybox grep -o "amlogic")"; then
               echo
-              echo ".....Сборка прошивки .img..."
+              echo ".....$M_building_fw_img"
               echo
               busybox sleep 2
               ampack pack --verify "$rok_dir"/"$name_rok" "$rok_dir"/"$name_rok".new.img
               if [ $(echo $?) -eq 0 ]; then
                 echo
-                echo ".....Успешно создан "$rok_dir"/"$name_rok"_new.img"
+                printf ".....$M_fw_built_ok\n" "$rok_dir" "$name_rok"
                 echo
                 main_menu
                 return
               else
                 echo
-                echo ".....Ошибка при сборке общего образа!"
+                echo ".....$M_fw_err_common"
                 echo
                 main_menu
                 return
@@ -304,7 +304,7 @@ rokchip_pack() {
           else
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             rokchip_pack
             return
             break
@@ -314,7 +314,7 @@ rokchip_pack() {
         *)
           clear
           echo
-          echo "      Вводите цифры, соответствующие меню."
+          echo "      $M_enter_menu_digits"
           rokchip_pack
           return
           break
@@ -323,7 +323,7 @@ rokchip_pack() {
     done
   else
     echo
-    echo ....."В \"$PWD\" нет папок для сборки."
+    printf ".....$M_build_no_dirs_short\n" "$PWD"
     echo
     main_menu
     return
@@ -333,9 +333,9 @@ rokchip_pack() {
 
 menu_rok() {
   echo
-  echo "         Распаковка прошивок .img     "
+  echo "         $M_ot_fw_img     "
   echo
-  select img in "Распаковать прошивку .img" "Собрать прошивку .img(Только Amlogic)" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_fw_unpack_img" "$M_fw_build_img" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -359,7 +359,7 @@ menu_rok() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие меню."
+        echo "      $M_enter_menu_digits"
         echo
         menu_rok
         break
@@ -379,9 +379,9 @@ ofp_choose_region() {
   fi
   set -- $v
   echo
-  echo ".....Выберите регион для склейки super.raw.img:"
+  echo ".....$M_fw_choose_region"
   echo
-  select menu in $v "Выход в главное меню"; do
+  select menu in $v "$M_exit_main"; do
     case $REPLY in
       [1-9]*)
         i="$#"
@@ -400,16 +400,16 @@ ofp_choose_region() {
 
           clear
           echo
-          echo ".....Склейка $f_out, Ждём..."
+          printf ".....$M_merging_wait\n" "$f_out"
           chmod 755 ./pack.sh && ./pack.sh
           if [ $(echo $?) -eq 0 ]; then
             echo
-            echo ".....Успешно завершено!"
+            echo ".....$M_done_ok"
             echo
             return
           else
             echo
-            echo ".....Ошибка при склеивании super.raw.img!"
+            echo ".....$M_fw_merge_super_fail"
             echo
             return
           fi
@@ -422,7 +422,7 @@ ofp_choose_region() {
         else
           clear
           echo
-          echo "      Вводите цифры, соответствующие меню."
+          echo "      $M_enter_menu_digits"
           ofp_choose_region
           return
           break
@@ -432,7 +432,7 @@ ofp_choose_region() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие меню."
+        echo "      $M_enter_menu_digits"
         ofp_choose_region
         return
         break
@@ -450,27 +450,27 @@ ofp() {
   mkdir "$m_name" 2>/dev/null
   >super_simg
   echo
-  echo ".....Извлечение образов из "$file""
-  echo ".....Ждём..."
+  printf ".....$M_extracting_images_from\n" "$file"
+  echo ".....$M_wait"
   echo
   #busybox cp -f log.txt "$m_name"/log.txt
 
   python31 $UKA_BIN/OppoDecrypt-main -c mtk "$file" /"$ofp_dir"/"$m_name" 1>log.txt
   if [ -z "$(busybox cat log.txt | busybox tail -3 | busybox grep "ERROR")" -a -s log.txt ]; then
     echo
-    echo ".....Образы успешно извлечены в $UKA_WORK/UnpackerSystem/$m_name"
+    printf ".....$M_fw_extracted_to\n" "$UKA_WORK" "$m_name"
     echo
     ofp_exit="10"
   else
     python31 $UKA_BIN/OppoDecrypt-main -c qualcomm "$file" /"$ofp_dir"/"$m_name" 1>log.txt
     if [ -z "$(busybox cat log.txt | busybox tail -3 | busybox grep "ERROR")" -a -s log.txt ]; then
       echo
-      echo ".....Образы успешно извлечены в $UKA_WORK/UnpackerSystem/$m_name"
+      printf ".....$M_fw_extracted_to\n" "$UKA_WORK" "$m_name"
       echo
       ofp_exit="10"
     else
       echo
-      echo ".....Ошибка при извлечении!"
+      echo ".....$M_extract_fail"
       echo
     fi
   fi
@@ -492,7 +492,7 @@ ofp() {
   if [ "$ofp_exit" == "10" -a ! -z "$check_sup" ]; then
     #>super_simg
     echo
-    echo ".....Найден super.img, разбитый на части!"
+    echo ".....$M_fw_split_super_found"
     if [ "$check_pack" == "0" ]; then
       #i=0
       echo "$check_sup" | while read a; do
@@ -510,7 +510,7 @@ ofp() {
       done
 
       echo
-      echo ".....Склеиваем super.raw.img! Ждём..."
+      echo ".....$M_fw_merging_super"
 
       echo "simg2img "$(busybox cat super_simg)"$m_name/super.raw.img" >super.sh
       if [ ! -z "$(busybox cat super.sh | busybox awk '/super/ { print $2 }')" ]; then
@@ -518,11 +518,11 @@ ofp() {
 
         if [ $(echo $?) -eq 0 ]; then
           echo
-          echo ".....Успешно завершено!"
+          echo ".....$M_done_ok"
           echo
         else
           echo
-          echo ".....Ошибка при склеивании super.raw.img!"
+          echo ".....$M_fw_merge_super_fail"
           echo
         fi
       fi
@@ -530,7 +530,7 @@ ofp() {
       ofp_choose_region
     else
       echo
-      echo ".....Нет файла для склейки по регионам!"
+      echo ".....$M_fw_no_region_file"
       echo
     fi
   fi
@@ -541,18 +541,18 @@ ofp() {
 
 ofp_extract() {
   echo
-  echo "         Распаковка прошивок .ofp|.ops     "
+  echo "         $M_ot_fw_ofp     "
 
   ofp_dir="$UKA_WORK/UnpackerSystem"
 
   echo
-  echo "..Перейдите в папку где находится файл прошивки \".ofp|.ops\", например: cd /sdcard"
+  echo "..$M_cd_hint_ofp"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     echo
-    echo ".....Поиск файлов..."
+    echo ".....$M_searching_files"
 
     v=$(for a in $(busybox find . -maxdepth 1 -name '*.ofp' -o -name '*.ops' -type f | busybox sed 's!./!!'); do
       echo "$a"
@@ -563,9 +563,9 @@ ofp_extract() {
     if [ ! -z "$v" ]; then
       clear
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -578,7 +578,7 @@ ofp_extract() {
 
               if [ -d "$ofp_dir"/"$name_ofp" -a "$ofp_dir"/"$name_ofp" != "$ofp_dir"/ ]; then
                 echo
-                echo ".....Удаление старой папки: "$ofp_dir"/"$name_ofp""
+                printf ".....$M_removing_old_dir\n" "$ofp_dir" "$name_ofp"
                 busybox rm -rf "$ofp_dir"/"$name_ofp"
               fi
               ofp
@@ -594,7 +594,7 @@ ofp_extract() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               ofp_extract
               return
               break
@@ -604,7 +604,7 @@ ofp_extract() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             ofp_extract
             return
             break
@@ -614,7 +614,7 @@ ofp_extract() {
     else
       clear
       echo
-      echo ....."В папке \"/$nd\" нет прошивок \".ofp|.ops\" для извлечения образов."
+      printf ".....$M_fw_no_ofp\n" "$nd"
       echo
       main_menu
       return
@@ -622,9 +622,9 @@ ofp_extract() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     ofp_extract
     return
@@ -634,9 +634,9 @@ ofp_extract() {
 
 menu_ofp() {
   echo
-  echo "         Распаковка прошивок .ofp|.ops     "
+  echo "         $M_ot_fw_ofp     "
   echo
-  select img in "Распаковать прошивку .ofp|.ops" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_fw_unpack_ofp" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       #1 ) #clear
       #check_pack=0
@@ -662,7 +662,7 @@ menu_ofp() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие меню."
+        echo "      $M_enter_menu_digits"
         echo
         menu_ofp
         break
@@ -674,18 +674,18 @@ menu_ofp() {
 
 pac_extract() {
   echo
-  echo "         Распаковка прошивок .pac     "
+  echo "         $M_ot_fw_pac     "
 
   pac_dir="$UKA_WORK/UnpackerSystem"
 
   echo
-  echo "..Перейдите в папку где находится файл прошивки \".pac\", например: cd /sdcard"
+  echo "..$M_cd_hint_pac"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
     nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
     echo
-    echo ".....Поиск файлов..."
+    echo ".....$M_searching_files"
 
     v=$(for a in $(busybox find . -maxdepth 1 -name '*.pac' -type f | busybox sed 's!./!!'); do
       echo "$a"
@@ -696,9 +696,9 @@ pac_extract() {
     if [ ! -z "$v" ]; then
       clear
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
-      select menu in $v "Выход в главное меню" "Завершение работы"; do
+      select menu in $v "$M_exit_main" "$M_menu_exit"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -713,23 +713,23 @@ pac_extract() {
 
               if [ -d "$pac_dir"/"$name_pac" -a "$pac_dir"/"$name_pac" != "$pac_dir"/ ]; then
                 echo
-                echo ".....Удаление старой папки: "$pac_dir"/"$name_pac""
+                printf ".....$M_removing_old_dir\n" "$pac_dir" "$name_pac"
                 busybox rm -rf "$pac_dir"/"$name_pac"
               fi
               echo
-              echo "....Извлечение образов..."
+              echo "....$M_extracting_images"
               echo
               $UKA_BIN/pacextractor -c "$file" "$pac_dir"/"$name_pac"
               if [ $(echo $?) -eq 0 ]; then
                 echo
-                echo ".....Образы успешно извлечены!"
-                echo ".....Сохранено в "$pac_dir"/"$name_pac""
+                echo ".....$M_images_extracted"
+                printf ".....$M_saved_to\n" "$pac_dir" "$name_pac"
                 echo
               #main_menu
               #return
               else
                 echo
-                echo "......Error...Ошибка при извлечении образов!"
+                echo "......$M_err_extract_images"
                 echo
               #main_menu
               #return
@@ -750,7 +750,7 @@ pac_extract() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               pac_extract
               return
               break
@@ -760,7 +760,7 @@ pac_extract() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             pac_extract
             return
             break
@@ -770,7 +770,7 @@ pac_extract() {
     else
       clear
       echo
-      echo ....."В папке \"/$nd\" нет прошивок \".pac\" для извлечения образов."
+      printf ".....$M_fw_no_pac\n" "$nd"
       echo
       main_menu
       return
@@ -778,9 +778,9 @@ pac_extract() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     pac_extract
     return
@@ -790,9 +790,9 @@ pac_extract() {
 
 menu_pac() {
   echo
-  echo "         Распаковка прошивок .pac     "
+  echo "         $M_ot_fw_pac     "
   echo
-  select img in "Распаковать прошивку .pac" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_fw_unpack_pac" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -812,7 +812,7 @@ menu_pac() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие меню."
+        echo "      $M_enter_menu_digits"
         echo
         menu_pac
         break

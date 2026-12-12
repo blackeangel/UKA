@@ -1,8 +1,10 @@
 # ============================================================================
 # UKA - Unpacker Kitchen for Android: русский язык
 # Правила записи (кратко): KEY=значение, одна строка на текст; %s - место, куда
-# программа подставит значение; знак процента пишется %%; обратные косые черты
-# не используются. Полные правила - в начале lang/en.lang.
+# программа подставит значение (порядок %s менять нельзя, слова вокруг - можно);
+# знак процента пишется %%; обратные косые черты не используются; в начале и в
+# конце значения пробелов нет (отступ и точки перед строкой добавляет программа).
+# Полные правила - в начале lang/en.lang. Проверка: sh tests/test-lang.sh
 # Непереведённые строки показываются по-английски.
 # ============================================================================
 LANG_NAME=Русский
@@ -11,7 +13,8 @@ LANG_NAME=Русский
 back=Назад
 back_main=В главное меню
 enter_menu_digits=Вводите цифры, соответствующие меню.
-press_enter=Нажмите Enter для продолжения...
+# что можно ввести в ответ "да" на вопрос (через пробел)
+yes_words=y Y yes YES Yes д Д да Да ДА
 
 # ---- главное меню ----
 main_title=Главное МЕНЮ:
@@ -78,39 +81,22 @@ boot_patch_unpack_fail=Ошибка при распаковке!
 boot_kpatch_done=Успешно пропатчен: %s -> %s
 
 # ---- .dat / .br (sdat-tools) ----
-dat_converting=.....Конвертация %s...
-dat_convert_fail=.....Ошибка при конвертации %s
-dat_no_list=.....В папке нет файла %s.transfer.list.
-dat_api_found=.....Обнаружена версия API = %s, версия Android: %s
-dat_no_sdk=.....Не найдена версия SDK.
-dat_sdk_unknown=.....Для API %s нет подходящего формата, выберите вручную.
-dat_ask_version=.....Введите цифру, соответствующую версии Android собираемого образа:
-dat_version_bad=.....Вводите цифру от 1 до 4:
-dat_to_dat=.....Конвертация в .dat...
-dat_done=.....Успешно завершено!
-dat_error_convert=.....error: Ошибка при конвертации.
-dat_size_raw=.....Размер raw == %s байт
-dat_size_free=.....Свободное место: %s мб
-dat_size_free_unknown=.....Свободное место: Не определено
-dat_no_new_img=.....Нет образа "%s" для конвертации.
-dat_no_file=.....В папке нет образа "%s" для конвертации.
-dat_unsupported=.....Конвертация %s не поддерживается!
-dat_converting_to=.....Конвертация %s -> %s...
-dat_sparse_to_raw=.....Конвертация sparse -> raw...
-dat_sparse_fail=.....Ошибка при конвертации sparse -> raw!
-dat_ok_dat=.....Успешно завершена конвертация в .dat!
-dat_ok_br=.....Успешно завершена конвертация в .br!
-dat_fail_dat=.....error: Ошибка при конвертации в .dat!
-dat_fail_br=.....error: Ошибка при конвертации в .br!
-br_ask_level=.....Введите степень сжатия (цифру от 0 до 7):
-br_level_default=.....Степень сжатия не введена. По-умолчанию: 0
-br_level_range=.....Вводите цифру от 0 до 7:
-br_level_used=.....Степень сжатия: %s
-br_to_br=.....Конвертация в %s
-br_wait=.....Ждём...
-br_done=.....Конвертация завершена!
-br_dat_to_br=.....Конвертация в %s...Ждём...
-br_no_dat=.....В папке нет %s.
+convert_fail=Ошибка при конвертации %s
+dat_api_found=Обнаружена версия API = %s, версия Android: %s
+dat_no_sdk=Не найдена версия SDK.
+dat_sdk_unknown=Для API %s нет подходящего формата, выберите вручную.
+dat_ask_version=Введите цифру, соответствующую версии Android собираемого образа:
+dat_version_bad=Вводите цифру от 1 до 4:
+done_ok=Успешно завершено!
+dat_size_raw=Размер raw == %s байт
+dat_size_free=Свободное место: %s мб
+dat_size_free_unknown=Свободное место: Не определено
+dat_sparse_to_raw=Конвертация sparse -> raw...
+dat_sparse_fail=Ошибка при конвертации sparse -> raw!
+br_ask_level=Введите степень сжатия (цифру от 0 до 7):
+br_level_default=Степень сжатия не введена. По-умолчанию: 0
+br_level_range=Вводите цифру от 0 до 7:
+wait=Ждём...
 
 # ---- очистка рабочих папок ----
 clean_title=Меню: Очистка рабочих папок
@@ -126,6 +112,328 @@ uninstall_work=Удалить также рабочие папки (всё ра�
 uninstall_done=UKA помечен на удаление; менеджер модулей удалит его при следующей загрузке.
 uninstall_portable=UKA здесь не установлен как модуль, удалять нечего. Чтобы убрать его, удалите папку %s
 reboot_in=Перезагрузка через %s сек
+
+# ---- общие тексты нескольких меню ----
+exit_main=Выход в главное меню
+enter_this_menu_digits=Вводите цифры, соответствующие этому меню.
+got_file=Получен файл %s
+free_in=В /%s свободно: %s
+free_in_data=В /data свободно: %s
+choose_file=Выберите файл:
+searching_images=Поиск образов...
+current_dir=Находимся в папке: /%s
+choose_file_unpack=Выберите файл для распаковки:
+unpack_all=Распаковать все образы
+cd_hint_img_files=Перейдите в папку где находятся файлы: ".img", например: cd /sdcard
+err_cd=error: Ошибка перехода в директорию!
+err_dir_retype=Введите директорию правильно!
+last_used_dir_unknown=Последняя использованная папка ещё не была определена!
+enter_this_item_digit=Вводите цифру, соответствующую этому меню.
+choose_build_dir=Выберите папку для сборки:
+build_no_dirs=В "%s" нет доступных папок для сборки.
+build_no_dirs_short=В "%s" нет папок для сборки.
+build_all=Собрать все образы
+cd_hint_img_file=Перейдите в папку где находится файл ".img", например: cd /sdcard
+convert_no_img=В папке "%s" нет образов ".img" для конвертации.
+choose_file_convert=Выберите файл для конвертации:
+ot_tar_md5=Создание tar.md5
+ot_fw_img=Распаковка прошивок .img
+ot_fw_ofp=Распаковка прошивок .ofp|.ops
+ot_fw_pac=Распаковка прошивок .pac
+searching_files=Поиск файлов...
+extracting_from=Извлечение из /%s/%s...
+extract_fail=Ошибка при извлечении!
+got_image_size=Получен образ "%s" с размером: %s байт.
+saved_qfil=Сохранено в %s/UnpackerQfil
+images_extracted=Образы успешно извлечены!
+
+# ---- размер образа и папка сохранения (10_common.sh) ----
+size_free_ask=Введите желаемый размер свободного места для собираемого образа в мегабайтах:
+error=Ошибка!
+size_free_set=Установлен желаемый размер свободного места для собираемого образа ~ %s mb
+dir_free_here=В папке свободно: %s
+outdir_choose_list=Выберите выходную папку из списка в файле %s/path_list.txt:
+outdir_listed_missing=Папки %s не существует!
+outdir_list_empty=В файле path_list.txt нет записанных путей.
+outdir_no_list=Нет файла %s/path_list.txt!
+outdir_title=Выбор папки сохранения образа
+outdir_hint_enter=При нажатии "Enter", папка сохранения %s/UnpackerSystem...
+outdir_hint_zero=При вводе 0, выбор папки из списка в файле %s/path_list.txt...
+outdir_hint_path=Нажмите "Enter", введите 0 или свой путь к папке сохранения образа...
+outdir_set=Установлена папка сохранения выходного образа:
+outdir_not_writable="%s" недоступен для сохранения образа!
+outdir_warn_missing=Внимание! Папки сохранения не существует!
+size_detecting=Определение размера для сборки...
+size_orig=Оригинальный размер образа ~ %s mb
+size_add_ask=Введите размер в mb, который хотите добавить к образу:
+size_build_with=Собрать образ с размером ~ %s mb?
+yes=Да
+no_other_size=Нет, ввести другой размер
+size_bytes_ask=Введите размер в байтах:
+size_build_bytes=Собрать образ с размером: %s байт?
+size_not_aligned=Введённый размер не кратен "4096", собрать образ с размером: %s байт?
+
+# ---- распаковка .img (30_unpack_img.sh) ----
+unpack_convert_ok=Успешно завершена конвертация!
+unpack_empty_or_unsupported=Файл имеет нулевой размер или неподдерживаемый формат, дальнейшая распаковка невозможна!
+unpack_selected=Выбранные файлы:
+unpack_none_selected=Нет выбранных файлов
+unpack_all_selected=Выбраны все возможные файлы
+unpack_clear_selection=Очистить выбор
+unpack_selected_go=Распаковать выбранные образы
+unpack_skipped=Пропущена распаковка %s
+unpack_no_images=Нет образов для выбора!
+unpack_select_several=Выбрать несколько образов для распаковки
+unpack_no_img=В папке: /%s нет поддерживаемых образов ".img" для распаковки.
+unpack_from_system=Распаковка .img из папки: %s/UnpackerSystem
+unpack_from_super=Распаковка .img из папки: %s/UnpackerSuper
+unpack_from_payload=Распаковка .img из папки: %s/UnpackerPayload
+unpack_from_backup=Распаковка .img из папки: %s/UnpackerSystem/uka_backup
+unpack_from_qfil=Распаковка .img из папки: %s/UnpackerQfil
+unpack_from_last=Распаковка .img из последней использованной папки
+unpack_enter_path=Ввести путь к папке с образом .img
+last_dir_unknown=Последняя папка ещё не была определена!
+
+# ---- монтирование образов (31_mount.sh) ----
+mount_done=%s смонтирован в папку: %s/%s
+mount_already=Уже смонтированные образы в папке: "/%s"
+mount_none_mounted=Отсутствуют смонтированные образы в папке: "/%s"
+mount_sparse_list=Образы sparse в папке /%s:
+mount_choose_raw=Доступные raw-образы для монтирования. Выберите файл:
+mount_not_ext4=%s не является образом ext4.
+mount_is_sparse=%s является sparse-образом. Чтобы смонтировать, конвертируйте в raw.img.
+mount_no_img=В папке: "/%s" нет файлов *.img, доступных для монтирования.
+mount_from_system=Монтировать образ из папки: %s/UnpackerSystem
+mount_enter_path=Ввести путь к папке с образом .img для монтирования
+mount_unmount=Размонтировать образ
+mount_choose_umount=Выберите папку для размонтирования:
+exit_main_cap=Выход в Главное меню
+mount_no_umount=Нет папок для размонтирования.
+mount_bad_choice=Вводите цифру, соответствующую пунктам Меню: Монтирование образов
+
+# ---- распаковка .dat (32_unpack_dat.sh) ----
+dat_unpack_item=Распаковка.dat
+dat_unpack_last=Распаковка .dat из последней использованной папки
+cd_hint_dat_list=Перейдите в папку где находятся файлы: ".dat" и ".transfer.list", например: cd /sdcard
+dat_no_images=В папке "/%s" нет образов ".dat" для распаковки.
+
+# ---- распаковка .br (33_unpack_br.sh) ----
+br_unpack_item=Распаковать .br
+br_unpack_last=Распаковка .br из последней использованной папки
+cd_hint_br_list=Перейдите в папку где находятся файлы: ".br" и ".transfer.list", например: cd /sdcard
+br_no_images=В папке "/%s" нет образов ".br" для распаковки.
+
+# ---- сборка .img (40_build_img.sh) ----
+free_in_dir=В %s свободно: %s
+bimg_sparse=Собрать .img(sparse)
+bimg_raw=Собрать .img(raw)
+bimg_super=Сборка super.img
+bimg_fs_config=Запись в fs_config
+bimg_size_info=Информация о размере папки для сборки
+bimg_symlinks=Восстановление симлинков
+bimg_sparse_orig=Собрать .img(sparse) с оригинальным размером
+bimg_sparse_ask=Собрать .img(sparse) с вводом размера образа
+bimg_sparse_dir=Собрать .img(sparse) с размером папки для сборки
+bimg_sparse_ro=Собрать .img(sparse) в ro с shared_blocks
+bimg_sparse_erofs_ext4=Собрать .img(sparse)(erofs в ext4)
+bimg_sparse_erofs_erofs=Собрать .img(sparse)(erofs в erofs)
+bimg_sparse_ext4_erofs=Собрать .img(sparse)(ext4 в erofs)
+bimg_sparse_f2fs_ext4=Собрать .img(sparse)(f2fs в ext4)
+bimg_sparse_ubifs=Собрать .img(sparse)(ubifs)
+bimg_ubifs_sparse_run=Сборка ubifs(sparse): %s.sparse.%s...
+bimg_err_build=Error, ошибка при сборке!
+bimg_err_no_convert_file=Error, нет файла для конвертации!
+bimg_err_no_files=Error, нет файлов для сборки!
+bimg_raw_orig=Собрать .img(raw) с оригинальным размером
+bimg_raw_ask=Собрать .img(raw) с вводом размера образа
+bimg_raw_dir=Собрать .img(raw) с размером папки для сборки
+bimg_raw_ro=Собрать .img(raw) в ro с shared_blocks
+bimg_raw_erofs_ext4=Собрать .img(raw)(erofs в ext4)
+bimg_raw_erofs_erofs=Собрать .img(raw)(erofs в erofs)
+bimg_raw_ext4_erofs=Собрать .img(raw)(ext4 в erofs)
+bimg_raw_f2fs_ext4=Собрать .img(raw)(f2fs в ext4)
+bimg_raw_ubifs=Собрать .img(raw)(ubifs)
+bimg_ubifs_raw_run=Сборка ubifs(raw): %s.new.%s...
+bimg_super_check=Проверьте наличие нужных образов в папке %s/UnpackerSuper
+bimg_super_sparse=Собрать super.img(sparse)
+bimg_super_raw=Собрать super.img(raw)
+enter_this_menu_item=Вводите цифру, соответствующую пунктам этого меню.
+bimg_add_files=Добавьте папки или файлы в распакованный образ...
+bimg_write=Запись
+choose_dir=Выберите папку:
+bimg_cur_size=Текущий размер для сборки образа:
+bytes_n=%s байт
+bimg_dir_size=Размер папки "%s":
+bimg_min_size=Примерный минимальный размер с которым соберётся образ:
+bimg_choose_restore=Выберите папку для восстановления:
+bimg_restore_ok=Успешно восстановлено!
+bimg_restore_fail=Ошибка при восстановлении!
+bimg_no_backup=Нет сохранённого архива для восстановления!
+bimg_no_restore_dirs=В "%s" нет папок для восстановления.
+bimg_bad_choice=Вводите цифру, соответствующую пунктам Меню: Сборка sparse.img.
+
+# ---- сборка .dat (41_build_dat.sh) ----
+bdat_img=Собрать .img -> .dat
+bdat_img_ask=Собрать .img с вводом размера -> .dat
+bdat_img_dir=Собрать .img с размером папки для сборки -> .dat
+bdat_convert=Конвертировать ".img" в ".dat"
+bdat_choose_file=Выберите файл для конвертации в ".dat":
+bdat_bad_choice=Вводите цифру, соответствующую пунктам Меню: Сборка и конвертация в .dat.
+
+# ---- сборка .br (42_build_br.sh) ----
+bbr_img=Собрать .img -> .br
+bbr_img_ask=Собрать .img с вводом размера -> .br
+bbr_img_dir=Собрать .img с размером папки для сборки -> .br
+bbr_img_to_br=Конвертировать .img в .br
+bbr_dat_to_br=Конвертировать .dat в .br
+cd_hint_dat_file=Перейдите в папку где находится файл ".dat", например: cd /sdcard
+convert_no_dat=В папке "%s" нет образов ".dat" для конвертации.
+bbr_bad_choice=Вводите цифру, соответствующую пунктам Меню: Конвертация new.dat в .br
+
+# ---- конвертация sparse/raw (43_convert.sh) ----
+conv_raw_to_sparse=Конвертировать .img(raw) в .img (sparse)
+conv_sparse_to_raw=Конвертировать .img(sparse) в .img(raw)
+cd_hint_raw_file=Перейдите в папку где находится файл ".img(raw)", например: cd /sdcard
+conv_only_raw=Показаны только "raw" образы
+conv_choose_to_sparse=Выберите файл для конвертации в "sparse":
+conv_no_raw=В папке "/%s" нет "raw" образов для конвертации.
+cd_hint_sparse_file=Перейдите в папку где находится файл ".img(sparse)", например: cd /sdcard:
+conv_only_sparse=Показаны только "sparse" образы
+conv_choose_to_raw=Выберите файл для конвертации в "raw":
+conv_no_sparse=В папке "/%s" нет "sparse" образов для конвертации.
+conv_bad_choice=Вводите цифру, соответствующую пунктам Меню: Конвертация sparse > raw; raw > sparse
+
+# ---- прочие инструменты (50_tools.sh) ----
+ot_avb=Действия со структурой AVB
+ot_sin=Конвертация .sin -> .img
+ot_lz4=Конвертация .lz4|.zst|.xz|.lzma
+ot_qfil=Склеить образ из прошивки под Qfil
+ot_super_split=Разделение super.img на части
+ot_payload=Извлечение образов из payload.bin
+ot_update_app=Извлечение образов из UPDATE.APP
+ot_memblock=Создание образа из блока памяти текущей прошивки
+ot_ozip=Распаковка(конвертация) .ozip
+lz4_title=Меню: Конвертация .lz4|.zst|.xz|.lzma
+lz4_extract=Извлечение из .lz4|.zst|.xz|.lzma
+lz4_compress=Сжатие .img в .lz4|.zst|.xz|.lzma
+ot_bad_choice=Вводите цифру, соответствующую пунктам Меню: Прочие инструменты
+
+# ---- AVB (51_tools_avb.sh) ----
+avb_patch_vbmeta=Патч vbmeta
+avb_view=Просмотр структуры AVB файла
+avb_extract_pubkey=Извлечение публичного ключа подписи AVB
+avb_make_key=Создание своего ключа подписи AVB
+avb_replace_pubkey=Замена публичного ключа в образе
+avb_sign_boot=Подпись boot(recovery).img с выбором ключа
+avb_search_values=Ищем значения для патча...
+avb_patched_to=Успешно пропатчен /%s/%s -> /%s/%s
+avb_patch_status=Статус патча:  %s
+avb_patched=Успешно пропатчен /%s/%s
+avb_patch_fail=Ошибка при патче /%s/%s
+cd_hint_vbmeta=Перейдите в папку где находится файл "vbmeta.img", например: cd /sdcard
+avb_choose_patch_file=Выберите файл для патча:
+avb_choose_patch=Выберите патч для vbmeta:
+avb_no_vbmeta=В папке "/%s" нет файлов "vbmeta" для патча.
+cd_hint_any_img=Перейдите в папку где находится файл "*.img", например: cd /sdcard
+file_path=Файл: /%s/%s
+avb_not_found=Структура AVB не найдена!
+no_img_files=В папке "/%s" нет файлов "*.img"
+avb_choose_algo=Выберите алгоритм для создания ключа:
+avb_making_keys=Создание ключей %s_%s_private.pem и %s_%s_pubkey.pem...
+avb_private_ok=Успешно создан %s_%s_private.pem
+avb_private_saved=Сохранено: %s/%s_%s_private.pem
+avb_pubkey_ok=Успешно создан %s_%s_pubkey.pem
+avb_pubkey_saved=Сохранено: %s/%s_%s_pubkey.pem
+
+# ---- sin / lz4 / zst / xz (52_tools_images.sh) ----
+cd_hint_sin=Перейдите в папку где находится файл ".sin", например: cd /sdcard
+converting=Конвертация...
+sin_err_convert=Error. Ошибка при конвертации!
+sin_no_files=В папке "/%s" нет файлов ".sin".
+cd_hint_lz4=Перейдите в папку где находится файл .lz4|.zst||.xz|.lzma, например: cd /sdcard
+got_file_path=Получен файл: /%s/%s
+lz4_no_files=В папке "/%s" нет файлов для извлечения.
+compressing_to=Сжатие в %s...
+got_file_ext=Получен файл /%s/%s.%s
+convert_fail_plain=Ошибка при конвертации!
+lz4_choose_fmt=Выберите формат сжатия:
+lz4_no_img=В папке "/%s" нет файлов ".img" для сжатия.
+
+# ---- прошивки: Qfil, payload, UPDATE.APP, ozip (53_tools_firmware.sh) ----
+qfil_hint=Положите в папку: %s/UnpackerQfil все файлы "super_xx|system_xx|vendor_xx|userdata_xx" и все файлы ".xml", начинающиеся на "rawprogram*", либо файлы  "super|system|vendor.img_sparsechunk.*".
+qfil_free=В %s/UnpackerQfil свободно: %s
+qfil_merge=Склеить
+qfil_found_chunks=Найдены файлы "*sparsechunk*"
+qfil_merging=Склейка %s_chunk.raw.img...
+qfil_merge_ok=Успешно создан файл %s_chunk.raw.img
+saved_qfil_output=Сохранено в %s/UnpackerQfil/output
+qfil_merge_fail=Ошибка при склейке %s_chunk.raw.img!
+found_file=Найден файл %s
+qfil_merging_with=Склейка %s c использованием файла %s...
+qfil_size_fix_fail=Ошибка при корректировке размера %s
+error_occurred=Возникла ошибка
+qfil_no_file=Нет файла "%s" в %s/UnpackerQfil
+qfil_no_xml=Нет нужного файла .xml в %s/UnpackerQfil
+qfil_nothing_to_merge=Нет файлов для склейки в %s/UnpackerQfil
+qfil_convert_super=Конвертация %s -> super.raw.img...
+split_no_super=В папке "%s/UnpackerQfil" нет подходящего super.img для разделения.
+split_put_super=Положите super.img(raw), который надо разделить, в папку: %s/UnpackerQfil
+split_super=Разделить super.img
+payload_extract=Извлечение из payload.bin
+cd_hint_payload=Перейдите в папку где находится файл "payload.bin", например: cd /sdcard
+payload_cleaning=Очистка %s/UnpackerPayload...
+saved_payload=Сохранено в %s/UnpackerPayload!
+payload_old_method=Используем старый метод извлечения
+payload_no_bin=В папке "/%s" нет файлов ".bin" для извлечения образов.
+app_extract=Извлечение из UPDATE.APP
+cd_hint_app=Перейдите в папку где находится файл "*.app", например: cd /sdcard
+app_merging_super=Склеиваем разбитый на части super.img...
+saved_updateapp=Сохранено в %s/UnpackerUpdateApp!
+merge_fail=Ошибка при склеивании!
+app_no_files=В папке "/%s" нет файлов ".app" для извлечения образов.
+cd_hint_ozip=Перейдите в папку где находятся файлы: ".ozip", например: cd /sdcard
+err_occurred=error: Возникла ошибка!
+ozip_none=В папке "%s" нет файлов ".ozip".
+cd_hint_img_zip=Перейдите в папку где находится файл "*.img" или "*.zip", например: cd /sdcard
+md5_ok=Успешно создан файл: %s.md5
+md5_fail=Ошибка при создании %s.md5!
+convert_no_img_dir=В папке "%s" нет файлов ".img" для конвертации.
+
+# ---- прошивки производителей (54_tools_vendor.sh) ----
+cd_hint_fw_img=Перейдите в папку где находится файл прошивки ".img", например: cd /sdcard
+removing_old_dir=Удаление старой папки: %s/%s
+saved_to=Сохранено в %s/%s
+err_extract_en=Error! Ошибка при извлечении!
+err_no_update_img=Error! Ошибка при извлечении, нет update.img!
+fw_no_img=В папке "/%s" нет прошивок ".img" для извлечения образов.
+building_fw_img=Сборка прошивки .img...
+fw_built_ok=Успешно создан %s/%s_new.img
+fw_err_common=Ошибка при сборке общего образа!
+fw_err_primary=Ошибка при сборке первичного образа!
+fw_err_config=Ошибка конфигурации!
+fw_unpack_img=Распаковать прошивку .img
+fw_build_img=Собрать прошивку .img(Только Amlogic)
+fw_choose_region=Выберите регион для склейки super.raw.img:
+merging_wait=Склейка %s, Ждём...
+fw_merge_super_fail=Ошибка при склеивании super.raw.img!
+extracting_images_from=Извлечение образов из %s
+fw_extracted_to=Образы успешно извлечены в %s/UnpackerSystem/%s
+fw_split_super_found=Найден super.img, разбитый на части!
+fw_merging_super=Склеиваем super.raw.img! Ждём...
+fw_no_region_file=Нет файла для склейки по регионам!
+cd_hint_ofp=Перейдите в папку где находится файл прошивки ".ofp|.ops", например: cd /sdcard
+fw_no_ofp=В папке "/%s" нет прошивок ".ofp|.ops" для извлечения образов.
+fw_unpack_ofp=Распаковать прошивку .ofp|.ops
+cd_hint_pac=Перейдите в папку где находится файл прошивки ".pac", например: cd /sdcard
+extracting_images=Извлечение образов...
+err_extract_images=Error...Ошибка при извлечении образов!
+fw_no_pac=В папке "/%s" нет прошивок ".pac" для извлечения образов.
+fw_unpack_pac=Распаковать прошивку .pac
+# (эти четыре строки в 5.39 были по-английски; оставлены как были)
+fw_magic_rockchip=Detected Magic Rockchip...
+fw_magic_alwinner=Detected Magic Alwinner...
+fw_magic_amlogic=Detected Magic Amlogic...
+fw_rom_version=rom_version: %s
 
 # ---- installer (customize.sh reads these straight from the ZIP; the menu does not use them) ----
 inst_manager=Менеджер root: %s

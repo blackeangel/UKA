@@ -19,9 +19,9 @@ pack_dat_orig_size() {
 
   if [ ! -z "$d" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $d "Выход в главное меню"; do
+    select menu in $d "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -48,7 +48,7 @@ pack_dat_orig_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_dat_orig_size
             return
             break
@@ -58,7 +58,7 @@ pack_dat_orig_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_dat_orig_size
           return
           break
@@ -68,7 +68,7 @@ pack_dat_orig_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -89,9 +89,9 @@ pack_dat_custom_size() {
 
   if [ ! -z "$d" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $d "Выход в главное меню"; do
+    select menu in $d "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -130,7 +130,7 @@ pack_dat_custom_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_dat_custom_size
             return
             break
@@ -140,7 +140,7 @@ pack_dat_custom_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_dat_custom_size
           return
           break
@@ -150,7 +150,7 @@ pack_dat_custom_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -174,9 +174,9 @@ pack_dat_auto_size() {
 
   if [ ! -z "$d" ]; then
     echo
-    echo ".....Выберите папку для сборки:"
+    echo ".....$M_choose_build_dir"
     echo
-    select menu in $d "Собрать все образы" "Выход в главное меню" "Завершение работы"; do
+    select menu in $d "$M_build_all" "$M_exit_main" "$M_menu_exit"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -267,7 +267,7 @@ pack_dat_auto_size() {
           else
             clear
             echo
-            echo " Вводите цифры, соответствующие меню."
+            echo " $M_enter_menu_digits"
             pack_dat_auto_size
             return
             break
@@ -277,7 +277,7 @@ pack_dat_auto_size() {
         *)
           clear
           echo
-          echo " Вводите цифры, соответствующие меню."
+          echo " $M_enter_menu_digits"
           pack_dat_auto_size
           return
           break
@@ -287,7 +287,7 @@ pack_dat_auto_size() {
   else
     clear
     echo
-    echo ....."В \"$PWD\" нет доступных папок для сборки."
+    printf ".....$M_build_no_dirs\n" "$PWD"
     echo
     main_menu
     return
@@ -299,9 +299,9 @@ menu_build_dat() {
   file_size=${dir}/pack_img_dat
   check_dat="222"
   echo
-  echo "      Меню: Сборка и конвертация в .dat"
+  echo "      $M_menu_build_dat"
   echo
-  select img in "Собрать .img -> .dat" "Собрать .img с вводом размера -> .dat" "Собрать .img с размером папки для сборки -> .dat" "Конвертировать \".img\" в \".dat\"" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_bdat_img" "$M_bdat_img_ask" "$M_bdat_img_dir" "$M_bdat_convert" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -331,7 +331,7 @@ menu_build_dat() {
         clear
         pack_dat_from_custom_dir() {
           echo
-          echo "..Перейдите в папку где находится файл \".img\", например: cd /sdcard"
+          echo "..$M_cd_hint_img_file"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -345,9 +345,9 @@ menu_build_dat() {
 
             if [ ! -z "$v" ]; then
               echo
-              echo ".....Выберите файл для конвертации в \".dat\":"
+              echo ".....$M_bdat_choose_file"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -368,7 +368,7 @@ menu_build_dat() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       pack_dat_from_custom_dir
                       return
                       break
@@ -378,7 +378,7 @@ menu_build_dat() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     pack_dat_from_custom_dir
                     return
                     break
@@ -387,7 +387,7 @@ menu_build_dat() {
               done
             else
               echo
-              echo ....."В папке \"$nd\" нет образов \".img\" для конвертации."
+              printf ".....$M_convert_no_img\n" "$nd"
               echo
               main_menu
               return
@@ -395,9 +395,9 @@ menu_build_dat() {
             echo
           else
             echo
-            echo .....error: Ошибка перехода в директорию!
+            echo ".....$M_err_cd"
             echo
-            echo Введите директорию правильно!
+            echo "$M_err_dir_retype"
             echo
             pack_dat_from_custom_dir
             return
@@ -416,7 +416,7 @@ menu_build_dat() {
         clear
         break
         ;;
-      *) echo "Вводите цифру, соответствующую пунктам Меню: Сборка и конвертация в .dat." ;;
+      *) echo "$M_bdat_bad_choice" ;;
     esac
   done
   return

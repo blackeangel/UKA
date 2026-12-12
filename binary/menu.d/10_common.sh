@@ -46,7 +46,7 @@ ask_free_space() {
 
   echo
   echo
-  echo ".....Введите желаемый размер свободного места для собираемого образа в мегабайтах:"
+  echo ".....$M_size_free_ask"
   echo
   read a && set -- "$a"
   if [ $(echo $?) -eq 0 ]; then
@@ -61,19 +61,19 @@ ask_free_space() {
     fi
   else
     echo
-    echo ".....Ошибка!"
+    echo ".....$M_error"
     echo
   fi
   clear
   echo
-  echo ".....Установлен желаемый размер свободного места для собираемого образа ~ "$get_size_print" mb"
+  printf ".....$M_size_free_set\n" "$get_size_print"
   echo
   return
 }
 
 show_outdir_free_space() {
   free_space="$(busybox df -h "$outdir" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
-  echo "    В папке свободно: "$free_space""
+  printf "    $M_dir_free_here\n" "$free_space"
   return
 }
 
@@ -89,7 +89,7 @@ choose_outdir_from_list() {
     if [ ! -z "$v" ]; then
       clear
       echo
-      echo ".....Выберите выходную папку из списка в файле $UKA_STATE/path_list.txt: "
+      printf ".....$M_outdir_choose_list \n" "$UKA_STATE"
       echo
       select menu in $v "$UKA_WORK/UnpackerSystem"; do
         case $REPLY in
@@ -110,7 +110,7 @@ choose_outdir_from_list() {
                 outdir="$UKA_WORK/UnpackerSystem"
                 set -- $outdir
                 echo
-                echo ".....Папки $file не существует!"
+                printf ".....$M_outdir_listed_missing\n" "$file"
               fi
               return
               break
@@ -146,7 +146,7 @@ choose_outdir_from_list() {
     else
       clear
       echo
-      echo ....."В файле path_list.txt нет записанных путей."
+      echo ".....$M_outdir_list_empty"
       echo
       outdir="$UKA_WORK/UnpackerSystem"
       set -- $outdir
@@ -155,7 +155,7 @@ choose_outdir_from_list() {
   else
     clear
     echo
-    echo ....."Нет файла $UKA_STATE/path_list.txt!"
+    printf ".....$M_outdir_no_list\n" "$UKA_STATE"
     echo
     outdir="$UKA_WORK/UnpackerSystem"
     set -- $outdir
@@ -167,24 +167,24 @@ choose_outdir_from_list() {
 choose_outdir() {
 
   echo
-  echo "     Выбор папки сохранения образа    "
+  echo "     $M_outdir_title    "
   echo "     -----------------------------    "
   echo
   #echo ".....При вводе 0, папка сохранения: $UKA_WORK/UnpackerSystem"
-  echo ".....При нажатии \"Enter\", папка сохранения $UKA_WORK/UnpackerSystem..."
-  echo ".....При вводе 0, выбор папки из списка в файле $UKA_STATE/path_list.txt..."
+  printf ".....$M_outdir_hint_enter\n" "$UKA_WORK"
+  printf ".....$M_outdir_hint_zero\n" "$UKA_STATE"
   echo
-  echo ".....Нажмите \"Enter\", введите 0 или свой путь к папке сохранения образа..."
+  echo ".....$M_outdir_hint_path"
   echo
   read h && if [ "$h" = "0" ]; then
 
-    choose_outdir_from_list #функция выбора папки из списка.
+    choose_outdir_from_list # asks for a folder from the saved list
     #set -- $outdir
     #mkdir "$outdir" 2> /dev/null
 
     #clear
     echo
-    echo "    Установлена папка сохранения выходного образа:"
+    echo "    $M_outdir_set"
     echo "    $outdir"
     show_outdir_free_space
   elif [ -d "$h" -o -d /"$h" -a ! -z "$h" ]; then
@@ -195,7 +195,7 @@ choose_outdir() {
 
       clear
       echo
-      echo "    Установлена папка сохранения выходного образа:"
+      echo "    $M_outdir_set"
       set -- $outdir
       echo "    $outdir"
       show_outdir_free_space
@@ -203,9 +203,9 @@ choose_outdir() {
     else
       clear
       echo
-      echo "    \"$outdir\" недоступен для сохранения образа!"
+      printf "    $M_outdir_not_writable\n" "$outdir"
       echo
-      echo "    Установлена папка сохранения выходного образа:"
+      echo "    $M_outdir_set"
       outdir=$UKA_WORK/UnpackerSystem
       set -- $outdir
       mkdir "$outdir" 2>/dev/null
@@ -216,9 +216,9 @@ choose_outdir() {
   else
     clear
     echo
-    echo "....Внимание! Папки сохранения не существует!"
+    echo "....$M_outdir_warn_missing"
     echo
-    echo "    Установлена папка сохранения выходного образа:"
+    echo "    $M_outdir_set"
     outdir=$UKA_WORK/UnpackerSystem
     set -- $outdir
     mkdir "$outdir" 2>/dev/null
@@ -245,7 +245,7 @@ try_make_ext4() {
 calc_image_size() {
   #cd $UKA_WORK/UnpackerSystem
   echo
-  echo ".....Определение размера для сборки..."
+  echo ".....$M_size_detecting"
   echo
 
   #i="$(avbtool add_hashtree_footer --partition_size "$(busybox expr $(busybox du -s "$pack_d" | busybox awk '{ print $1 }') \* 1024)" --do_not_generate_fec --calc_max_image_size)"
@@ -307,8 +307,8 @@ ask_size_to_add() {
   real_size_orig="$(cat "$config"/"$pack_d"_size.txt)"
   real_size_orig_mb=$(busybox expr "$real_size_orig" / 1024 / 1024)
   echo
-  echo ".....Оригинальный размер образа ~ "$real_size_orig_mb" mb"
-  echo ".....Введите размер в mb, который хотите добавить к образу:"
+  printf ".....$M_size_orig\n" "$real_size_orig_mb"
+  echo ".....$M_size_add_ask"
   echo
   read a && set -- "$a"
   if [ $(echo $?) -eq 0 ]; then
@@ -324,7 +324,7 @@ ask_size_to_add() {
     echo
   else
     echo
-    echo ".....Ошибка!"
+    echo ".....$M_error"
     echo
     ask_size_to_add
     return
@@ -336,15 +336,15 @@ confirm_size_to_add() {
   clear
   if [ "$r_size" != 0 ]; then
     echo
-    echo "...Оригинальный размер образа ~ "$real_size_orig_mb" mb"
-    echo "...Собрать образ с размером ~ ${real_size} mb?"
+    printf "...$M_size_orig\n" "$real_size_orig_mb"
+    printf "...$M_size_build_with\n" "${real_size}"
     echo
   #else
   #echo
   #echo "...Введённый размер не кратен \"4096\", собрать образ с размером: $r_size байт?"
   #echo
   fi
-  select img in "Да" "Нет, ввести другой размер" "Выход в главное меню"; do
+  select img in "$M_yes" "$M_no_other_size" "$M_exit_main"; do
     case $REPLY in
       1)
         set -- "$r_size"
@@ -374,7 +374,7 @@ confirm_size_to_add() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие этому меню."
+        echo "      $M_enter_this_menu_digits"
         confirm_size_to_add
         return
         break
@@ -387,7 +387,7 @@ confirm_size_to_add() {
 ask_size_bytes() {
   clear
   echo
-  echo ".....Введите размер в байтах:"
+  echo ".....$M_size_bytes_ask"
   echo
   read a && set -- "$a"
   if [ $(echo $?) -eq 0 ]; then
@@ -399,7 +399,7 @@ ask_size_bytes() {
     echo
   else
     echo
-    echo ".....Ошибка!"
+    echo ".....$M_error"
     echo
     ask_size_bytes
     return
@@ -411,14 +411,14 @@ confirm_size_bytes() {
   clear
   if [ "$a" = "$r_size" ]; then
     echo
-    echo "...Собрать образ с размером: $r_size байт?"
+    printf "...$M_size_build_bytes\n" "$r_size"
     echo
   else
     echo
-    echo "...Введённый размер не кратен \"4096\", собрать образ с размером: $r_size байт?"
+    printf "...$M_size_not_aligned\n" "$r_size"
     echo
   fi
-  select img in "Да" "Нет, ввести другой размер" "Выход в главное меню"; do
+  select img in "$M_yes" "$M_no_other_size" "$M_exit_main"; do
     case $REPLY in
       1)
         set -- "$r_size"
@@ -448,7 +448,7 @@ confirm_size_bytes() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие этому меню."
+        echo "      $M_enter_this_menu_digits"
         confirm_size_bytes
         return
         break

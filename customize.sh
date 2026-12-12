@@ -322,7 +322,7 @@ inst_unpack_zip 'binary/*' || {
   [ ! -s "$UKA_ERR" ] || ui_print "      $(tail -n 2 "$UKA_ERR")"
   inst_die inst_unpack_bad binary/
 }
-inst_need binary/menu binary/menu.d/00_env.sh binary/menu.d/90_main.sh binary/lang/en.lang \
+inst_need binary/menu binary/menu.d/00_env.sh binary/lang/en.lang \
   binary/busybox
 
 # modes and the SELinux context now, while binary/ is small; python is unpacked

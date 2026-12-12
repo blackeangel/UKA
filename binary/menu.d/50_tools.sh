@@ -8,10 +8,10 @@
 
 menu_tools() {
   echo
-  echo "      Меню: Прочие инструменты"
+  echo "      $M_menu_tools"
   echo
 
-  select img in "Действия со структурой AVB" "Конвертация .sin -> .img" "Конвертация .lz4|.zst|.xz|.lzma" "Склеить образ из прошивки под Qfil" "Разделение super.img на части" "Извлечение образов из payload.bin" "Извлечение образов из UPDATE.APP" "Создание образа из блока памяти текущей прошивки" "Распаковка(конвертация) .ozip" "Создание tar.md5" "Распаковка прошивок .img" "Распаковка прошивок .ofp|.ops" "Распаковка прошивок .pac" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_ot_avb" "$M_ot_sin" "$M_ot_lz4" "$M_ot_qfil" "$M_ot_super_split" "$M_ot_payload" "$M_ot_update_app" "$M_ot_memblock" "$M_ot_ozip" "$M_ot_tar_md5" "$M_ot_fw_img" "$M_ot_fw_ofp" "$M_ot_fw_pac" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -29,9 +29,9 @@ menu_tools() {
       3)
         clear
         echo
-        echo "      Меню: Конвертация .lz4|.zst|.xz|.lzma"
+        echo "      $M_lz4_title"
         echo
-        select img in "Извлечение из .lz4|.zst|.xz|.lzma" "Сжатие .img в .lz4|.zst|.xz|.lzma" "Выход в главное меню" "Завершение работы"; do
+        select img in "$M_lz4_extract" "$M_lz4_compress" "$M_exit_main" "$M_menu_exit"; do
           case $REPLY in
             1)
               clear
@@ -134,7 +134,7 @@ menu_tools() {
         clear
         break
         ;;
-      *) echo "Вводите цифру, соответствующую пунктам Меню: Прочие инструменты" ;;
+      *) echo "$M_ot_bad_choice" ;;
     esac
   done
   return

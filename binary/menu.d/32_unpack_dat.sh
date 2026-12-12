@@ -8,15 +8,15 @@
 
 menu_unpack_dat() {
   echo
-  echo "      Меню: Распаковка .dat"
+  echo "      $M_menu_unpack_dat"
   echo
-  select img in "Распаковка.dat" "Распаковка .dat из последней использованной папки" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_dat_unpack_item" "$M_dat_unpack_last" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
         cd
         echo
-        echo "..Перейдите в папку где находятся файлы: \".dat\" и \".transfer.list\", например: cd /sdcard"
+        echo "..$M_cd_hint_dat_list"
         unpack_dat_in_custom_dir() {
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
@@ -31,15 +31,15 @@ menu_unpack_dat() {
               free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
               free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
               echo
-              echo "...Находимся в папке: /$ndd"
-              echo "...В /${ndd} свободно: $free_space"
+              printf "...$M_current_dir\n" "$ndd"
+              printf "...$M_free_in\n" "${ndd}" "$free_space"
               if [ "$free_space" != "$free_data" ]; then
-                echo "...В /data свободно: $free_data"
+                printf "...$M_free_in_data\n" "$free_data"
               fi
               echo
-              echo ".....Выберите файл для распаковки:"
+              echo ".....$M_choose_file_unpack"
               echo
-              select menu in $v "Выход в главное меню" "Завершение работы"; do
+              select menu in $v "$M_exit_main" "$M_menu_exit"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -66,7 +66,7 @@ menu_unpack_dat() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       menu_unpack_dat
                       return
                       break
@@ -76,7 +76,7 @@ menu_unpack_dat() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     menu_unpack_dat
                     return
                     break
@@ -85,7 +85,7 @@ menu_unpack_dat() {
               done
             else
               echo
-              echo ".....В папке \"/$ndd\" нет образов \".dat\" для распаковки."
+              printf ".....$M_dat_no_images\n" "$ndd"
               echo
               main_menu
               return
@@ -93,9 +93,9 @@ menu_unpack_dat() {
             echo
           else
             echo
-            echo ".....error: Ошибка перехода в директорию!"
+            echo ".....$M_err_cd"
             echo
-            echo "Введите директорию правильно!"
+            echo "$M_err_dir_retype"
             echo
             unpack_dat_in_custom_dir
             return
@@ -116,15 +116,15 @@ menu_unpack_dat() {
             free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
             free_data="$(busybox df -h /data | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
             echo
-            echo "...Находимся в папке: /$ndd"
-            echo "...В /${ndd} свободно: $free_space"
+            printf "...$M_current_dir\n" "$ndd"
+            printf "...$M_free_in\n" "${ndd}" "$free_space"
             if [ "$free_space" != "$free_data" ]; then
-              echo "...В /data свободно: $free_data"
+              printf "...$M_free_in_data\n" "$free_data"
             fi
             echo
-            echo ".....Выберите файл для распаковки:"
+            echo ".....$M_choose_file_unpack"
             echo
-            select menu in $v "Выход в главное меню" "Завершение работы"; do
+            select menu in $v "$M_exit_main" "$M_menu_exit"; do
               case $REPLY in
                 [1-9]*)
                   i="$#"
@@ -151,7 +151,7 @@ menu_unpack_dat() {
                   else
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     menu_unpack_dat
                     return
                     break
@@ -161,7 +161,7 @@ menu_unpack_dat() {
                 *)
                   clear
                   echo
-                  echo "      Вводите цифры, соответствующие меню."
+                  echo "      $M_enter_menu_digits"
                   menu_unpack_dat
                   return
                   break
@@ -170,7 +170,7 @@ menu_unpack_dat() {
             done
           else
             echo
-            echo ".....В папке \"/$ndd\" нет образов \".dat\" для распаковки."
+            printf ".....$M_dat_no_images\n" "$ndd"
             echo
             main_menu
             return
@@ -187,7 +187,7 @@ menu_unpack_dat() {
           return
         else
           echo
-          echo ".....Последняя использованная папка ещё не была определена!"
+          echo ".....$M_last_used_dir_unknown"
           echo
           main_menu
         fi
@@ -205,7 +205,7 @@ menu_unpack_dat() {
       *)
         clear
         echo
-        echo ".....Вводите цифру, соответствующую этому меню."
+        echo ".....$M_enter_this_item_digit"
         menu_unpack_dat
         break
         ;;

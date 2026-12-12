@@ -10,11 +10,11 @@ menu_qfil_merge() {
 
   free_space="$(busybox df -h $UKA_WORK/UnpackerQfil | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo
-  echo "     Положите в папку: $UKA_WORK/UnpackerQfil все файлы \"super_xx|system_xx|vendor_xx|userdata_xx\" и все файлы \".xml\", начинающиеся на \"rawprogram*\", либо файлы  \"super|system|vendor.img_sparsechunk.*\"."
+  printf "     $M_qfil_hint\n" "$UKA_WORK"
   echo
-  echo "...В $UKA_WORK/UnpackerQfil свободно: $free_space"
+  printf "...$M_qfil_free\n" "$UKA_WORK" "$free_space"
   echo
-  select img in "Склеить" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_qfil_merge" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -26,7 +26,7 @@ menu_qfil_merge() {
           if [ ! -z "$(busybox ls *chunk* 2>/dev/null)" ]; then
 
             echo
-            echo ".....Найдены файлы \"*sparsechunk*\""
+            echo ".....$M_qfil_found_chunks"
             echo
             for name in "super" "system" "vendor" "product"; do
               #name1=$(busybox find . -name "${name}*sparsechunk.*[0-9]" -a ! -name "${name}*sparsechunk.*[0-9][0-9]" | sort -n)
@@ -37,16 +37,16 @@ menu_qfil_merge() {
                 mkdir ./output 2>/dev/null
 
                 #name_out=$(echo $name1 | busybox sed 's!./!!' | busybox awk -F"img" '{ print $1 }')
-                echo ".....Склейка ${name}_chunk.raw.img..."
+                printf ".....$M_qfil_merging\n" "${name}"
                 simg2img ${name1} ${name2} ./output/${name}_chunk.raw.img
                 if [ "$?" -eq "0" ]; then
                   #echo
-                  echo ".....Успешно создан файл ${name}_chunk.raw.img"
-                  echo ".....Сохранено в $UKA_WORK/UnpackerQfil/output"
+                  printf ".....$M_qfil_merge_ok\n" "${name}"
+                  printf ".....$M_saved_qfil_output\n" "$UKA_WORK"
                   echo
                 else
                   echo
-                  echo ".....Ошибка при склейке ${name}_chunk.raw.img!"
+                  printf ".....$M_qfil_merge_fail\n" "${name}"
                   echo
                 fi
               fi
@@ -55,7 +55,7 @@ menu_qfil_merge() {
           elif [ ! -z "$(busybox ls super.img*[0-9] 2>/dev/null)" ]; then
 
             echo
-            echo ".....Найдены файлы \"*sparsechunk*\""
+            echo ".....$M_qfil_found_chunks"
             echo
             for name in "super"; do
 
@@ -65,16 +65,16 @@ menu_qfil_merge() {
               if [ ! -z "${name1}" ]; then
                 mkdir ./output 2>/dev/null
 
-                echo ".....Склейка ${name}_chunk.raw.img..."
+                printf ".....$M_qfil_merging\n" "${name}"
                 simg2img ${name1} ${name2} ./output/${name}_chunk.raw.img
                 if [ "$?" -eq "0" ]; then
                   #echo
-                  echo ".....Успешно создан файл ${name}_chunk.raw.img"
-                  echo ".....Сохранено в $UKA_WORK/UnpackerQfil/output"
+                  printf ".....$M_qfil_merge_ok\n" "${name}"
+                  printf ".....$M_saved_qfil_output\n" "$UKA_WORK"
                   echo
                 else
                   echo
-                  echo ".....Ошибка при склейке ${name}_chunk.raw.img!"
+                  printf ".....$M_qfil_merge_fail\n" "${name}"
                   echo
                 fi
               fi
@@ -102,8 +102,8 @@ menu_qfil_merge() {
               check_name="$(busybox cat $rab_file | busybox awk -v var="$name" -F"filename=" '$2 ~ var { print $2}' | busybox cut -d" " -f1 | busybox sed '1!d; s!"!!g')"
               if [ -f ./$check_name ]; then
                 echo
-                echo ".....Найден файл ${rab_file}"
-                echo ".....Склейка $obraz c использованием файла $rab_file..."
+                printf ".....$M_found_file\n" "${rab_file}"
+                printf ".....$M_qfil_merging_with\n" "$obraz" "$rab_file"
                 python31 $UKA_BIN/bin_system/qfil1.py $UKA_WORK/UnpackerQfil/"$rab_file" "$name"
                 if [ "$?" -eq "0" ]; then
                   obraz_real="$UKA_WORK/UnpackerQfil/$obraz"
@@ -114,33 +114,33 @@ menu_qfil_merge() {
                     busybox truncate -s "$size_obraz_r" "$obraz_real"
                     if [ "$?" -eq "0" ]; then
                       echo
-                      echo " .....Получен образ \"$obraz\" с размером: $size_obraz_r байт."
-                      echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
+                      printf " .....$M_got_image_size\n" "$obraz" "$size_obraz_r"
+                      printf ".....$M_saved_qfil\n" "$UKA_WORK"
                     else
                       echo
-                      echo "Ошибка при корректировке размера $obraz"
+                      printf "$M_qfil_size_fix_fail\n" "$obraz"
                       echo
                     fi
                   else
                     resize_ext4_to_blockcount
                   fi
                 else
-                  echo ".....Возникла ошибка"
+                  echo ".....$M_error_occurred"
                   echo
                 fi
               else
                 echo
-                echo ".....Нет файла \"$check_name\" в $UKA_WORK/UnpackerQfil" >>qfil.log
+                printf ".....$M_qfil_no_file\n" "$check_name" "$UKA_WORK" >>qfil.log
               fi
             else
               #clear
               echo
-              echo ".....Нет нужного файла .xml в $UKA_WORK/UnpackerQfil" >>qfil.log
+              printf ".....$M_qfil_no_xml\n" "$UKA_WORK" >>qfil.log
             fi
           done
         else
           echo
-          echo ".....Нет файлов для склейки в $UKA_WORK/UnpackerQfil"
+          printf ".....$M_qfil_nothing_to_merge\n" "$UKA_WORK"
         fi
         main_menu
         break
@@ -157,7 +157,7 @@ menu_qfil_merge() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие этому меню."
+        echo "      $M_enter_this_menu_digits"
         menu_qfil_merge
         break
         ;;
@@ -179,9 +179,9 @@ split_super_img() {
 
   if [ ! -z "$v" ]; then
     echo
-    echo ".....Выберите файл:"
+    echo ".....$M_choose_file"
     echo
-    select menu in $v "Выход в главное меню"; do
+    select menu in $v "$M_exit_main"; do
       case $REPLY in
         [1-9]*)
           i="$#"
@@ -193,7 +193,7 @@ split_super_img() {
             if [ ! -z "$(busybox hexdump -C -n 2000 "$file" | grep -o "3a ff 26 ed")" ]; then
 
               echo
-              echo "......Конвертация $file -> super.raw.img..."
+              printf "......$M_qfil_convert_super\n" "$file"
               echo
               simg2img "$file" $UKA_WORK/UnpackerQfil/super.raw.img
               if [ "$?" -eq "0" ]; then
@@ -201,7 +201,7 @@ split_super_img() {
                 . $UKA_BIN/ai
               else
                 echo
-                echo ".....Ошибка при конвертации $file"
+                printf ".....$M_convert_fail\n" "$file"
                 echo
               fi
             else
@@ -218,7 +218,7 @@ split_super_img() {
           else
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             split_super_img
             return
             break
@@ -228,7 +228,7 @@ split_super_img() {
         *)
           clear
           echo
-          echo "      Вводите цифры, соответствующие меню."
+          echo "      $M_enter_menu_digits"
           split_super_img
           return
           break
@@ -237,7 +237,7 @@ split_super_img() {
     done
   else
     echo
-    echo ....."В папке \"$UKA_WORK/UnpackerQfil\" нет подходящего super.img для разделения."
+    printf ".....$M_split_no_super\n" "$UKA_WORK"
     echo
     main_menu
     return
@@ -247,13 +247,13 @@ split_super_img() {
 
 menu_split_super() {
   echo
-  echo "...Положите super.img(raw), который надо разделить, в папку: $UKA_WORK/UnpackerQfil"
+  printf "...$M_split_put_super\n" "$UKA_WORK"
 
   free_space="$(busybox df -h $UKA_WORK/UnpackerQfil | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
   echo
-  echo "...В $UKA_WORK/UnpackerQfil свободно: $free_space"
+  printf "...$M_qfil_free\n" "$UKA_WORK" "$free_space"
   echo
-  select img in "Разделить super.img" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_split_super" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -274,7 +274,7 @@ menu_split_super() {
       *)
         clear
         echo
-        echo "      Вводите цифры, соответствующие этому меню."
+        echo "      $M_enter_this_menu_digits"
         menu_split_super
         break
         ;;
@@ -285,9 +285,9 @@ menu_split_super() {
 
 menu_payload_extract() {
   echo
-  echo "         Извлечение из payload.bin     "
+  echo "         $M_payload_extract     "
   echo
-  echo "..Перейдите в папку где находится файл \"payload.bin\", например: cd /sdcard"
+  echo "..$M_cd_hint_payload"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
@@ -304,9 +304,9 @@ menu_payload_extract() {
 
     if [ ! -z "$v" ]; then
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -315,26 +315,26 @@ menu_payload_extract() {
             if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
               clear
               echo
-              echo ".....Очистка $UKA_WORK/UnpackerPayload..."
+              printf ".....$M_payload_cleaning\n" "$UKA_WORK"
               #echo
               busybox find $UKA_WORK/UnpackerPayload/* -maxdepth 1 ! -name "*.bin" -type f -exec busybox rm -f {} \; 2>/dev/null
               echo
-              echo ".....Извлечение из /$nd/$file..."
+              printf ".....$M_extracting_from\n" "$nd" "$file"
               echo
 
               otadump7x64 -c 8 -o $UKA_WORK/UnpackerPayload "$file"
               if [ $(echo $?) -eq 0 ]; then
                 clear
                 echo
-                echo ".....Образы успешно извлечены!"
-                echo ".....Сохранено в $UKA_WORK/UnpackerPayload!"
+                echo ".....$M_images_extracted"
+                printf ".....$M_saved_payload\n" "$UKA_WORK"
                 echo
               else
                 echo
-                echo ".....Ошибка при извлечении!"
+                echo ".....$M_extract_fail"
                 echo
-                echo ".....Используем старый метод извлечения"
-                echo ".....Извлечение из /$nd/$file..."
+                echo ".....$M_payload_old_method"
+                printf ".....$M_extracting_from\n" "$nd" "$file"
                 echo
 
                 busybox find $UKA_WORK/UnpackerPayload/* -maxdepth 1 ! -name "*.bin" -type f -exec busybox rm -f {} \; 2>/dev/null
@@ -342,12 +342,12 @@ menu_payload_extract() {
                 if [ $(echo $?) -eq 0 ]; then
                   clear
                   echo
-                  echo ".....Образы успешно извлечены!"
-                  echo ".....Сохранено в $UKA_WORK/UnpackerPayload!"
+                  echo ".....$M_images_extracted"
+                  printf ".....$M_saved_payload\n" "$UKA_WORK"
                   echo
                 else
                   echo
-                  echo ".....Ошибка при извлечении!"
+                  echo ".....$M_extract_fail"
                   echo
                 fi
               fi
@@ -362,7 +362,7 @@ menu_payload_extract() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               menu_payload_extract
               return
               break
@@ -372,7 +372,7 @@ menu_payload_extract() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             menu_payload_extract
             return
             break
@@ -381,7 +381,7 @@ menu_payload_extract() {
       done
     else
       echo
-      echo ....."В папке \"/$nd\" нет файлов \".bin\" для извлечения образов."
+      printf ".....$M_payload_no_bin\n" "$nd"
       echo
       main_menu
       return
@@ -389,9 +389,9 @@ menu_payload_extract() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     menu_payload_extract
     return
@@ -401,9 +401,9 @@ menu_payload_extract() {
 
 menu_update_app() {
   echo
-  echo "         Извлечение из UPDATE.APP     "
+  echo "         $M_app_extract     "
   echo
-  echo "..Перейдите в папку где находится файл \"*.app\", например: cd /sdcard"
+  echo "..$M_cd_hint_app"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
@@ -422,9 +422,9 @@ menu_update_app() {
 
     if [ ! -z "$v" ]; then
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -433,7 +433,7 @@ menu_update_app() {
             if [ ! -z "$file" -a "$REPLY" -lt "$i" ]; then
               clear
               echo
-              echo ".....Извлечение из /$nd/$file..."
+              printf ".....$M_extracting_from\n" "$nd" "$file"
               echo
               python31 $UKA_BIN/bin_system/splitapp_v2.py -f "$file" -o $UKA_WORK/UnpackerUpdateApp
 
@@ -442,27 +442,27 @@ menu_update_app() {
                 napp=$(busybox find -name "super_[0-9].img" -type f | sort -n)
                 if [ ! -z "$napp" ]; then
                   echo
-                  echo ".....Склеиваем разбитый на части super.img..."
+                  echo ".....$M_app_merging_super"
                   simg2img ${napp} super.raw.img
                   if [ $(echo $?) -eq 0 ]; then
                     echo
-                    echo ".....Образы успешно извлечены!"
-                    echo ".....Сохранено в $UKA_WORK/UnpackerUpdateApp!"
+                    echo ".....$M_images_extracted"
+                    printf ".....$M_saved_updateapp\n" "$UKA_WORK"
                     echo
                   else
                     echo
-                    echo ".....Ошибка при склеивании!"
+                    echo ".....$M_merge_fail"
                     echo
                   fi
                 else
                   echo
-                  echo ".....Образы успешно извлечены!"
-                  echo ".....Сохранено в $UKA_WORK/UnpackerUpdateApp!"
+                  echo ".....$M_images_extracted"
+                  printf ".....$M_saved_updateapp\n" "$UKA_WORK"
                   echo
                 fi
               else
                 echo
-                echo ".....Ошибка при извлечении!"
+                echo ".....$M_extract_fail"
                 echo
               fi
               main_menu
@@ -476,7 +476,7 @@ menu_update_app() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               menu_update_app
               return
               break
@@ -486,7 +486,7 @@ menu_update_app() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             menu_update_app
             return
             break
@@ -495,7 +495,7 @@ menu_update_app() {
       done
     else
       echo
-      echo ....."В папке \"/$nd\" нет файлов \".app\" для извлечения образов."
+      printf ".....$M_app_no_files\n" "$nd"
       echo
       main_menu
       return
@@ -503,9 +503,9 @@ menu_update_app() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     menu_update_app
     return
@@ -516,7 +516,7 @@ menu_update_app() {
 menu_ozip() {
   cd
   echo
-  echo "...Перейдите в папку где находятся файлы: \".ozip\", например: cd /sdcard"
+  echo "...$M_cd_hint_ozip"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     nd=$(echo $b | busybox awk '{ print $2 }')
@@ -530,9 +530,9 @@ menu_ozip() {
       set -- $v
       if [ ! -z "$v" ]; then
         echo
-        echo ".....Выберите файл:"
+        echo ".....$M_choose_file"
         echo
-        select menu in $v "Выход в главное меню"; do
+        select menu in $v "$M_exit_main"; do
           case $REPLY in
             [1-9]*)
               i="$#"
@@ -544,11 +544,11 @@ menu_ozip() {
                 python31 $UKA_BIN/bin_system/ozipdecrypt.py "$file"
                 if [ $(echo $?) -eq 0 ]; then
                   echo
-                  echo ".....Успешно завершено!"
+                  echo ".....$M_done_ok"
                   echo
                 else
                   echo
-                  echo ".....error: Возникла ошибка!"
+                  echo ".....$M_err_occurred"
                   echo
                 fi
                 main_menu
@@ -562,7 +562,7 @@ menu_ozip() {
               else
                 clear
                 echo
-                echo "      Вводите цифры, соответствующие меню."
+                echo "      $M_enter_menu_digits"
                 ozip_decrypt_in_dir
                 return
                 break
@@ -572,7 +572,7 @@ menu_ozip() {
             *)
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               ozip_decrypt_in_dir
               return
               break
@@ -581,7 +581,7 @@ menu_ozip() {
         done
       else
         echo
-        echo ".....В папке \"$nd\" нет файлов \".ozip\"."
+        printf ".....$M_ozip_none\n" "$nd"
         echo
         main_menu
         return
@@ -591,9 +591,9 @@ menu_ozip() {
     ozip_decrypt_in_dir
   else
     echo
-    echo ".....error: Ошибка перехода в директорию!"
+    echo ".....$M_err_cd"
     echo
-    echo "Введите директорию правильно!"
+    echo "$M_err_dir_retype"
     echo
     menu_ozip
     return
@@ -603,9 +603,9 @@ menu_ozip() {
 
 menu_md5() {
   echo
-  echo "         Создание tar.md5     "
+  echo "         $M_ot_tar_md5     "
   echo
-  echo "..Перейдите в папку где находится файл \"*.img\" или \"*.zip\", например: cd /sdcard"
+  echo "..$M_cd_hint_img_zip"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
@@ -617,9 +617,9 @@ menu_md5() {
 
     if [ ! -z "$v" ]; then
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -632,11 +632,11 @@ menu_md5() {
               busybox tar -cf "$file".tar "$file" && busybox md5sum "$file_tar" >>"$file_tar" && busybox mv "$file_tar" "$file_tar".md5
               if [ $(echo $?) -eq 0 ]; then
                 echo
-                echo ".....Успешно создан файл: "$file_tar".md5"
+                printf ".....$M_md5_ok\n" "$file_tar"
                 echo
               else
                 echo
-                echo ".....Ошибка при создании "$file_tar".md5!"
+                printf ".....$M_md5_fail\n" "$file_tar"
                 echo
               fi
               main_menu
@@ -650,7 +650,7 @@ menu_md5() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               menu_md5
               return
               break
@@ -660,7 +660,7 @@ menu_md5() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             menu_md5
             return
             break
@@ -669,7 +669,7 @@ menu_md5() {
       done
     else
       echo
-      echo ....."В папке \"$nd\" нет файлов \".img\" для конвертации."
+      printf ".....$M_convert_no_img_dir\n" "$nd"
       echo
       main_menu
       return
@@ -677,9 +677,9 @@ menu_md5() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     menu_md5
     return

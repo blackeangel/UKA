@@ -4,13 +4,23 @@
 # One text per line:  KEY=value
 #  * KEY is letters, digits and _ ; the program reads it as the variable M_KEY
 #  * the value is the rest of the line as it is: no quotes, no escaping
-#  * %s marks a place the program fills in; keep the %s signs, you may reorder
-#    the sentence around them. A literal percent sign is written %%
-#  * do not use backslashes
+#  * %s marks a place the program fills in (a file name, a number ...). Keep
+#    the %s signs in the same order as in English, the program fills them in
+#    one after another; the words around them are yours. A literal percent
+#    sign is written %%
+#  * do not use backslashes, do not start or end a value with a space: the
+#    indent and the dots in front of a line belong to the program, not to the text
 #  * lines starting with # and empty lines are ignored
 #  * LANG_NAME is how the language is called in the language menu
+#  * yes_words lists, separated by spaces, what the user may type to answer "yes"
 # To add a language: copy this file to lang/<code>.lang (ru, de, uk, ...),
 # translate the values, set LANG_NAME. Texts you leave out stay English.
+#
+# Key names: menu_* are the main menu items (they are also the titles of the
+# menus), then one prefix per menu: boot_, dat_, br_, size_, outdir_, unpack_,
+# mount_, bimg_ (build .img), bdat_, bbr_, conv_, ot_ (other tools), avb_, lz4_,
+# qfil_, payload_, app_, fw_ ... Texts used by several menus have no prefix.
+# Check your changes with: sh tests/test-lang.sh
 # ============================================================================
 LANG_NAME=English
 
@@ -18,7 +28,8 @@ LANG_NAME=English
 back=Back
 back_main=Back to the main menu
 enter_menu_digits=Enter the digits shown in the menu.
-press_enter=Press Enter to continue...
+# what the user may type to answer "yes" to a question (separated by spaces)
+yes_words=y Y yes YES Yes
 
 # ---- main menu ----
 main_title=Main MENU:
@@ -85,39 +96,22 @@ boot_patch_unpack_fail=Unpack error!
 boot_kpatch_done=Patched: %s -> %s
 
 # ---- .dat / .br (sdat-tools) ----
-dat_converting=.....Converting %s...
-dat_convert_fail=.....Error converting %s
-dat_no_list=.....There is no %s.transfer.list in this folder.
-dat_api_found=.....API level found = %s, Android version: %s
-dat_no_sdk=.....SDK version not found.
-dat_sdk_unknown=.....No matching format for API level %s, choose it manually.
-dat_ask_version=.....Enter the digit of the Android version of the image you are building:
-dat_version_bad=.....Enter a digit from 1 to 4:
-dat_to_dat=.....Converting to .dat...
-dat_done=.....Done!
-dat_error_convert=.....error: Conversion failed.
-dat_size_raw=.....Raw size == %s bytes
-dat_size_free=.....Free space: %s MB
-dat_size_free_unknown=.....Free space: unknown
-dat_no_new_img=.....There is no image "%s" to convert.
-dat_no_file=.....There is no image "%s" in this folder to convert.
-dat_unsupported=.....Converting %s is not supported!
-dat_converting_to=.....Converting %s -> %s...
-dat_sparse_to_raw=.....Converting sparse -> raw...
-dat_sparse_fail=.....Error converting sparse -> raw!
-dat_ok_dat=.....Conversion to .dat completed successfully!
-dat_ok_br=.....Conversion to .br completed successfully!
-dat_fail_dat=.....error: Conversion to .dat failed!
-dat_fail_br=.....error: Conversion to .br failed!
-br_ask_level=.....Enter the compression level (a digit from 0 to 7):
-br_level_default=.....Compression level not entered. Default: 0
-br_level_range=.....Enter a digit from 0 to 7:
-br_level_used=.....Compression level: %s
-br_to_br=.....Converting to %s
-br_wait=.....Please wait...
-br_done=.....Conversion finished!
-br_dat_to_br=.....Converting to %s... please wait...
-br_no_dat=.....There is no %s in this folder.
+convert_fail=Error converting %s
+dat_api_found=API level found = %s, Android version: %s
+dat_no_sdk=SDK version not found.
+dat_sdk_unknown=No matching format for API level %s, choose it manually.
+dat_ask_version=Enter the digit of the Android version of the image you are building:
+dat_version_bad=Enter a digit from 1 to 4:
+done_ok=Done!
+dat_size_raw=Raw size == %s bytes
+dat_size_free=Free space: %s MB
+dat_size_free_unknown=Free space: unknown
+dat_sparse_to_raw=Converting sparse -> raw...
+dat_sparse_fail=Error converting sparse -> raw!
+br_ask_level=Enter the compression level (a digit from 0 to 7):
+br_level_default=Compression level not entered. Default: 0
+br_level_range=Enter a digit from 0 to 7:
+wait=Please wait...
 
 # ---- clean the work folders ----
 clean_title=Menu: Clean the work folders
@@ -133,6 +127,327 @@ uninstall_work=Also delete the work folders (everything unpacked in %s will be l
 uninstall_done=UKA is marked for removal; the module manager deletes it at the next boot.
 uninstall_portable=UKA is not installed as a module here, so there is nothing to uninstall. To remove it, delete the folder %s
 reboot_in=Rebooting in %s sec
+
+# ---- shared by several menus ----
+exit_main=Exit to the main menu
+enter_this_menu_digits=Enter the digits shown in this menu.
+got_file=Got the file %s
+free_in=Free space in /%s: %s
+free_in_data=Free space in /data: %s
+choose_file=Choose a file:
+searching_images=Searching for images...
+current_dir=Current folder: /%s
+choose_file_unpack=Choose a file to unpack:
+unpack_all=Unpack all images
+cd_hint_img_files=Go to the folder that contains the ".img" files, for example: cd /sdcard
+err_cd=error: cannot change to the folder!
+err_dir_retype=Enter the folder correctly!
+last_used_dir_unknown=The last used folder has not been set yet!
+enter_this_item_digit=Enter the number of an item of this menu.
+choose_build_dir=Choose the folder to build:
+build_no_dirs=There are no folders available to build in "%s".
+build_no_dirs_short=There are no folders to build in "%s".
+build_all=Build all images
+cd_hint_img_file=Go to the folder that contains the ".img" file, for example: cd /sdcard
+convert_no_img=There are no ".img" images to convert in the folder "%s".
+choose_file_convert=Choose a file to convert:
+ot_tar_md5=Create tar.md5
+ot_fw_img=Unpack .img firmware
+ot_fw_ofp=Unpack .ofp|.ops firmware
+ot_fw_pac=Unpack .pac firmware
+searching_files=Searching for files...
+extracting_from=Extracting from /%s/%s...
+extract_fail=Error while extracting!
+got_image_size=Got the image "%s" with the size: %s bytes.
+saved_qfil=Saved to %s/UnpackerQfil
+images_extracted=The images were extracted successfully!
+
+# ---- image size and output folder (10_common.sh) ----
+size_free_ask=Enter the free space you want for the image being built, in megabytes:
+error=Error!
+size_free_set=The free space for the image being built is set to ~ %s mb
+dir_free_here=Free space in the folder: %s
+outdir_choose_list=Choose the output folder from the list in the file %s/path_list.txt:
+outdir_listed_missing=The folder %s does not exist!
+outdir_list_empty=There are no saved paths in path_list.txt.
+outdir_no_list=The file %s/path_list.txt does not exist!
+outdir_title=Choose the folder to save the image to
+outdir_hint_enter=Press "Enter" to save to %s/UnpackerSystem...
+outdir_hint_zero=Enter 0 to choose a folder from the list in the file %s/path_list.txt...
+outdir_hint_path=Press "Enter", enter 0 or your own path to the folder to save the image to...
+outdir_set=The folder for the output image is set:
+outdir_not_writable="%s" cannot be used to save the image!
+outdir_warn_missing=Warning! The save folder does not exist!
+size_detecting=Determining the size for the build...
+size_orig=Original image size ~ %s mb
+size_add_ask=Enter the size in mb to add to the image:
+size_build_with=Build the image with the size ~ %s mb?
+yes=Yes
+no_other_size=No, enter another size
+size_bytes_ask=Enter the size in bytes:
+size_build_bytes=Build the image with the size: %s bytes?
+size_not_aligned=The size you entered is not a multiple of "4096", build the image with the size: %s bytes?
+
+# ---- unpack .img (30_unpack_img.sh) ----
+unpack_convert_ok=The conversion finished successfully!
+unpack_empty_or_unsupported=The file is empty or its format is not supported, it cannot be unpacked further!
+unpack_selected=Selected files:
+unpack_none_selected=No files selected
+unpack_all_selected=All possible files are selected
+unpack_clear_selection=Clear the selection
+unpack_selected_go=Unpack the selected images
+unpack_skipped=Unpacking of %s skipped
+unpack_no_images=There are no images to choose from!
+unpack_select_several=Select several images to unpack
+unpack_no_img=There are no supported ".img" images to unpack in the folder: /%s
+unpack_from_system=Unpack .img from the folder: %s/UnpackerSystem
+unpack_from_super=Unpack .img from the folder: %s/UnpackerSuper
+unpack_from_payload=Unpack .img from the folder: %s/UnpackerPayload
+unpack_from_backup=Unpack .img from the folder: %s/UnpackerSystem/uka_backup
+unpack_from_qfil=Unpack .img from the folder: %s/UnpackerQfil
+unpack_from_last=Unpack .img from the last used folder
+unpack_enter_path=Enter the path to the folder with the .img image
+last_dir_unknown=The last folder has not been set yet!
+
+# ---- mount images (31_mount.sh) ----
+mount_done=%s mounted to the folder: %s/%s
+mount_already=Images already mounted in the folder: "/%s"
+mount_none_mounted=There are no mounted images in the folder: "/%s"
+mount_sparse_list=Sparse images in the folder /%s:
+mount_choose_raw=Raw images available to mount. Choose a file:
+mount_not_ext4=%s is not an ext4 image.
+mount_is_sparse=%s is a sparse image. To mount it, convert it to raw.img.
+mount_no_img=There are no *.img files to mount in the folder: "/%s".
+mount_from_system=Mount the image from the folder: %s/UnpackerSystem
+mount_enter_path=Enter the path to the folder with the .img image to mount
+mount_unmount=Unmount an image
+mount_choose_umount=Choose the folder to unmount:
+exit_main_cap=Exit to the Main menu
+mount_no_umount=There are no folders to unmount.
+mount_bad_choice=Enter the number of an item of Menu: Mount images
+
+# ---- unpack .dat (32_unpack_dat.sh) ----
+dat_unpack_item=Unpack .dat
+dat_unpack_last=Unpack .dat from the last used folder
+cd_hint_dat_list=Go to the folder that contains the ".dat" and ".transfer.list" files, for example: cd /sdcard
+dat_no_images=There are no ".dat" images to unpack in the folder "/%s".
+
+# ---- unpack .br (33_unpack_br.sh) ----
+br_unpack_item=Unpack .br
+br_unpack_last=Unpack .br from the last used folder
+cd_hint_br_list=Go to the folder that contains the ".br" and ".transfer.list" files, for example: cd /sdcard
+br_no_images=There are no ".br" images to unpack in the folder "/%s".
+
+# ---- build .img (40_build_img.sh) ----
+free_in_dir=Free space in %s: %s
+bimg_sparse=Build .img(sparse)
+bimg_raw=Build .img(raw)
+bimg_super=Build super.img
+bimg_fs_config=Write to fs_config
+bimg_size_info=Size information of the folder to build
+bimg_symlinks=Restore symlinks
+bimg_sparse_orig=Build .img(sparse) with the original size
+bimg_sparse_ask=Build .img(sparse) with the image size you enter
+bimg_sparse_dir=Build .img(sparse) with the size of the folder to build
+bimg_sparse_ro=Build .img(sparse) read-only with shared_blocks
+bimg_sparse_erofs_ext4=Build .img(sparse)(erofs to ext4)
+bimg_sparse_erofs_erofs=Build .img(sparse)(erofs to erofs)
+bimg_sparse_ext4_erofs=Build .img(sparse)(ext4 to erofs)
+bimg_sparse_f2fs_ext4=Build .img(sparse)(f2fs to ext4)
+bimg_sparse_ubifs=Build .img(sparse)(ubifs)
+bimg_ubifs_sparse_run=Building ubifs(sparse): %s.sparse.%s...
+bimg_err_build=Error, the build failed!
+bimg_err_no_convert_file=Error, there is no file to convert!
+bimg_err_no_files=Error, there are no files to build!
+bimg_raw_orig=Build .img(raw) with the original size
+bimg_raw_ask=Build .img(raw) with the image size you enter
+bimg_raw_dir=Build .img(raw) with the size of the folder to build
+bimg_raw_ro=Build .img(raw) read-only with shared_blocks
+bimg_raw_erofs_ext4=Build .img(raw)(erofs to ext4)
+bimg_raw_erofs_erofs=Build .img(raw)(erofs to erofs)
+bimg_raw_ext4_erofs=Build .img(raw)(ext4 to erofs)
+bimg_raw_f2fs_ext4=Build .img(raw)(f2fs to ext4)
+bimg_raw_ubifs=Build .img(raw)(ubifs)
+bimg_ubifs_raw_run=Building ubifs(raw): %s.new.%s...
+bimg_super_check=Check that the images you need are in the folder %s/UnpackerSuper
+bimg_super_sparse=Build super.img(sparse)
+bimg_super_raw=Build super.img(raw)
+enter_this_menu_item=Enter the number of an item of this menu.
+bimg_add_files=Add folders or files to the unpacked image...
+bimg_write=Write
+choose_dir=Choose a folder:
+bimg_cur_size=Current size for building the image:
+bytes_n=%s bytes
+bimg_dir_size=Size of the folder "%s":
+bimg_min_size=Approximate minimum size the image can be built with:
+bimg_choose_restore=Choose the folder to restore:
+bimg_restore_ok=Restored successfully!
+bimg_restore_fail=Error while restoring!
+bimg_no_backup=There is no saved archive to restore from!
+bimg_no_restore_dirs=There are no folders to restore in "%s".
+bimg_bad_choice=Enter the number of an item of Menu: Build sparse.img.
+
+# ---- build .dat (41_build_dat.sh) ----
+bdat_img=Build .img -> .dat
+bdat_img_ask=Build .img with the size you enter -> .dat
+bdat_img_dir=Build .img with the size of the folder to build -> .dat
+bdat_convert=Convert ".img" to ".dat"
+bdat_choose_file=Choose a file to convert to ".dat":
+bdat_bad_choice=Enter the number of an item of Menu: Build and convert to .dat.
+
+# ---- build .br (42_build_br.sh) ----
+bbr_img=Build .img -> .br
+bbr_img_ask=Build .img with the size you enter -> .br
+bbr_img_dir=Build .img with the size of the folder to build -> .br
+bbr_img_to_br=Convert .img to .br
+bbr_dat_to_br=Convert .dat to .br
+cd_hint_dat_file=Go to the folder that contains the ".dat" file, for example: cd /sdcard
+convert_no_dat=There are no ".dat" images to convert in the folder "%s".
+bbr_bad_choice=Enter the number of an item of Menu: Convert new.dat to .br
+
+# ---- sparse/raw conversion (43_convert.sh) ----
+conv_raw_to_sparse=Convert .img(raw) to .img (sparse)
+conv_sparse_to_raw=Convert .img(sparse) to .img(raw)
+cd_hint_raw_file=Go to the folder that contains the ".img(raw)" file, for example: cd /sdcard
+conv_only_raw=Only "raw" images are shown
+conv_choose_to_sparse=Choose a file to convert to "sparse":
+conv_no_raw=There are no "raw" images to convert in the folder "/%s".
+cd_hint_sparse_file=Go to the folder that contains the ".img(sparse)" file, for example: cd /sdcard:
+conv_only_sparse=Only "sparse" images are shown
+conv_choose_to_raw=Choose a file to convert to "raw":
+conv_no_sparse=There are no "sparse" images to convert in the folder "/%s".
+conv_bad_choice=Enter the number of an item of Menu: Convert sparse > raw; raw > sparse
+
+# ---- other tools (50_tools.sh) ----
+ot_avb=AVB structure actions
+ot_sin=Convert .sin -> .img
+ot_lz4=Convert .lz4|.zst|.xz|.lzma
+ot_qfil=Merge an image from firmware for Qfil
+ot_super_split=Split super.img into parts
+ot_payload=Extract images from payload.bin
+ot_update_app=Extract images from UPDATE.APP
+ot_memblock=Create an image from a memory block of the current firmware
+ot_ozip=Unpack (convert) .ozip
+lz4_title=Menu: Convert .lz4|.zst|.xz|.lzma
+lz4_extract=Extract from .lz4|.zst|.xz|.lzma
+lz4_compress=Compress .img to .lz4|.zst|.xz|.lzma
+ot_bad_choice=Enter the number of an item of Menu: Other tools
+
+# ---- AVB (51_tools_avb.sh) ----
+avb_patch_vbmeta=Patch vbmeta
+avb_view=View the AVB structure of a file
+avb_extract_pubkey=Extract the AVB public signing key
+avb_make_key=Create your own AVB signing key
+avb_replace_pubkey=Replace the public key in an image
+avb_sign_boot=Sign boot(recovery).img with a key of your choice
+avb_search_values=Looking for values to patch...
+avb_patched_to=Patched successfully /%s/%s -> /%s/%s
+avb_patch_status=Patch status:  %s
+avb_patched=Patched successfully /%s/%s
+avb_patch_fail=Error while patching /%s/%s
+cd_hint_vbmeta=Go to the folder that contains the "vbmeta.img" file, for example: cd /sdcard
+avb_choose_patch_file=Choose a file to patch:
+avb_choose_patch=Choose a patch for vbmeta:
+avb_no_vbmeta=There are no "vbmeta" files to patch in the folder "/%s".
+cd_hint_any_img=Go to the folder that contains the "*.img" file, for example: cd /sdcard
+file_path=File: /%s/%s
+avb_not_found=AVB structure not found!
+no_img_files=There are no "*.img" files in the folder "/%s"
+avb_choose_algo=Choose the algorithm for creating the key:
+avb_making_keys=Creating the keys %s_%s_private.pem and %s_%s_pubkey.pem...
+avb_private_ok=%s_%s_private.pem created successfully
+avb_private_saved=Saved: %s/%s_%s_private.pem
+avb_pubkey_ok=%s_%s_pubkey.pem created successfully
+avb_pubkey_saved=Saved: %s/%s_%s_pubkey.pem
+
+# ---- sin / lz4 / zst / xz (52_tools_images.sh) ----
+cd_hint_sin=Go to the folder that contains the ".sin" file, for example: cd /sdcard
+converting=Converting...
+sin_err_convert=Error. The conversion failed!
+sin_no_files=There are no ".sin" files in the folder "/%s".
+cd_hint_lz4=Go to the folder that contains the .lz4|.zst||.xz|.lzma file, for example: cd /sdcard
+got_file_path=Got the file: /%s/%s
+lz4_no_files=There are no files to extract in the folder "/%s".
+compressing_to=Compressing to %s...
+got_file_ext=Got the file /%s/%s.%s
+convert_fail_plain=Error while converting!
+lz4_choose_fmt=Choose the compression format:
+lz4_no_img=There are no ".img" files to compress in the folder "/%s".
+
+# ---- firmware: Qfil, payload, UPDATE.APP, ozip (53_tools_firmware.sh) ----
+qfil_hint=Put all the "super_xx|system_xx|vendor_xx|userdata_xx" files and all the ".xml" files starting with "rawprogram*" into the folder: %s/UnpackerQfil, or the files  "super|system|vendor.img_sparsechunk.*".
+qfil_free=Free space in %s/UnpackerQfil: %s
+qfil_merge=Merge
+qfil_found_chunks=Found "*sparsechunk*" files
+qfil_merging=Merging %s_chunk.raw.img...
+qfil_merge_ok=The file %s_chunk.raw.img was created successfully
+saved_qfil_output=Saved to %s/UnpackerQfil/output
+qfil_merge_fail=Error while merging %s_chunk.raw.img!
+found_file=Found the file %s
+qfil_merging_with=Merging %s using the file %s...
+qfil_size_fix_fail=Error while correcting the size of %s
+error_occurred=An error occurred
+qfil_no_file=There is no file "%s" in %s/UnpackerQfil
+qfil_no_xml=There is no suitable .xml file in %s/UnpackerQfil
+qfil_nothing_to_merge=There are no files to merge in %s/UnpackerQfil
+qfil_convert_super=Converting %s -> super.raw.img...
+split_no_super=There is no suitable super.img to split in the folder "%s/UnpackerQfil".
+split_put_super=Put the super.img(raw) you want to split into the folder: %s/UnpackerQfil
+split_super=Split super.img
+payload_extract=Extract from payload.bin
+cd_hint_payload=Go to the folder that contains the "payload.bin" file, for example: cd /sdcard
+payload_cleaning=Cleaning %s/UnpackerPayload...
+saved_payload=Saved to %s/UnpackerPayload!
+payload_old_method=Using the old extraction method
+payload_no_bin=There are no ".bin" files to extract images from in the folder "/%s".
+app_extract=Extract from UPDATE.APP
+cd_hint_app=Go to the folder that contains the "*.app" file, for example: cd /sdcard
+app_merging_super=Merging the split super.img...
+saved_updateapp=Saved to %s/UnpackerUpdateApp!
+merge_fail=Error while merging!
+app_no_files=There are no ".app" files to extract images from in the folder "/%s".
+cd_hint_ozip=Go to the folder that contains the ".ozip" files, for example: cd /sdcard
+err_occurred=error: An error occurred!
+ozip_none=There are no ".ozip" files in the folder "%s".
+cd_hint_img_zip=Go to the folder that contains the "*.img" or "*.zip" file, for example: cd /sdcard
+md5_ok=File created successfully: %s.md5
+md5_fail=Error while creating %s.md5!
+convert_no_img_dir=There are no ".img" files to convert in the folder "%s".
+
+# ---- vendor firmware (54_tools_vendor.sh) ----
+cd_hint_fw_img=Go to the folder that contains the firmware ".img" file, for example: cd /sdcard
+removing_old_dir=Removing the old folder: %s/%s
+saved_to=Saved to %s/%s
+err_extract_en=Error! Error while extracting!
+err_no_update_img=Error! Extraction failed, there is no update.img!
+fw_no_img=There are no firmware ".img" files to extract images from in the folder "/%s".
+building_fw_img=Building the firmware .img...
+fw_built_ok=%s/%s_new.img created successfully
+fw_err_common=Error while building the common image!
+fw_err_primary=Error while building the primary image!
+fw_err_config=Configuration error!
+fw_unpack_img=Unpack firmware .img
+fw_build_img=Build firmware .img (Amlogic only)
+fw_choose_region=Choose the region to merge super.raw.img for:
+merging_wait=Merging %s, please wait...
+fw_merge_super_fail=Error while merging super.raw.img!
+extracting_images_from=Extracting images from %s
+fw_extracted_to=Images extracted successfully to %s/UnpackerSystem/%s
+fw_split_super_found=Found a super.img split into parts!
+fw_merging_super=Merging super.raw.img! Please wait...
+fw_no_region_file=There is no file to merge by regions!
+cd_hint_ofp=Go to the folder that contains the firmware ".ofp|.ops" file, for example: cd /sdcard
+fw_no_ofp=There are no firmware ".ofp|.ops" files to extract images from in the folder "/%s".
+fw_unpack_ofp=Unpack firmware .ofp|.ops
+cd_hint_pac=Go to the folder that contains the firmware ".pac" file, for example: cd /sdcard
+extracting_images=Extracting images...
+err_extract_images=Error...Failed to extract the images!
+fw_no_pac=There are no firmware ".pac" files to extract images from in the folder "/%s".
+fw_unpack_pac=Unpack firmware .pac
+fw_magic_rockchip=Detected Magic Rockchip...
+fw_magic_alwinner=Detected Magic Alwinner...
+fw_magic_amlogic=Detected Magic Amlogic...
+fw_rom_version=rom_version: %s
 
 # ---- installer (customize.sh reads these straight from the ZIP; the menu does not use them) ----
 inst_manager=Root manager: %s

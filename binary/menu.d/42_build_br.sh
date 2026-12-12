@@ -10,9 +10,9 @@ menu_build_br() {
   file_size=${dir}/pack_img_br
   check_dat="222"
   echo
-  echo "      Меню: Сборка и конвертация в .br"
+  echo "      $M_menu_build_br"
   echo
-  select img in "Собрать .img -> .br" "Собрать .img с вводом размера -> .br" "Собрать .img с размером папки для сборки -> .br" "Конвертировать .img в .br" "Конвертировать .dat в .br" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_bbr_img" "$M_bbr_img_ask" "$M_bbr_img_dir" "$M_bbr_img_to_br" "$M_bbr_dat_to_br" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
@@ -43,7 +43,7 @@ menu_build_br() {
         clear
         pack_br_from_img_dir() {
           echo
-          echo "..Перейдите в папку где находится файл \".img\", например: cd /sdcard"
+          echo "..$M_cd_hint_img_file"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -57,9 +57,9 @@ menu_build_br() {
 
             if [ ! -z "$v" ]; then
               echo
-              echo ".....Выберите файл для конвертации:"
+              echo ".....$M_choose_file_convert"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -80,7 +80,7 @@ menu_build_br() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       pack_br_from_img_dir
                       return
                       break
@@ -90,7 +90,7 @@ menu_build_br() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     pack_br_from_img_dir
                     return
                     break
@@ -99,7 +99,7 @@ menu_build_br() {
               done
             else
               echo
-              echo ....."В папке \"$nd\" нет образов \".img\" для конвертации."
+              printf ".....$M_convert_no_img\n" "$nd"
               echo
               main_menu
               return
@@ -107,9 +107,9 @@ menu_build_br() {
             echo
           else
             echo
-            echo ".....error: Ошибка перехода в директорию!"
+            echo ".....$M_err_cd"
             echo
-            echo ".....Введите директорию правильно!"
+            echo ".....$M_err_dir_retype"
             echo
             pack_br_from_img_dir
             return
@@ -125,7 +125,7 @@ menu_build_br() {
         pack_br_from_dat_dir() {
 
           echo
-          echo "..Перейдите в папку где находится файл \".dat\", например: cd /sdcard"
+          echo "..$M_cd_hint_dat_file"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -137,9 +137,9 @@ menu_build_br() {
 
             if [ ! -z "$v" ]; then
               echo
-              echo ".....Выберите файл для конвертации:"
+              echo ".....$M_choose_file_convert"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -159,7 +159,7 @@ menu_build_br() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       pack_br_from_dat_dir
                       return
                       break
@@ -169,7 +169,7 @@ menu_build_br() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     pack_br_from_dat_dir
                     return
                     break
@@ -178,7 +178,7 @@ menu_build_br() {
               done
             else
               echo
-              echo ....."В папке \"$nd\" нет образов \".dat\" для конвертации."
+              printf ".....$M_convert_no_dat\n" "$nd"
               echo
               main_menu
               return
@@ -186,9 +186,9 @@ menu_build_br() {
             echo
           else
             echo
-            echo ".....error: Ошибка перехода в директорию!"
+            echo ".....$M_err_cd"
             echo
-            echo ".....Введите директорию правильно!"
+            echo ".....$M_err_dir_retype"
             echo
             pack_br_from_dat_dir
             return
@@ -207,7 +207,7 @@ menu_build_br() {
         clear
         break
         ;;
-      *) echo "Вводите цифру, соответствующую пунктам Меню: Конвертация new.dat в .br" ;;
+      *) echo "$M_bbr_bad_choice" ;;
     esac
   done
   return

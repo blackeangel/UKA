@@ -57,12 +57,12 @@ sdat_detect_version() {
   if _sd_g=$(sdat_prop ro.build.version.sdk "$1"); then
     dat_ver=$(sdat_api_version "$_sd_g")
     if [ -n "$dat_ver" ]; then
-      printf "$M_dat_api_found\n" "$_sd_g" "$(sdat_prop ro.build.version.release "$1")"
+      printf ".....$M_dat_api_found\n" "$_sd_g" "$(sdat_prop ro.build.version.release "$1")"
       return 0
     fi
-    printf "$M_dat_sdk_unknown\n" "$_sd_g"
+    printf ".....$M_dat_sdk_unknown\n" "$_sd_g"
   else
-    echo "$M_dat_no_sdk"
+    echo ".....$M_dat_no_sdk"
   fi
   sdat_ask_version
 }
@@ -71,7 +71,7 @@ sdat_detect_version() {
 sdat_ask_version() {
   dat_ver=4
   echo
-  echo "$M_dat_ask_version"
+  echo ".....$M_dat_ask_version"
   echo
   echo "   1) Android 5.0   (Lollipop)"
   echo "   2) Android 5.1   (Lollipop)"
@@ -87,7 +87,7 @@ sdat_ask_version() {
         dat_ver=$_sv_r
         break
         ;;
-      *) echo "$M_dat_version_bad" ;;
+      *) echo ".....$M_dat_version_bad" ;;
     esac
   done
   return 0
@@ -97,12 +97,12 @@ sdat_ask_version() {
 sdat_ask_brotli() {
   br_level=0
   echo
-  echo "$M_br_ask_level"
+  echo ".....$M_br_ask_level"
   while :; do
     read -r _sb_n || break
     case $_sb_n in
       '' | *[!0-9]*)
-        echo "$M_br_level_default"
+        echo ".....$M_br_level_default"
         break
         ;;
     esac
@@ -110,7 +110,7 @@ sdat_ask_brotli() {
       br_level=$((_sb_n + 0))
       break
     fi
-    echo "$M_br_level_range"
+    echo ".....$M_br_level_range"
   done
   return 0
 }
@@ -144,11 +144,11 @@ sdat_raw_stats() {
 # sdat_show_sizes -> prints size_out / size_free (set by sdat_raw_stats) in yellow
 sdat_show_sizes() {
   c_yellow
-  [ -n "$size_out" ] && printf "$M_dat_size_raw\n" "$size_out"
+  [ -n "$size_out" ] && printf ".....$M_dat_size_raw\n" "$size_out"
   if [ -n "$size_free" ]; then
-    printf "$M_dat_size_free\n" "$size_free"
+    printf ".....$M_dat_size_free\n" "$size_free"
   else
-    echo "$M_dat_size_free_unknown"
+    echo ".....$M_dat_size_free_unknown"
   fi
   c_reset
 }
@@ -180,9 +180,9 @@ sdat_convert_image() {
 
   _sc_raw=$1
   if [ "$(xxd -p -l 4 "$1" 2>/dev/null)" = 3aff26ed ]; then
-    echo "$M_dat_sparse_to_raw"
+    echo ".....$M_dat_sparse_to_raw"
     if ! simg2img "$1" "$_sc_t/raw.img"; then
-      echo "$M_dat_sparse_fail"
+      echo ".....$M_dat_sparse_fail"
       rm -rf "$_sc_t"
       return 1
     fi

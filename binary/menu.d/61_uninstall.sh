@@ -11,14 +11,17 @@
 # Functions: uka_ask_yn, reboot_device, menu_uninstall
 # ============================================================================
 
-# uka_ask_yn QUESTION -> 0 when the answer is yes (y / yes / д / да), default no
+# uka_ask_yn QUESTION -> 0 when the answer is yes, default no.
+# The words that mean yes come from the language file (key yes_words), so every
+# language can add its own ("д да" in Russian); English y/yes is always listed there.
 uka_ask_yn() {
   echo
   printf '%s (y/N) ' "$1"
   read -r _ay_a
-  case $_ay_a in
-    y | Y | yes | YES | Yes | д | Д | да | Да | ДА) return 0 ;;
-  esac
+  # shellcheck disable=SC2086  # a list of single words
+  for _ay_w in $M_yes_words; do
+    [ "$_ay_a" = "$_ay_w" ] && return 0
+  done
   return 1
 }
 

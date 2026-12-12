@@ -8,15 +8,15 @@
 
 menu_convert() {
   echo
-  echo "      Меню: Конвертация sparse > raw; raw > sparse"
+  echo "      $M_menu_convert"
   echo
-  select img in "Конвертировать .img(raw) в .img (sparse)" "Конвертировать .img(sparse) в .img(raw)" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_conv_raw_to_sparse" "$M_conv_sparse_to_raw" "$M_exit_main" "$M_menu_exit"; do
     case $REPLY in
       1)
         clear
         convert_raw_to_sparse_in_dir() {
           echo
-          echo "..Перейдите в папку где находится файл \".img(raw)\", например: cd /sdcard"
+          echo "..$M_cd_hint_raw_file"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -47,15 +47,15 @@ menu_convert() {
 
             if [ ! -z "$v" ]; then
               echo
-              echo "...Находимся в папке: /$nd"
-              echo "...Показаны только \"raw\" образы"
+              printf "...$M_current_dir\n" "$nd"
+              echo "...$M_conv_only_raw"
               free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
-              echo "...В /${nd} свободно: $free_space"
+              printf "...$M_free_in\n" "${nd}" "$free_space"
               echo
 
-              echo ".....Выберите файл для конвертации в \"sparse\":"
+              echo ".....$M_conv_choose_to_sparse"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -75,7 +75,7 @@ menu_convert() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       convert_raw_to_sparse_in_dir
                       return
                       break
@@ -85,7 +85,7 @@ menu_convert() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     convert_raw_to_sparse_in_dir
                     return
                     break
@@ -94,7 +94,7 @@ menu_convert() {
               done
             else
               echo
-              echo ..."В папке \"/$nd\" нет \"raw\" образов для конвертации."
+              printf "...$M_conv_no_raw\n" "$nd"
               echo
               main_menu
               return
@@ -102,9 +102,9 @@ menu_convert() {
             echo
           else
             echo
-            echo .....error: Ошибка перехода в директорию!
+            echo ".....$M_err_cd"
             echo
-            echo Введите директорию правильно!
+            echo "$M_err_dir_retype"
             echo
             convert_raw_to_sparse_in_dir
             return
@@ -118,7 +118,7 @@ menu_convert() {
         clear
         convert_sparse_to_raw_in_dir() {
           echo
-          echo "..Перейдите в папку где находится файл \".img(sparse)\", например: cd /sdcard:"
+          echo "..$M_cd_hint_sparse_file"
           read b && $b
           if [ $(echo $?) -eq 0 ]; then
             clear
@@ -134,14 +134,14 @@ menu_convert() {
 
             if [ ! -z "$v" ]; then
               echo
-              echo "...Находимся в папке: /$nd"
-              echo "...Показаны только \"sparse\" образы"
+              printf "...$M_current_dir\n" "$nd"
+              echo "...$M_conv_only_sparse"
               free_space="$(busybox df -h "$PWD" | busybox tail -1 | busybox awk '{ print $(NF-2) }')"
-              echo "...В /${nd} свободно: $free_space"
+              printf "...$M_free_in\n" "${nd}" "$free_space"
               echo
-              echo ".....Выберите файл для конвертации в \"raw\":"
+              echo ".....$M_conv_choose_to_raw"
               echo
-              select menu in $v "Выход в главное меню"; do
+              select menu in $v "$M_exit_main"; do
                 case $REPLY in
                   [1-9]*)
                     i="$#"
@@ -161,7 +161,7 @@ menu_convert() {
                     else
                       clear
                       echo
-                      echo "      Вводите цифры, соответствующие меню."
+                      echo "      $M_enter_menu_digits"
                       convert_sparse_to_raw_in_dir
                       return
                       break
@@ -171,7 +171,7 @@ menu_convert() {
                   *)
                     clear
                     echo
-                    echo "      Вводите цифры, соответствующие меню."
+                    echo "      $M_enter_menu_digits"
                     convert_sparse_to_raw_in_dir
                     return
                     break
@@ -180,7 +180,7 @@ menu_convert() {
               done
             else
               echo
-              echo ..."В папке \"/$nd\" нет \"sparse\" образов для конвертации."
+              printf "...$M_conv_no_sparse\n" "$nd"
               echo
               main_menu
               return
@@ -188,9 +188,9 @@ menu_convert() {
             echo
           else
             echo
-            echo .....error: Ошибка перехода в директорию!
+            echo ".....$M_err_cd"
             echo
-            echo Введите директорию правильно!
+            echo "$M_err_dir_retype"
             echo
             convert_sparse_to_raw_in_dir
             return
@@ -209,7 +209,7 @@ menu_convert() {
         clear
         break
         ;;
-      *) echo "Вводите цифру, соответствующую пунктам Меню: Конвертация sparse > raw; raw > sparse" ;;
+      *) echo "$M_conv_bad_choice" ;;
     esac
   done
   return

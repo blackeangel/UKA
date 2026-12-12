@@ -8,7 +8,7 @@
 
 menu_sin_convert() {
   echo
-  echo "..Перейдите в папку где находится файл \".sin\", например: cd /sdcard"
+  echo "..$M_cd_hint_sin"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
@@ -18,7 +18,7 @@ menu_sin_convert() {
 
     convert_sin_in_dir() {
       echo
-      echo ".....Конвертация..."
+      echo ".....$M_converting"
       echo
       if [ ! -z "$(echo "$file" | busybox grep ".sin$")" ]; then
 
@@ -29,12 +29,12 @@ menu_sin_convert() {
           num="$(busybox find -maxdepth 1 | busybox grep -Ev ".sin$|.crt$|.img$|.log$|.txt$" | busybox grep "$name_sin")"
           busybox mv -f "$num" "$name_sin"_sin.img && file=/"$nd"/"$name_sin"_sin.img
           echo
-          echo ".....Успешно завершено!"
-          echo ".....Получен файл $file"
+          echo ".....$M_done_ok"
+          printf ".....$M_got_file\n" "$file"
           echo
         else
           echo
-          echo ".....Error. Ошибка при конвертации!"
+          echo ".....$M_sin_err_convert"
           echo
         fi
       fi
@@ -45,9 +45,9 @@ menu_sin_convert() {
 
     if [ ! -z "$v" ]; then
       echo
-      echo ".....Выберите файл:"
+      echo ".....$M_choose_file"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -67,7 +67,7 @@ menu_sin_convert() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               menu_sin_convert
               return
               break
@@ -77,7 +77,7 @@ menu_sin_convert() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             menu_sin_convert
             return
             break
@@ -86,7 +86,7 @@ menu_sin_convert() {
       done
     else
       echo
-      echo ....."В папке \"/$nd\" нет файлов \".sin\"."
+      printf ".....$M_sin_no_files\n" "$nd"
       echo
       main_menu
       return
@@ -94,9 +94,9 @@ menu_sin_convert() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     menu_sin_convert
     return
@@ -106,7 +106,7 @@ menu_sin_convert() {
 
 menu_decompress() {
   echo
-  echo "..Перейдите в папку где находится файл .lz4|.zst||.xz|.lzma, например: cd /sdcard"
+  echo "..$M_cd_hint_lz4"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
@@ -128,7 +128,7 @@ menu_decompress() {
       file_or="$(echo "$file" | busybox sed 's!^./!!')"
       file_print="$(echo "$o_name" | busybox sed 's!^./!!')"
       echo
-      echo ".....Извлечение из /$nd/$file_or..."
+      printf ".....$M_extracting_from\n" "$nd" "$file_or"
       echo
       #lz4 -df --no-sparse "$file"
 
@@ -136,13 +136,13 @@ menu_decompress() {
 
       if [ "$?" -eq "0" ]; then
         echo
-        echo ".....Успешно завершено!"
-        echo ".....Получен файл: /$nd/${file_print}"
+        echo ".....$M_done_ok"
+        printf ".....$M_got_file_path\n" "$nd" "${file_print}"
         echo
         return
       else
         echo
-        echo ".....Ошибка при извлечении!"
+        echo ".....$M_extract_fail"
         echo
         return
       fi
@@ -153,9 +153,9 @@ menu_decompress() {
 
     if [ ! -z "$v" ]; then
       echo
-      echo ".....Выберите файл для конвертации:"
+      echo ".....$M_choose_file_convert"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -175,7 +175,7 @@ menu_decompress() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               menu_decompress
               return
               break
@@ -185,7 +185,7 @@ menu_decompress() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             menu_decompress
             return
             break
@@ -194,7 +194,7 @@ menu_decompress() {
       done
     else
       echo
-      echo ....."В папке \"/$nd\" нет файлов для извлечения."
+      printf ".....$M_lz4_no_files\n" "$nd"
       echo
       main_menu
       return
@@ -202,9 +202,9 @@ menu_decompress() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     menu_decompress
     return
@@ -214,7 +214,7 @@ menu_decompress() {
 
 menu_compress() {
   echo
-  echo "..Перейдите в папку где находится файл \".img\", например: cd /sdcard"
+  echo "..$M_cd_hint_img_file"
   read b && $b
   if [ $(echo $?) -eq 0 ]; then
     clear
@@ -232,18 +232,18 @@ menu_compress() {
         part_print="$part_name"
       fi
       echo
-      echo ".....Сжатие в $part_print..."
+      printf ".....$M_compressing_to\n" "$part_print"
       echo
       zstd64 --adapt --format="$part_name" -f "$file_conv"
       if [ "$?" -eq "0" ]; then
         echo
-        echo ".....Успешно завершено!"
-        echo ".....Получен файл /$nd/${file_conv}.${part_print}"
+        echo ".....$M_done_ok"
+        printf ".....$M_got_file_ext\n" "$nd" "${file_conv}" "${part_print}"
         echo
         return
       else
         echo
-        echo ".....Ошибка при конвертации!"
+        echo ".....$M_convert_fail_plain"
         echo
         return
       fi
@@ -256,9 +256,9 @@ menu_compress() {
 
       set -- $v
       echo
-      echo ".....Выберите формат сжатия:"
+      echo ".....$M_lz4_choose_fmt"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -279,7 +279,7 @@ menu_compress() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               choose_compression_format
               return
               break
@@ -289,7 +289,7 @@ menu_compress() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             choose_compression_format
             return
             break
@@ -304,9 +304,9 @@ menu_compress() {
     if [ ! -z "$v" ]; then
       #if [ "$#" -le "10" ]; then
       echo
-      echo ".....Выберите файл для конвертации:"
+      echo ".....$M_choose_file_convert"
       echo
-      select menu in $v "Выход в главное меню"; do
+      select menu in $v "$M_exit_main"; do
         case $REPLY in
           [1-9]*)
             i="$#"
@@ -327,7 +327,7 @@ menu_compress() {
             else
               clear
               echo
-              echo "      Вводите цифры, соответствующие меню."
+              echo "      $M_enter_menu_digits"
               menu_compress
               return
               break
@@ -337,7 +337,7 @@ menu_compress() {
           *)
             clear
             echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
             menu_compress
             return
             break
@@ -346,7 +346,7 @@ menu_compress() {
       done
     else
       echo
-      echo ....."В папке \"/$nd\" нет файлов \".img\" для сжатия."
+      printf ".....$M_lz4_no_img\n" "$nd"
       echo
       main_menu
       return
@@ -354,9 +354,9 @@ menu_compress() {
     echo
   else
     echo
-    echo .....error: Ошибка перехода в директорию!
+    echo ".....$M_err_cd"
     echo
-    echo Введите директорию правильно!
+    echo "$M_err_dir_retype"
     echo
     menu_compress
     return
@@ -372,11 +372,11 @@ resize_ext4_to_blockcount() {
     busybox test "$size" -lt "$size_obraz"
     if [ "$?" -eq "0" ]; then
       busybox truncate -s $size_obraz ./$obraz
-      echo " .....Получен образ \"$obraz\" с размером: $size_obraz байт."
-      echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
+      printf " .....$M_got_image_size\n" "$obraz" "$size_obraz"
+      printf ".....$M_saved_qfil\n" "$UKA_WORK"
     else
-      echo " .....Получен образ \"$obraz\" с размером: $size байт."
-      echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
+      printf " .....$M_got_image_size\n" "$obraz" "$size"
+      printf ".....$M_saved_qfil\n" "$UKA_WORK"
     fi
   fi
 }

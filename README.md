@@ -59,9 +59,11 @@ used only if it keeps symlinks and permission bits, so `/sdcard` is not accepted
 Texts live in `binary/lang/<code>.lang`, one `KEY=value` per line (see the header of
 `en.lang` for the rules). English is always loaded first, so a missing text shows in English
 instead of breaking. To add a language, copy `en.lang` to `<code>.lang`, set `LANG_NAME`
-and translate; the installer and the menu list it by themselves. The menu texts are
-being moved into these files step by step: `ru` and `en` have everything moved so far,
-`de` and `uk` translate the installer only (the rest of the menu falls back to English).
+and translate; the installer and the menu list it by themselves. Every text of the menu
+and of the installer is in these files, none is left in the code. `ru` and `en` are
+complete; `de` and `uk` translate the installer only, the rest of their menu shows English.
+`tests/test-lang.sh` checks the files (format, the same `%s` in every language, no unused
+and no missing keys, no Cyrillic in the scripts).
 
 ## Uninstall
 
@@ -73,8 +75,9 @@ folders with unpacked firmware are never deleted automatically.
 
 ```
 binary/                   everything the module runs, installed as <module>/binary
-  menu                    entry point; menu.d/*.sh hold the code, one file per menu area
-  menu.d/                 00_env.sh ... 90_main.sh (see docs/FUNCTION-MAP.md)
+  menu                    entry point and the main menu; it loads menu.d/*.sh
+  menu.d/                 00_env.sh ... 61_uninstall.sh: settings, helpers and one file
+                          per submenu (see docs/FUNCTION-MAP.md)
   lang/                   en.lang ru.lang de.lang uk.lang
   VERSIONS.md             tools that come from blackeangel repositories, with checksums
 payload/pyroot.tar.xz     python runtime, unpacked to binary/pyroot (see payload/README.md)
@@ -83,6 +86,7 @@ uninstall.sh  module.prop  update.json  META-INF/
 tools/build-zip.sh        builds the flashable ZIP
 tools/make-pyroot.sh      rebuilds payload/pyroot.tar.xz from the old python tree
 tests/test-installer.sh   runs the installer against a pretend Magisk / KernelSU / APatch
+tests/test-lang.sh        checks binary/lang/*.lang and that the code uses them
 docs/                     FUNCTION-MAP.md (old and new function names)
 ```
 
