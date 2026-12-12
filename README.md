@@ -1,31 +1,117 @@
-# UKA 5.39 — Universal localized installer
+# UKA - Unpacker Kitchen for Android
 
-This package contains the installer framework for Magisk, KernelSU and APatch module managers.
+Unpack, edit and repack Android firmware on the device itself: `.img` (ext4, f2fs, erofs,
+sparse, `super`), boot-family images, `.new.dat` / `.new.dat.br`, `payload.bin`, vbmeta and
+more. It is a root shell tool: type `menu` and pick from the list.
+
+One ZIP installs on **Magisk, KernelSU and APatch** (ARM64 devices only).
+
+## Install
+
+1. In the module manager open *Modules* and install `UKA_<version>.zip` from storage.
+2. Reboot.
+3. In a root shell (for example `su` in Termux) type `menu`.
+
+It needs about 260 MB free in `/data`. Everything UKA runs is unpacked into its own module
+folder (`/data/adb/modules/UKA`); nothing is written to `/data/local` any more.
+
+If `menu` is not found, start it by its full path:
+
+```sh
+sh /data/adb/modules/UKA/binary/menu
+```
+
+The `menu` command is a symlink `system/bin/menu` that the installer creates inside the
+module. Recent KernelSU and APatch builds add a module's `/system` files only while a
+*metamodule* (OverlayFS, Magic Mount, ...) is installed; without one the full path above
+is the way in. Magisk needs nothing extra.
+
+### Upgrading from UKA 5.39 and older
+
+The installer takes care of it, after everything else has succeeded (a failed install
+leaves the old setup as it was):
+
+* `/data/local/binary`, `/data/local/python31`, `/data/local/python39` and
+  `/data/local/AIK-mobile` are removed; AIK-mobile is asked to uninstall itself first.
+  A folder that contains `menu.d/` is a portable copy of the new UKA and is left alone.
+* Your language (`/data/adb/uka-language`) and your saved output folders
+  (`path_list.txt`) are imported.
+* Your work folders (`/data/local/Unpacker*`, `UnpackerSystem` and the rest) are **never**
+  touched. If they exist, UKA keeps working in `/data/local`; change that in the menu
+  under Settings.
+
+## Settings and work folders
+
+`/data/adb/uka/uka.conf` holds two lines at most:
+
+| key | meaning |
+|---|---|
+| `lang=<code>` | menu language (`ru`, `en`, ...); the menu sets it for you |
+| `work=<path>` | the work root: `UnpackerSystem`, `UnpackerSuper`, ... are created here |
+
+The work root is, first match wins: `$UKA_WORK` from the environment, `work=`, the parent of
+the `binary` folder when UKA runs from somewhere outside `/data/adb` (portable mode: copy
+the folder anywhere and the work folders appear next to it), `/data/local/UKA`. A folder is
+used only if it keeps symlinks and permission bits, so `/sdcard` is not accepted.
 
 ## Languages
 
-- Russian (`ru`)
-- English (`en`)
-- German (`de`)
-- Ukrainian (`uk`)
+Texts live in `binary/lang/<code>.lang`, one `KEY=value` per line (see the header of
+`en.lang` for the rules). English is always loaded first, so a missing text shows in English
+instead of breaking. To add a language, copy `en.lang` to `<code>.lang`, set `LANG_NAME`
+and translate; the installer and the menu list it by themselves. The menu texts are
+being moved into these files step by step: `ru` and `en` have everything moved so far,
+`de` and `uk` translate the installer only (the rest of the menu falls back to English).
 
-The installer detects the Android system locale. To override it, create `/data/adb/uka-language` containing exactly one language code: `ru`, `en`, `de` or `uk`. If the file is absent or invalid, the system locale is used; English is the fallback.
+## Uninstall
 
-Translations are stored in `lang/<code>.sh`. To add a language, copy `lang/en.sh`, translate every `T_*` value, and add its code to the language validation in `customize.sh`.
+Use the menu item *Remove "Unpacker Kitchen for Android"*, or remove the module in the manager. At the next boot the
+manager runs `uninstall.sh` (deletes `/data/adb/uka`) and deletes the module folder. Work
+folders with unpacked firmware are never deleted automatically.
 
-## Installation checks
+## Repository
 
-The installer checks ARM64, write access to `/data`, required directories and the presence of all four payload archives before extracting payloads.
+```
+binary/                   everything the module runs, installed as <module>/binary
+  menu                    entry point; menu.d/*.sh hold the code, one file per menu area
+  menu.d/                 00_env.sh ... 90_main.sh (see docs/FUNCTION-MAP.md)
+  lang/                   en.lang ru.lang de.lang uk.lang
+  VERSIONS.md             tools that come from blackeangel repositories, with checksums
+payload/pyroot.tar.xz     python runtime, unpacked to binary/pyroot (see payload/README.md)
+customize.sh              installer, one file for all three managers
+uninstall.sh  module.prop  update.json  META-INF/
+tools/build-zip.sh        builds the flashable ZIP
+tools/make-pyroot.sh      rebuilds payload/pyroot.tar.xz from the old python tree
+tests/test-installer.sh   runs the installer against a pretend Magisk / KernelSU / APatch
+docs/                     FUNCTION-MAP.md (old and new function names)
+```
 
-Required payloads (not included in this reduced development package):
+### Build
 
-- `bin64.tar.xz`
-- `binary64.tar.xz`
-- `python31_64.tar.xz`
-- `aik64.tar.xz`
+```sh
+tools/build-zip.sh              # -> dist/UKA_<version>.zip
+```
 
-Copy these four original UKA 5.39 archives into the ZIP root before installing. This reduced package intentionally omits them; installation will stop with a localized error until they are added.
+Needs `sh`, `zip`, `find`, `grep`, `sed`. It refuses to build when a script has Windows
+line endings or `update.json` does not match `module.prop`.
 
-## Compatibility note
+### Test the installer
 
-Install through the module manager's ZIP installer. The bundled `META-INF` recovery entry point remains the Magisk installer entry point; this package does not claim native recovery installation support for KernelSU/APatch. KernelSU system overlays may require a compatible metamodule, depending on the device and manager configuration.
+```sh
+tests/test-installer.sh         # builds the ZIP, then ~500 checks under dash and bash
+```
+
+No phone and no root are needed: the installer's `UKA_DATA` points into a temp folder instead
+of `/data`. It covers the three managers, ARM64 detection, free space, language choice, a
+damaged ZIP (the old installation must stay), the migration above and `uninstall.sh`.
+`KEEP=1` keeps the temp folder with the installer logs. It cannot replace a run on a real
+device: SELinux labels, the managers' own busybox and the `/system/bin/menu` mount only exist
+there.
+
+### Installer rules
+
+* POSIX `sh` only (it runs in the managers' busybox, in mksh, in recovery).
+* The installer writes nothing outside the module folder until every other step has
+  succeeded; any failure removes the half-built module.
+* The installer prints to stdout through `ui_print` and leaves stderr empty
+  (the test checks that).

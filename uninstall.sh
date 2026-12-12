@@ -1,15 +1,7 @@
 #!/system/bin/sh
-# Remove UKA-owned files. The module directory is supplied by the active manager.
-MODDIR="${0%/*}"
-[ -x /data/local/AIK-mobile/bin/aik ] && /data/local/AIK-mobile/bin/aik --uninstall >/dev/null 2>&1
-rm -rf /data/local/binary
-rm -rf /data/local/python31
-rm -rf /data/local/python39
-rm -rf /data/local/UnpackerContexts
-rm -rf /data/local/UnpackerPayload
-rm -rf /data/local/UnpackerPreloader
-rm -rf /data/local/UnpackerQfil
-rm -rf /data/local/UnpackerSystem
-rm -rf /data/local/UnpackerSuper
-rm -rf /data/local/UnpackerUpdateApp
-rm -rf "$MODDIR"
+# Runs once when the module manager removes UKA (at the next boot), just before it
+# deletes the module folder. That folder holds the tools, python and the menu link,
+# so it needs no cleaning here. This removes what UKA keeps outside of it: its
+# settings. The work folders with unpacked firmware belong to the user and are never
+# deleted from here (the menu item "Remove UKA" asks about them first).
+rm -rf /data/adb/uka

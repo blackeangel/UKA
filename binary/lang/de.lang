@@ -1,0 +1,36 @@
+# UKA - Unpacker Kitchen for Android: Deutsch
+# Bisher ist nur der Installer uebersetzt; alle anderen Texte des Menues erscheinen auf Englisch.
+# Texts that are missing here fall back to English (see lang/en.lang for the rules).
+LANG_NAME=Deutsch
+
+# ---- installer ----
+inst_manager=Root-Manager: %s
+inst_manager_unknown=nicht erkannt (kompatibler Manager angenommen)
+inst_language=Sprache: %s
+inst_step_check=Gerät prüfen
+inst_step_tools=Werkzeuge installieren
+inst_step_python=Python installieren
+inst_step_finish=Berechtigungen und der Befehl „menu“
+inst_step_legacy=Dateien früherer UKA-Versionen
+inst_arch_ok=ARM64-Gerät
+inst_arch_bad=Nicht unterstützte Architektur: %s
+inst_arch_only=Diese UKA-Version unterstützt nur ARM64-Geräte.
+inst_space_ok=Freier Speicher auf /data: %s MB (etwa %s MB nötig)
+inst_space_bad=Zu wenig freier Speicher auf /data: %s MB frei, etwa %s MB nötig.
+inst_space_unknown=Der freie Speicher von /data ist nicht lesbar, es geht trotzdem weiter.
+inst_write_bad=Schreiben nach %s fehlgeschlagen.
+inst_zip_bad=Das ZIP ist beschädigt oder unvollständig: %s fehlt.
+inst_unpacking=Entpacke %s
+inst_unpack_bad=%s konnte nicht entpackt werden.
+inst_python_wait=Python belegt entpackt etwa 180 MB, das kann eine Minute dauern.
+inst_files_bad=Die installierten Dateien sind unvollständig: %s fehlt.
+inst_link_ok=Der Befehl „menu“ verweist auf %s
+inst_legacy_lang=Spracheinstellung übernommen
+inst_legacy_paths=Gespeicherte Ausgabeordner übernommen (path_list.txt)
+inst_legacy_work=Deine Arbeitsordner in %s bleiben unverändert (Menü: Einstellungen > Arbeitsordner)
+inst_legacy_removed=Alte UKA-Dateien entfernt: %s
+inst_done=INSTALLATION ABGESCHLOSSEN
+inst_next=Neu starten, dann eine Root-Shell öffnen (z. B. su in Termux) und eingeben: menu
+inst_hint_full=Wird „menu“ nicht gefunden, mit vollem Pfad starten: sh %s
+inst_hint_meta=KernelSU und APatch binden das Modul nur in /system ein, solange ein Metamodul (OverlayFS, Magic Mount, ...) installiert ist.
+inst_abort=Installation abgebrochen. Es wurde nichts geändert.

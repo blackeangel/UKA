@@ -1,3 +1,8 @@
+#!/sbin/sh
+# Entry point for Magisk (the manager's ZIP installer and recovery).
+# KernelSU and APatch do not run this file: their installers read customize.sh
+# directly. It stays because Magisk and recovery need it.
+
 #################
 # Initialization
 #################
@@ -20,6 +25,8 @@ require_new_magisk() {
 
 OUTFD=$2
 ZIPFILE=$3
+
+mount /data 2>/dev/null
 
 [ -f /data/adb/magisk/util_functions.sh ] || require_new_magisk
 . /data/adb/magisk/util_functions.sh

@@ -1,6 +1,6 @@
 id=UKA
 name=Unpacker Kitchen for Android (UKA)
-version=5.39 64-bit only
-versionCode=539
+version=5.40
+versionCode=540
 author=kory-vadim
-description=UKA 5.39 ARM64 | Magisk, KernelSU, APatch | RU EN DE UK
+description=Unpack, edit and repack Android firmware images on the device. ARM64. Magisk, KernelSU, APatch.

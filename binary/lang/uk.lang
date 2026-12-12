@@ -1,0 +1,36 @@
+# UKA - Unpacker Kitchen for Android: українська
+# Поки що перекладено лише інсталятор; решта тексту меню показується англійською.
+# Texts that are missing here fall back to English (see lang/en.lang for the rules).
+LANG_NAME=Українська
+
+# ---- installer ----
+inst_manager=Root-менеджер: %s
+inst_manager_unknown=не визначено (вважаю сумісним)
+inst_language=Мова: %s
+inst_step_check=Перевірка пристрою
+inst_step_tools=Встановлення інструментів
+inst_step_python=Встановлення Python
+inst_step_finish=Дозволи та команда «menu»
+inst_step_legacy=Файли попередніх версій UKA
+inst_arch_ok=Пристрій ARM64
+inst_arch_bad=Непідтримувана архітектура: %s
+inst_arch_only=Ця збірка UKA підтримує лише ARM64.
+inst_space_ok=Вільно в /data: %s МБ (потрібно близько %s МБ)
+inst_space_bad=Мало місця в /data: вільно %s МБ, потрібно близько %s МБ.
+inst_space_unknown=Не вдалося дізнатися вільне місце в /data, продовжую.
+inst_write_bad=Не вдалося записати в %s.
+inst_zip_bad=ZIP пошкоджений або неповний: немає %s.
+inst_unpacking=Розпакування %s
+inst_unpack_bad=Не вдалося розпакувати %s.
+inst_python_wait=Python займає близько 180 МБ після розпакування, це може тривати хвилину.
+inst_files_bad=Встановлені файли неповні: немає %s.
+inst_link_ok=Команда «menu» вказує на %s
+inst_legacy_lang=Налаштування мови перенесено
+inst_legacy_paths=Збережені теки виводу перенесено (path_list.txt)
+inst_legacy_work=Робочі теки в %s залишаються на місці (меню: Налаштування > Робоча тека)
+inst_legacy_removed=Видалено старі файли UKA: %s
+inst_done=ВСТАНОВЛЕННЯ ЗАВЕРШЕНО
+inst_next=Перезавантажте пристрій, відкрийте root-оболонку (наприклад, su в Termux) і введіть: menu
+inst_hint_full=Якщо «menu» не знаходиться, запустіть за повним шляхом: sh %s
+inst_hint_meta=KernelSU і APatch додають модуль до /system лише за встановленого метамодуля (OverlayFS, Magic Mount тощо).
+inst_abort=Встановлення зупинено. Нічого не змінено.
