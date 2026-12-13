@@ -14,6 +14,8 @@
 #  * every helper script that is sourced (". name") is in binary/
 #  * every "busybox <applet>" is an applet the bundled busybox has
 #  * every file in binary/ is mentioned by some script (nothing dead is shipped)
+#  * a file that is started by its name names /system/bin/sh in its #! line (the only
+#    interpreter a device is sure to have), a python program is started with python31
 #
 # It reads the text of the scripts, so a command that is put together at run
 # time (a name held in a variable) is not seen. Comment lines are skipped.
@@ -150,6 +152,22 @@ out=$(for f in "$bin"/bin_system/*; do
   echo "binary/bin_system/$n is shipped but nothing starts or imports it"
 done)
 check 'every file of binary/bin_system is started or imported' "$out"
+
+# ---------------------------------------------------------------- #! lines and python
+# Only the `menu` link is installed into /system/bin, so a #! line can name nothing but
+# /system/bin/sh (it was "#!/system/bin/python31" in avbtool, which therefore could not start).
+# The python programs (*.py) are always started as "python31 file.py": their #! line is not used.
+out=$(for f in "$bin"/*; do
+  [ -f "$f" ] || continue
+  case ${f##*/} in *.py | *.md | *.txt | *.lang) continue ;; esac
+  [ "$(head -c 2 "$f" 2>/dev/null)" = '#!' ] || continue
+  ip=$(sed -n '1s/^#![[:space:]]*\([^[:space:]]*\).*/\1/p' "$f")
+  [ "$ip" = /system/bin/sh ] || echo "binary/${f##*/} starts with #!$ip, which a device does not have (use #!/system/bin/sh)"
+done)
+check 'a file of binary/ that is started by its name has #!/system/bin/sh in its first line' "$out"
+
+out=$(printf '%s\n' "$code" | grep -E 'UKA_BIN[}"]*/[A-Za-z0-9_/.-]*(\.py|OppoDecrypt-main)' | grep -v 'python31' | sed 's/^[[:space:]]*//')
+check 'every python program is started with python31' "$out"
 
 # busybox itself and the data files: they must exist
 out=$(for n in busybox menu menu.d lang path_list.txt; do
