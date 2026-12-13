@@ -106,7 +106,7 @@ nnn()
  echo
  read h && if [ "$h" = "0" ]; then
 
- qsn_mmm #функция выбора папки из списка.
+ qsn_mmm #function: choose a folder from the list.
  
             echo
  echo "    Установлена папка сохранения выходного образа:"

@@ -109,7 +109,7 @@ fi
 else
 
 size_sign="$size_sign"
-part_num        #Функция
+part_num        #Function
 
 
 fi

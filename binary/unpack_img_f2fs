@@ -279,7 +279,7 @@ busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox sort -u > "$
  busybox cp "$base_dir"/${r_name}/system/etc/selinux/plat_file_contexts "$base_dir"/"$config"/${r_name}_file_contexts_orig && sed -i "s!^/!/${r_name}/!" "$base_dir"/"$config"/${r_name}_file_contexts_orig
  fi
 
- con_sar #функция для SAR
+ con_sar #function for SAR
 
  echo ".....Detected image \"System as Root\""
  
@@ -287,7 +287,7 @@ busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox sort -u > "$
  elif [ "$sar" == "false" ]; then
 
  echo ".....Detected image not \"System as Root\""
- contet #функция для не SAR
+ contet #function for non-SAR
  fi
 
   dir_avb=$UKA_WORK/UnpackerSystem/f2fs/config

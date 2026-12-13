@@ -145,7 +145,7 @@ file="$super_dir/super_unsign.img"
 fi
  echo
  if [ "$need_slot" != "1" ]; then
- sl #функция выбора слота
+ sl #function: choose the slot
  fi
  
  echo
@@ -201,7 +201,7 @@ fi
  echo
  echo ".....Образ определён, как super.img(raw)"
  if [ "$need_slot" != "1" ]; then
- sl #функция выбора слота
+ sl #function: choose the slot
  fi
  
  
@@ -602,7 +602,7 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
  busybox cp "$base_dir"/${r_name}/system/etc/selinux/plat_file_contexts "$base_dir"/"$config"/${r_name}_file_contexts_orig && sed -i "s!^/!/${r_name}/!" "$base_dir"/"$config"/${r_name}_file_contexts_orig
  fi
 
- con_sar #функция для SAR
+ con_sar #function for SAR
 
  #echo ".....Detected image \"System as Root\""
  
@@ -610,7 +610,7 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
  elif [ "$sar" == "false" ]; then
 
  #echo ".....Detected image not \"System as Root\""
- contet #функция для не SAR
+ contet #function for non-SAR
  fi
 
  
