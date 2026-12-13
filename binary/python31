@@ -1,21 +1,17 @@
 #!/system/bin/sh
+# python31: starts the python that UKA ships (binary/pyroot, unpacked from payload/pyroot.tar.xz
+# by the installer). The menu sets UKA_PY; without it the folder of this file is used, so the
+# wrapper also works when it is started by its path from any folder.
 
-PYDROID_DIR="$UKA_PY"
+case $0 in
+  */*) _d=${0%/*} ;;
+  *) _d=. ;;
+esac
+UKA_PY=${UKA_PY:-${UKA_BIN:-$_d}/pyroot}
 
-export HOME="$PYDROID_DIR"
+export HOME="$UKA_PY"
+export PATH="$UKA_PY/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$UKA_PY/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+[ -n "$TMPDIR" ] || [ -z "$UKA_TMP" ] || export TMPDIR="$UKA_TMP"
 
-export PATH="${PYDROID_DIR}/usr/bin:/data/data/com.alif.ide.cpp/files/alif/bin:${PATH}"
-
-export LD_LIBRARY_PATH="${PYDROID_DIR}/usr/lib:${LD_LIBRARY_PATH}"
-
-[ ! "${TMPDIR}" ] &&
-  export TMPDIR="$UKA_TMP"
-
-$UKA_PY/usr/bin/python3.11 "$@"
-
-
-
-
-
-
- 
+exec "$UKA_PY/usr/bin/python3.11" "$@"
