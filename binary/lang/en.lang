@@ -20,6 +20,9 @@
 # menus), then one prefix per menu: boot_, dat_, br_, size_, outdir_, unpack_,
 # mount_, bimg_ (build .img), bdat_, bbr_, conv_, ot_ (other tools), avb_, lz4_,
 # qfil_, payload_, app_, fw_ ... Texts used by several menus have no prefix.
+# The worker scripts that the menus run have their own prefixes: mb_ (mmm: backups
+# and preloader), sign_ / rkey_ / ekey_ (AVB signing and keys), atr_ (a_atr),
+# pack_ / psuper_ (building images, super), split_ (ai), ubifs_, umount_, perm_ ...
 # Check your changes with: sh tests/test-lang.sh
 # ============================================================================
 LANG_NAME=English
@@ -448,6 +451,243 @@ fw_magic_rockchip=Detected Magic Rockchip...
 fw_magic_alwinner=Detected Magic Alwinner...
 fw_magic_amlogic=Detected Magic Amlogic...
 fw_rom_version=rom_version: %s
+
+# ---- shared by several worker scripts ----
+super_real_lt=real = %s bytes  <  max = %s bytes
+super_real_gt=real = %s bytes  >  max = %s bytes
+unpack_removing_old=Removing the old folder "%s" and the configuration files...
+unpack_name_exists=Attention! The file name %s/%s already exists
+unpack_renaming=Renaming %s to %s.real.img
+unpack_unpacking=Unpacking %s...
+unpack_no_config=Error! There is no unpacked folder or %s/%s_fs_config.
+unpack_writing_contexts=Writing to "%s_file_contexts"...
+unpack_avb_found=AVB structure detected!
+unpack_config_error=Error while creating the configuration file!
+unpack_avb_error=Error while detecting AVB!
+unpack_done=Unpacked successfully!
+unpack_spaces_fixing=The image %s has files with spaces in their names, fixing...
+unpack_spaces_error=Error while fixing the files with spaces!
+unpack_no_image=The image %s is not in the folder: %s/UnpackerSystem.
+searching_keys=Searching for keys...
+algo_is=Algorithm: %s
+choose_key=Choose a key:
+avb_no_offset=Error: the AVB0 offset was not found
+avb_no_file=There is no file to process!
+pack_created_ok=%s.new.img created successfully!
+pack_avb_keygen=Generating the AVB key...
+pack_ext_contexts=Building with a third-party file_contexts...
+pack_creating=Creating the image %s.new.img...
+pack_avb_creating=Creating the AVB structure...
+pack_avb_error=error: failed to create the AVB structure!
+pack_build_error=error: the build failed!
+pack_no_config=Configuration files are missing in the folder: %s/UnpackerSystem/config.
+pack_no_ext_contexts=No third-party file_contexts found, building with the one obtained when the image was unpacked...
+pack_spaces_fixed_long=The image %s has files with spaces in their names... fixed, saved to %s/%s/%s_space.txt!
+pack_spaces_fixed=Fixed, saved to %s/%s_space.txt
+pack_to_sparse=Converting to sparse...
+pack_config_missing=Error! Configuration files are missing
+conv_no_image=There is no image %s in the folder.
+
+# ---- partition images and preloader (mmm) ----
+outdir_hint_enter_backup=Press "Enter" to save to %s/UnpackerSystem/uka_backup...
+mb_choose_part=Choose a partition:
+mb_no_files=There are no suitable files in the folder
+mb_extracted_ok=%s extracted successfully!
+mb_saved_preloader=Saved to %s/UnpackerPreloader/output
+mb_preloader_error=Error extracting the preloader!
+mb_no_mtk_header=Error: the MTK header was not found!
+mb_put_file=Put the file into the folder: %s/UnpackerPreloader
+mb_cut_preloader=Cut the preloader out of a file
+mb_no_files_extract=There are no files to extract from in the folder.
+mb_saved_dir=Saved to the folder: %s
+mb_no_boot0=Error: /dev/block/mmcblk0boot0 was not found!
+mb_title_part=Choose the partition to save
+mb_part_info=Size and block number of a partition
+mb_find_parts=Search for partitions
+mb_super_extract=Extract the images from the "super" partition of the current firmware
+mb_preloader_cur=Extract the preloader from the current firmware (MTK only)
+mb_preloader_file=Extract the preloader from a file (MTK only)
+mb_no_super=The super partition was not found in the current firmware!
+mb_finding_parts=Searching for partitions...
+mb_choose_part_save=Choose a partition to save:
+mb_backup_creating=Creating the backup %s.img...
+mb_created_ok=%s.img created successfully!
+mb_saved_dir_dot=Saved to the folder: %s.
+mb_backup_error=Error while creating the backup!
+mb_save_raw=Save %s.img (raw)
+mb_save_sparse=Save %s.img (sparse)
+mb_back_to_parts=Back to the partition choice
+mb_backup_sparse_creating=Creating the backup %s.sparse.img...
+mb_sparse_created_ok=%s.sparse.img created successfully!
+mb_no_parts=No partitions found to back up.
+
+# ---- unpack images (unpack_img) ----
+unpack_sum_less=The total size of the extracted images is less than the maximum by %s bytes (~%s mb)
+unpack_sum_more=The total size of the extracted images exceeds the limit by %s bytes (~%s mb)!
+unpack_slot_title=Choose the slot to extract the images from
+unpack_slot_enter=Press "Enter" to extract from slot 0
+unpack_slot_one=Enter 1 to extract from slot 1
+unpack_slot_hint=Press "Enter" or enter 1...
+unpack_slot_set1=The slot to extract the images from is set to 1
+unpack_slot_set0=The slot to extract the images from is set to 0
+unpack_is_super_sparse=The image is detected as super.img (sparse)
+unpack_unsigning=The image is signed, removing the signature...
+unpack_conv_super=Converting %s (sparse) -> %s/super.raw.img (raw)...
+unpack_extract_super=Extracting the images from super.raw.img...
+unpack_slot_extract1=Extracting from slot 1
+unpack_slot_extract0=Extracting from slot 0
+unpack_images_ok=The images were extracted to the folder: %s
+unpack_images_error=Error while extracting the images!
+unpack_is_super_raw=The image is detected as super.img (raw)
+unpack_is_zst=The image is detected as .zst
+unpack_conv_zst=Converting %s (zst) -> %s/super.tmp.img...
+unpack_fs_erofs=%s has the erofs file system!
+unpack_converting=Converting %s -> %s...
+unpack_convert_error=Error!  Conversion failed!
+unpack_fs_f2fs=%s has the f2fs file system!
+unpack_checking=Checking the image...
+unpack_spaces_fixed=Fixed, saved to %s/%s_space.txt!
+unpack_error=error: unpacking failed!
+
+# ---- unpack erofs (unpack_img_erofs) ----
+unpack_erofs_bad=error: the files were extracted incorrectly!
+unpack_erofs_unavailable=The folder %s/UnpackerSystem/erofs/%s will not be available for building!
+
+# ---- unpack f2fs (unpack_img_f2fs) ----
+unpack_f2fs_error=error: failed to unpack!
+
+# ---- sign images with AVB (image_sign) ----
+sign_choose_partname=Choose the partition name:
+sign_choose_algo=Choose the signing algorithm:
+sign_signing=Signing....
+sign_avb_created=The AVB structure was created successfully
+sign_signed_ok=%s was signed successfully
+sign_avb_unsigned=The AVB structure of %s was created without a signature
+sign_avb_error=Error while creating the AVB structure
+cd_hint_private_key=Go to the folder with the private signing key, for example: cd /sdcard
+sign_no_keys=There are no suitable signing keys in the folder "/%s".
+sign_enter_size=Enter the size of the stock image in mb
+sign_size_retype=Enter the size correctly
+sign_title=Sign images
+cd_hint_img_sign=Go to the folder with the ".img" file to sign, for example: cd /sdcard
+sign_no_img=There are no ".img" files to sign in the folder "/%s".
+
+# ---- replace the public key (rem_key) ----
+rkey_replacing=Replacing the key...
+rkey_replaced=The key in the file %s was replaced with %s successfully
+rkey_error=Error while changing the key!
+rkey_size_mismatch=Error! The key sizes do not match!
+cd_hint_public_key=Go to the folder with the public key to replace with, for example: cd /sdcard
+rkey_no_keys=There are no suitable keys to replace with in the folder "/%s".
+rkey_title=Replace the public key
+cd_hint_img_rkey=Go to the folder with the ".img" file to change, for example: cd /sdcard
+rkey_not_signed=The file %s is not signed!
+rkey_no_avb=The file %s has no AVB structure!
+rkey_no_img=There are no ".img" files to process in the folder "/%s".
+
+# ---- extract the public key (extract_key) ----
+ekey_ok=The key was extracted successfully!
+ekey_saved=Saved: %s/%s_pubkey.pem
+ekey_error=Error while extracting the key!
+ekey_not_signed=The file /%s/%s is not signed!
+ekey_no_avb=The file %s has no AVB structure
+
+# ---- attributes of added files (a_atr) ----
+atr_enter_dir=Enter the path to the folder with the added files, for example: system/app
+atr_no_dir=error: %s has no folder: %s!
+atr_enter_existing=Enter an existing folder!
+atr_continue=Continue
+atr_keep_tmp_exit=Keep the temporary file and exit to the main menu
+atr_del_tmp_exit=Delete the temporary file and exit to the main menu
+atr_exit_main=Exit to the main menu
+atr_dirs_attrs=Attributes of the folders in "%s" at unpacking:
+atr_enter_dir_attrs=Enter the attributes of the folders added to "%s" that must be written to fs_config, separated by spaces (owner group mode, for example: 0 0 755):
+atr_save_tmp_for=Save to the temporary file the attributes for
+atr_save_tmp_dirs=the folders added to "%s": %s?
+atr_no_reenter=No, enter other values
+atr_back_dirs=Back to entering folders
+atr_bad_format_dir=Error: wrong input format! Enter digits only, for example: 0 0 755
+atr_files_attrs=Attributes of the files in "%s" at unpacking:
+atr_enter_file_attrs=Enter the attributes of the files added to "%s" that must be written to fs_config, separated by spaces (owner group mode, for example: 0 0 644):
+atr_save_tmp_files=the files added to "%s": %s?
+atr_bad_format_file=Error: wrong input format! Enter digits only, for example: 0 0 644
+atr_check_lines=These lines are going to be written, check that they are correct:
+atr_write_ask=Write to %s_fs_config?
+atr_write_continue=Write and continue
+atr_write_del_exit=Write, delete the temporary file and exit to the main menu
+atr_skip_continue=Do not write and continue
+atr_skip_del_exit=Do not write, delete the temporary file and exit to the main menu
+atr_written=Written to %s/%s_fs_config.
+atr_added_in=Added to %s:
+atr_title=Enter attributes
+atr_back_dirs2=Back to entering folders
+atr_no_additions=No additions were found in "%s".
+atr_error=An error occurred!
+atr_no_build_dirs=There are no folders to build!
+
+# ---- build images (pack_img) ----
+pack_no_dir_sparse=There is no folder "%s" to build the image from, or no *_pack_sparse.sh file.
+
+# ---- build images (pack_img_raw) ----
+pack_no_dir_raw=There is no folder "%s" to build the image from, or no *_pack.sh file.
+
+# ---- build images (pack_img_e2fsdroid) ----
+pack_no_dir_e2fsdroid=There is no folder "%s" to build the image from, or no *_pack_e2fsdroid.sh file.
+
+# ---- build erofs images (pack_img_erofs) ----
+pack_no_dir_erofs=There is no folder "%s" to build the image from, or no *_pack_erofs.sh file.
+
+# ---- build super (pack_super_img) ----
+psuper_no_spars=The variable "spars" has no value!
+psuper_building=Building %s...
+psuper_sum_less=The total size of the images to build is less than the maximum by %s bytes (~%s mb)
+psuper_sum_more=The total size of the images to build exceeds the limit by %s bytes (~%s mb)!
+psuper_created_ok=%s created successfully!
+psuper_saved=The image was saved to the folder: %s/UnpackerSuper/output
+psuper_error=Error while creating %s!
+psuper_config_error=Error while creating the configuration file!
+psuper_no_config=Error: there is no configuration file!
+
+# ---- split super.img (ai) ----
+split_size=Size of %s: %s bytes
+split_part_size=Part size: %s Mb
+split_parts=Number of parts: %s
+split_splitting=Splitting %s...
+split_error=Error while running!
+split_bad_parts=Wrong number of parts!
+split_size_error=Error determining the size of %s!
+split_enter_parts=Enter the number of parts to split %s into:
+split_retype=The value is wrong, enter it again...
+
+# ---- sparse -> raw (konvert_sparse_raw) ----
+conv_got_raw=Got the raw image: "%s.raw.img"!
+conv_not_sparse=The image is not sparse.
+
+# ---- raw -> sparse (konvert_raw_sparse) ----
+conv_got_sparse=Got the sparse image: "%s.sparse.img"!
+conv_already_sparse=The image is already sparse.
+
+# ---- unpack ubifs (ubifs_unpack) ----
+ubifs_fs=%s has the ubifs file system!
+ubifs_config_not_edited=The configuration file was not edited!
+ubifs_unpack_error=Error, unpacking failed!
+ubifs_no_binaries=Error: the binaries are missing in the system, or the image does not have the ubifs file system!
+ubifs_no_file=There is no file to unpack!
+
+# ---- mounting (my_mounting) ----
+mount_ok=%s mounted to the folder: %s
+mount_error=Mounting error
+mount_was_mounted=The folder %s was already mounted
+
+# ---- unmounting (my_unmounting) ----
+umount_doing=Unmounting %s...
+umount_ok=Unmounted successfully: %s
+umount_error=Error while unmounting!
+umount_hint=Exit UKA (item 14), type: cd, press "enter", start UKA and unmount again.
+umount_not_mounted=The folder is not mounted!
+
+# ---- fs_config check (perm_fs) ----
+perm_checking=Checking %s_fs_config...
 
 # ---- .dat/.br conversion in the worker scripts (konvert_dat_br, konvert_img_dat, pack_img_dat, pack_img_br, unpack_dat, unpack_br) ----
 dat_converting=Converting %s...

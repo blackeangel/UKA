@@ -10,18 +10,18 @@ if busybox test "$(busybox expr "$piece_size" \* 1 2> /dev/null)"; then
  busybox find -maxdepth 1 -name "*.img.[0-9]*" -exec busybox rm -f {} \;
  clear
  echo
- echo ".....Размер $file: "$size_sup" байт"
- echo ".....Размер части: "$piece_size" Mb"
- echo ".....Количество частей: $num"
+ printf ".....$M_split_size\n" "$file" "$size_sup"
+ printf ".....$M_split_part_size\n" "$piece_size"
+ printf ".....$M_split_parts\n" "$num"
  echo
- echo ".....Выполняем разделение $file..."
+ printf ".....$M_split_splitting\n" "$file"
 
  chunk_split -s .%d -B 4K -C "$piece_size"M "$file"
 
 if [ $(echo $?) -eq 0 ]; then
  echo 
- echo ".....Успешно завершено!"
- echo ".....Сохранено в $UKA_WORK/UnpackerQfil"
+ echo ".....$M_done_ok"
+ printf ".....$M_saved_qfil\n" "$UKA_WORK"
  echo
  busybox find -maxdepth 1 -name "*.img.[0-9]" | busybox sort -n | while read a; do
  ss="$(expr "${a##*.}" - 1)"
@@ -34,18 +34,18 @@ done
  return
 else
  echo
- echo ".....Ошибка при выполнении!"
+ echo ".....$M_split_error"
  echo
  busybox find -maxdepth 1 -name "*.img.[0-9]*" -exec busybox rm -f {} \;
 fi
 else
 echo
-echo ".....Ошибка значения количества частей!"
+echo ".....$M_split_bad_parts"
 echo
 fi
 else
 echo
-echo ".....Ошибка определения размера $file!"
+printf ".....$M_split_size_error\n" "$file"
 echo
 fi
 return
@@ -55,7 +55,7 @@ return
  input_piece()
 {
  echo
- echo ".....Введите количество частей, на которые нужно разделить $file:"
+ printf ".....$M_split_enter_parts\n" "$file"
  echo
  read n
 if busybox test "$(busybox expr "$n" \* 1 2> /dev/null)"; then
@@ -63,7 +63,7 @@ if busybox test "$(busybox expr "$n" \* 1 2> /dev/null)"; then
  separ_img
  else
  echo
- echo ".....Значение неверно, введите заново..."
+ echo ".....$M_split_retype"
  input_piece
 fi
  return

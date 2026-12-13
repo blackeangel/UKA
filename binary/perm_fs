@@ -11,7 +11,7 @@ else
 fi
 
 echo
-echo ".....Проверка ${pack_d}_fs_config..."
+printf ".....$M_perm_checking\n" "${pack_d}"
 
 if ! perm-fs.android "${pack_d}" "${file_config}"; then
    return 1

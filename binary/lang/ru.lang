@@ -435,6 +435,243 @@ fw_magic_alwinner=Detected Magic Alwinner...
 fw_magic_amlogic=Detected Magic Amlogic...
 fw_rom_version=rom_version: %s
 
+# ---- общие тексты рабочих скриптов ----
+super_real_lt=real = %s байт  <  max = %s байт
+super_real_gt=real = %s байт  >  max = %s байт
+unpack_removing_old=Удаление старой папки "%s" и файлов конфигурации...
+unpack_name_exists=Внимание! Имя файла: %s/%s уже существует
+unpack_renaming=Переименовываем %s в %s.real.img
+unpack_unpacking=Распаковка %s...
+unpack_no_config=Error! Нет распакованной папки или %s/%s_fs_config.
+unpack_writing_contexts=Запись в "%s_file_contexts"...
+unpack_avb_found=Обнаружена структура AVB!
+unpack_config_error=Ошибка при создании фвйла конфигурации!
+unpack_avb_error=Ошибка при обнаружении AVB!
+unpack_done=Успешно распаковано!
+unpack_spaces_fixing=В образе %s есть файлы с пробелами, исправляем...
+unpack_spaces_error=Ошибка исправления файлов с пробелами!
+unpack_no_image=Образа %s, нет в папке: %s/UnpackerSystem.
+searching_keys=Поиск ключей...
+algo_is=Алгоритм: %s
+choose_key=Выберите ключ:
+avb_no_offset=Ошибка, не найден offset AVB0
+avb_no_file=Нет файла для обработки!
+pack_created_ok=Успешно создан %s.new.img!
+pack_avb_keygen=Генерация ключа AVB...
+pack_ext_contexts=Собираем со сторонним file_contexts...
+pack_creating=Создание образа %s.new.img...
+pack_avb_creating=Создание структуры AVB...
+pack_avb_error=error: Ошибка при создании структуры AVB!
+pack_build_error=error: Ошибка при сборке!
+pack_no_config=Не хватает файлов конфигурации в папке: %s/UnpackerSystem/config.
+pack_no_ext_contexts=Не найден сторонний file_contexts,собираем с полученным при распаковке образа...
+pack_spaces_fixed_long=В образе %s есть файлы с пробелами... исправлено, сохранено в %s/%s/%s_space.txt!
+pack_spaces_fixed=Исправлено, сохранено в %s/%s_space.txt
+pack_to_sparse=Конвертация в sparse...
+pack_config_missing=Ошибка! Не хватает файлов конфигурации
+conv_no_image=В папке нет образа %s.
+
+# ---- образы разделов и preloader (mmm) ----
+outdir_hint_enter_backup=При нажатии "Enter", папка сохранения %s/UnpackerSystem/uka_backup...
+mb_choose_part=Выберите раздел:
+mb_no_files=В папке нет подходящих файлов
+mb_extracted_ok=Успешно извлечён %s!
+mb_saved_preloader=Сохранено в %s/UnpackerPreloader/output
+mb_preloader_error=Ошибка извлечения preloder'а!
+mb_no_mtk_header=Ошибка, не найден header MTK!
+mb_put_file=Положите файл в папку: %s/UnpackerPreloader
+mb_cut_preloader=Вырезать preloader из файла
+mb_no_files_extract=В папке нет файлов для извлечения.
+mb_saved_dir=Сохранено в папку: %s
+mb_no_boot0=Ошибка, не найден /dev/block/mmcblk0boot0!
+mb_title_part=Выбор раздела для сохранения
+mb_part_info=Инфо о размере и номер блока раздела
+mb_find_parts=Поиск разделов
+mb_super_extract=Извлечение образов из раздела "super" текущей прошивки
+mb_preloader_cur=Извлечение preloader из текущей прошивки(только MTK)
+mb_preloader_file=Извлечение preloader из файла(только MTK)
+mb_no_super=В текущей прошивке не найден раздел super!
+mb_finding_parts=Поиск разделов...
+mb_choose_part_save=Выберите раздел для сохранения:
+mb_backup_creating=Создание бекапа %s.img...
+mb_created_ok=Успешно создан %s.img!
+mb_saved_dir_dot=Сохранено в папку: %s.
+mb_backup_error=Ошибка при создании бекапа!
+mb_save_raw=Сохранить %s.img(raw)
+mb_save_sparse=Сохранить %s.img(sparse)
+mb_back_to_parts=Вернутся к выбору раздела
+mb_backup_sparse_creating=Создание бекапа %s.sparse.img...
+mb_sparse_created_ok=Успешно создан %s.sparse.img!
+mb_no_parts=Не найдены разделы для бекапа.
+
+# ---- распаковка образов (unpack_img) ----
+unpack_sum_less=Сумма размеров полученных образов, меньше максимального на %s байт(~%s mb)
+unpack_sum_more=Сумма размеров полученных образов, больше допустимого на %s байт(~%s mb)!
+unpack_slot_title=Выбор слота для извлечения образов
+unpack_slot_enter=При нажатии "Enter", слот для извлечения 0
+unpack_slot_one=При вводе 1, слот для извлечения 1
+unpack_slot_hint=Нажмите "Enter" или введите  1...
+unpack_slot_set1=Установлен слот для извлечения образов 1
+unpack_slot_set0=Установлен слот для извлечения образов 0
+unpack_is_super_sparse=Образ определён, как super.img(sparse)
+unpack_unsigning=Образ подписан, удаляем подпись образа...
+unpack_conv_super=Конвертация %s(sparse) -> %s/super.raw.img(raw)...
+unpack_extract_super=Извлечение образов из super.raw.img...
+unpack_slot_extract1=Извлекаем из слота 1
+unpack_slot_extract0=Извлекаем из слота 0
+unpack_images_ok=Образы успешно извлечены в папку: %s
+unpack_images_error=Ошибка при извлечении образов!
+unpack_is_super_raw=Образ определён, как super.img(raw)
+unpack_is_zst=Образ определён, как .zst
+unpack_conv_zst=Конвертация %s(zst) -> %s/super.tmp.img...
+unpack_fs_erofs=%s имеет файловую систему erofs!
+unpack_converting=Конвертация %s -> %s...
+unpack_convert_error=Error!  Ошибка при конвертации!
+unpack_fs_f2fs=%s имеет файловую систему f2fs!
+unpack_checking=Проверка образа...
+unpack_spaces_fixed=Исправлено, сохранено в %s/%s_space.txt!
+unpack_error=error: Ошибка распаковки!
+
+# ---- распаковка erofs (unpack_img_erofs) ----
+unpack_erofs_bad=error: Ошибка! Некорректное извлечение файлов
+unpack_erofs_unavailable=Папка %s/UnpackerSystem/erofs/%s будет недоступна для сборки!
+
+# ---- распаковка f2fs (unpack_img_f2fs) ----
+unpack_f2fs_error=error: Ошибка при распаковке!
+
+# ---- подпись образов AVB (image_sign) ----
+sign_choose_partname=Выберите partition name:
+sign_choose_algo=Выберите алгоритм для подписи:
+sign_signing=Подписываем....
+sign_avb_created=Успешно создана структура AVB
+sign_signed_ok=Успешно подписан %s
+sign_avb_unsigned=Структура AVB создана без подписи %s
+sign_avb_error=Ошибка при создании структуры AVB
+cd_hint_private_key=Перейдите в папку где находится приватный ключ для подписи, например: cd /sdcard
+sign_no_keys=В папке "/%s" нет подходящих ключей для подписи.
+sign_enter_size=Введите размер стокового образа в mb
+sign_size_retype=Вводите размер правильно
+sign_title=Подпись образов
+cd_hint_img_sign=Перейдите в папку где находится файл ".img" для подписи, например: cd /sdcard
+sign_no_img=В папке "/%s" нет файлов ".img" для подписи.
+
+# ---- замена публичного ключа (rem_key) ----
+rkey_replacing=Заменяем ключ...
+rkey_replaced=В файле %s успешно заменён ключ на %s
+rkey_error=Ошибка при изменении ключа!
+rkey_size_mismatch=Ошибка! Размеры ключей не совпадают!
+cd_hint_public_key=Перейдите в папку где находится публичный ключ для замены, например: cd /sdcard
+rkey_no_keys=В папке "/%s" нет подходящих ключей для замены.
+rkey_title=Замена публичного ключа
+cd_hint_img_rkey=Перейдите в папку где находится файл ".img" для замены, например: cd /sdcard
+rkey_not_signed=Файл: %s не подписан!
+rkey_no_avb=Файл: %s не имеет структуры AVB!
+rkey_no_img=В папке "/%s" нет файлов ".img" для обработки.
+
+# ---- извлечение публичного ключа (extract_key) ----
+ekey_ok=Ключ успешно извлечён!
+ekey_saved=Сохранено: %s/%s_pubkey.pem
+ekey_error=Ошибка при извлечении ключа!
+ekey_not_signed=Файл /%s/%s не подписан!
+ekey_no_avb=Файл %s не имеет структуры AVB
+
+# ---- атрибуты добавленных файлов (a_atr) ----
+atr_enter_dir=Введите путь к папке с добавленными файлами, например: system/app
+atr_no_dir=error: В %s нет папки: %s!
+atr_enter_existing=Введите существующую папку!
+atr_continue=Продолжить
+atr_keep_tmp_exit=Не удалять временный файл и выйти в главное меню
+atr_del_tmp_exit=Удалить временный файл и выйти в главное меню
+atr_exit_main=Выйти в главное меню
+atr_dirs_attrs=Атрибуты для папок в "%s" при распаковке:
+atr_enter_dir_attrs=Введите атрибуты для папок,добавленных в "%s", которые надо записать в fs_config, через пробел(владелец группа права, например:0 0 755):
+atr_save_tmp_for=Сохранить во временный файл атрибуты для
+atr_save_tmp_dirs=добавленных в "%s" папок: %s?
+atr_no_reenter=Нет, ввести другие значения
+atr_back_dirs=Вернуться к вводу папок
+atr_bad_format_dir=Ошибка, неверный формат ввода! Вводите только цифры, например: 0 0 755
+atr_files_attrs=Атрибуты для файлов в "%s" при распаковке:
+atr_enter_file_attrs=Введите атрибуты для файлов,добавленных в "%s", которые надо записать в fs_config, через пробел(владелец группа права, например:0 0 644):
+atr_save_tmp_files=добавленных в "%s" файлов: %s?
+atr_bad_format_file=Ошибка, неверный формат ввода! Вводите только цифры, например: 0 0 644
+atr_check_lines=Получены такие строки для записи, проверьте правильность:
+atr_write_ask=Записать в %s_fs_config?
+atr_write_continue=Записать и продолжить
+atr_write_del_exit=Записать, удалить временный файл и выйти в главное меню
+atr_skip_continue=Не записывать и продолжить
+atr_skip_del_exit=Не записывать, удалить временный файл и выйти в главное меню
+atr_written=Записано в %s/%s_fs_config.
+atr_added_in=Добавленное в %s:
+atr_title=Ввод атрибутов
+atr_back_dirs2=Вернутся к вводу папок
+atr_no_additions=Добавлений в "%s" не обнаружено.
+atr_error=Возникла ошибка!
+atr_no_build_dirs=Нет папок для сборки!
+
+# ---- сборка образов (pack_img) ----
+pack_no_dir_sparse=Нет папки "%s" для сборки образа, или файла *_pack_sparse.sh.
+
+# ---- сборка образов (pack_img_raw) ----
+pack_no_dir_raw=Нет папки "%s" для сборки образа, или файла *_pack.sh.
+
+# ---- сборка образов (pack_img_e2fsdroid) ----
+pack_no_dir_e2fsdroid=Нет папки "%s" для сборки образа, или файла *_pack_e2fsdroid.sh.
+
+# ---- сборка образов erofs (pack_img_erofs) ----
+pack_no_dir_erofs=Нет папки "%s" для сборки образа, или файла *_pack_erofs.sh.
+
+# ---- сборка super (pack_super_img) ----
+psuper_no_spars=Нет значения переменной "spars"!
+psuper_building=Собираем %s...
+psuper_sum_less=Сумма размеров собираемых образов, меньше максимального на %s байт(~%s mb)
+psuper_sum_more=Сумма размеров собираемых образов, больше допустимого на %s байт(~%s mb)!
+psuper_created_ok=Успешно создан %s!
+psuper_saved=Образ сохранён в папку: %s/UnpackerSuper/output
+psuper_error=Ошибка при создании %s!
+psuper_config_error=Ошибка при создании файла конфигурации!
+psuper_no_config=Ошибка, нет файла конфигурации!
+
+# ---- разделение super.img (ai) ----
+split_size=Размер %s: %s байт
+split_part_size=Размер части: %s Mb
+split_parts=Количество частей: %s
+split_splitting=Выполняем разделение %s...
+split_error=Ошибка при выполнении!
+split_bad_parts=Ошибка значения количества частей!
+split_size_error=Ошибка определения размера %s!
+split_enter_parts=Введите количество частей, на которые нужно разделить %s:
+split_retype=Значение неверно, введите заново...
+
+# ---- конвертация sparse -> raw (konvert_sparse_raw) ----
+conv_got_raw=Получен raw образ: "%s.raw.img"!
+conv_not_sparse=Образ не является sparse.
+
+# ---- конвертация raw -> sparse (konvert_raw_sparse) ----
+conv_got_sparse=Получен sparse образ: "%s.sparse.img"!
+conv_already_sparse=Образ уже является sparse.
+
+# ---- распаковка ubifs (ubifs_unpack) ----
+ubifs_fs=%s имеет файловую систему ubifs!
+ubifs_config_not_edited=Файл конфигурации не отредактирован!
+ubifs_unpack_error=Error, ошибка распаковки!
+ubifs_no_binaries=Ошибка, в системе нет бинарных файлов, или образ не имеет файловой системы: ubifs!
+ubifs_no_file=Нет файла, для распаковки!
+
+# ---- монтирование (my_mounting) ----
+mount_ok=%s смонтирован в папку: %s
+mount_error=Ошибка монтирования
+mount_was_mounted=Уже ранее была смонтирована папка %s
+
+# ---- размонтирование (my_unmounting) ----
+umount_doing=Размонтирование %s...
+umount_ok=Успешно размонтировано: %s
+umount_error=Ошибка размонтирования!
+umount_hint=Завершите работу UKA(пункт 14), введите: cd, нажмите "enter", запустите UKA и размонтируйте заново.
+umount_not_mounted=Папка не смонтирована!
+
+# ---- проверка fs_config (perm_fs) ----
+perm_checking=Проверка %s_fs_config...
+
 # ---- конвертация .dat/.br в рабочих скриптах (konvert_dat_br, konvert_img_dat, pack_img_dat, pack_img_br, unpack_dat, unpack_br) ----
 dat_converting=Конвертация %s...
 dat_no_list=В папке нет файла %s.transfer.list.

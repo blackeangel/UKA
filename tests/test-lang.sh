@@ -133,7 +133,7 @@ check "ru.lang has every text of en.lang" "$out"
 
 # ---------------------------------------------------------------- no texts in the code
 # shellcheck disable=SC2086
-out=$(for f in $bin/menu $bin/menu.d/*.sh "$here/customize.sh" "$here/uninstall.sh"; do
+out=$(for f in $code "$here/customize.sh" "$here/uninstall.sh"; do
   LC_ALL=C grep -n "$cyr" "$f" | grep -v '^[0-9]*:[[:space:]]*#' | sed "s|^|${f#"$here"/}:|" | cut -c1-110
 done)
 check "no Cyrillic text outside comments in the scripts (texts go to binary/lang)" "$out"

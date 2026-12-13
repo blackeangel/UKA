@@ -5,7 +5,7 @@
 loop=$(busybox mount | cut -d" " -f1,3 | grep "$file$" | cut -d" " -f1)
 loop_d=$(busybox mount | cut -d" " -f3 | grep "$file$")
 echo
-echo ".....Размонтирование $file..."
+printf ".....$M_umount_doing\n" "$file"
 echo
 if [ ! -z "$loop_d" ]; then
 
@@ -22,23 +22,23 @@ if [ "$?" -eq 0 ]; then
 losetup -d "$loop" 2> /dev/null
 busybox rm -rf "$loop_d"
 
-echo ".....Успешно размонтировано: $loop_d"
+printf ".....$M_umount_ok\n" "$loop_d"
 echo
 else
 echo
-echo ".....Ошибка размонтирования!"
+echo ".....$M_umount_error"
 fi
 else
 echo
-echo ".....Ошибка размонтирования!"
+echo ".....$M_umount_error"
 echo
 #echo ".....Сначала выйдите в терминале из папки: $loop_d"
-echo ".....Завершите работу UKA(пункт 14), введите: cd, нажмите \"enter\", запустите UKA и размонтируйте заново."
+echo ".....$M_umount_hint"
 echo
 fi
 else
 echo
-echo ".....Папка не смонтирована!"
+echo ".....$M_umount_not_mounted"
 echo
 fi
 

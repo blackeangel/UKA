@@ -66,8 +66,8 @@ busybox dd if="$file" ibs=1 skip="$real_offset_key" of="$out_extract_key"/"$f_na
  if [ $(echo $?) -eq 0 -a -s "$out_extract_key"/"$f_name"_pubkey.pem ]; then
  if [ -z "$key_quiet" ]; then
  echo
- echo ".....Ключ успешно извлечён!"
- echo ".....Сохранено: "$out_extract_key"/"$f_name"_pubkey.pem"
+ echo ".....$M_ekey_ok"
+ printf ".....$M_ekey_saved\n" "$out_extract_key" "$f_name"
  sha_sum="$(busybox sha1sum "$out_extract_key"/"$f_name"_pubkey.pem | busybox awk '{ print $1 }')"
  echo ".....sha1:  $sha_sum"
  echo
@@ -78,30 +78,30 @@ busybox dd if="$file" ibs=1 skip="$real_offset_key" of="$out_extract_key"/"$f_na
  echo
 fi
 else
-echo ".....Ошибка при извлечении ключа!"
+echo ".....$M_ekey_error"
 echo
 fi
 else
 echo
-echo ".....Ошибка, не найден offset AVB0"
+echo ".....$M_avb_no_offset"
 echo
 fi
 else
  if [ -z "$key_quiet" ]; then
  echo
- echo ".....Файл /$nd/$file не подписан!"
+ printf ".....$M_ekey_not_signed\n" "$nd" "$file"
  echo
 fi
 fi
 else
 r="$(busybox realpath "$file")"
 echo
-echo ".....Файл $r не имеет структуры AVB"
+printf ".....$M_ekey_no_avb\n" "$r"
 echo
 fi
 else
 echo
-echo ".....Нет файла для обработки!"
+echo ".....$M_avb_no_file"
 echo
 fi
 

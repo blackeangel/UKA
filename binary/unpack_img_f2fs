@@ -85,14 +85,14 @@ busybox find "$r_name" -type l -exec busybox stat -c '%N %u %g %a' {} \; | busyb
 
  cd $UKA_WORK/UnpackerSystem/f2fs
  echo
- echo ".....Удаление старой папки \""$r_name"\" и файлов конфигурации..."
+ printf ".....$M_unpack_removing_old\n" "$r_name"
 
  find -maxdepth 1 -name "$r_name" -type d | xargs rm -rf
  
  if [ -f "$r_name" ]; then
  echo
- echo ".....Внимание! Имя файла: "$PWD"/"$r_name" уже существует"
- echo ".....Переименовываем "$r_name" в "$r_name".real.img"
+ printf ".....$M_unpack_name_exists\n" "$PWD" "$r_name"
+ printf ".....$M_unpack_renaming\n" "$r_name" "$r_name"
  echo
  busybox mv -f "$r_name" "$r_name".real.img
  fi
@@ -102,7 +102,7 @@ busybox find "$r_name" -type l -exec busybox stat -c '%N %u %g %a' {} \; | busyb
  
 if [ -f "$file" ]; then
  echo
- echo ".....Распаковка ${file}..."
+ printf ".....$M_unpack_unpacking\n" "${file}"
  echo
  
 unf2fs "$file" > "$r_name"_unconf.log 2>&1
@@ -167,7 +167,7 @@ busybox find "$r_name" -type l -exec busybox stat -c '%N %u %g %a' {} \; | busyb
  fi
 else
  echo 
- echo ".....Error! Нет распакованной папки или "$config"/"$r_name"_fs_config."
+ printf ".....$M_unpack_no_config\n" "$config" "$r_name"
  fi
 
 
@@ -226,7 +226,7 @@ real_con="/${rrrr_name}(/.*)? u:object_r:persist_data_file:s0"
  i=1
  busybox sed -i -e "$i s!^!${real_con}\n!" "$config"/"$r_name"_file_contexts
  if [ $(echo $?) -eq 0 ]; then
- echo ".....Запись в \"${r_name}_file_contexts\"..."
+ printf ".....$M_unpack_writing_contexts\n" "${r_name}"
  fi
  fi
  busybox rm -f "$config"/"$r_name".txt
@@ -311,7 +311,7 @@ busybox cat "$base_dir"/"$config"/"$r_name"_file_contexts | busybox sort -u > "$
  echo "$full_avb" | busybox awk '/Partition Name:/ { print $3 }' > "$dir_avb"/"$r_name"/"$r_name"_part_name.txt
  echo "$full_avb" > "$dir_avb"/"$r_name"/"$r_name"_avb.img
  echo
- echo ".....Обнаружена структура AVB!"
+ echo ".....$M_unpack_avb_found"
 
 if busybox test -s "$dir_avb"/"$r_name"/"$r_name"_avb.img; then
 
@@ -323,14 +323,14 @@ if busybox test -s "$dir_avb"/"$r_name"/"$r_name"_avb.img; then
 
  else
  echo
- echo ".....Ошибка при создании фвйла конфигурации!"
+ echo ".....$M_unpack_config_error"
  echo
  fi
  elif [ ! -z "$(cat "$dir_avb"/"$r_name"/"$r_name"_avb.log | busybox grep -Eo "Given image does")" ]; then
  echo > /dev/null
  else
  echo
- echo ".....Ошибка при обнаружении AVB!"
+ echo ".....$M_unpack_avb_error"
  echo
  fi
  return
@@ -339,15 +339,15 @@ if busybox test -s "$dir_avb"/"$r_name"/"$r_name"_avb.img; then
  
  if busybox test -s "$config"/"$r_name"*_space.txt; then
  echo
- echo ".....В образе "${file}" есть файлы с пробелами... исправлено, сохранено в "$base_dir"/"$config"/"$r_name"_space.txt!"
+ printf ".....$M_pack_spaces_fixed_long\n" "${file}" "$base_dir" "$config" "$r_name"
  echo
  fi
 
  if [ ! -z "$h" ]; then
  echo
- echo -e "\033[33;1m.....Успешно распаковано! \033[0m"
+ printf "\033[33;1m.....$M_unpack_done \033[0m\n"
  echo
- echo "...В образе "${file}" есть файлы с пробелами, исправляем..."
+ printf "...$M_unpack_spaces_fixing\n" "${file}"
  echo "$h" > "$config"/"$r_name"_space.txt
  
  gg
@@ -356,28 +356,28 @@ if busybox test -s "$dir_avb"/"$r_name"/"$r_name"_avb.img; then
 if [ $(echo $?) -eq 0 ] ; then
 busybox find "$r_name" -type l | busybox xargs busybox tar -cf "$config"/"$r_name"_sim.tar 2> /dev/null
 echo
-echo "...Исправлено, сохранено в "$config"/"$r_name"_space.txt"
+printf "...$M_pack_spaces_fixed\n" "$config" "$r_name"
 #echo "...Исправлено, сохранено в "$config"/"$r_name"_space_contexts.txt"
 echo
 else
 echo
-echo "...Ошибка исправления файлов с пробелами!"
+echo "...$M_unpack_spaces_error"
 echo
 fi
 else
  echo
- echo -e "\033[33;1m.....Успешно распаковано! \033[0m"
+ printf "\033[33;1m.....$M_unpack_done \033[0m\n"
 echo
 fi
 else
 
 echo
-echo -e "     \033[31;47;1m ...error: Ошибка при распаковке!\033[0m"
+printf "     \033[31;47;1m ...$M_unpack_f2fs_error\033[0m\n"
 echo
  busybox rm -rf "$config" config/"$r_name"_fs_config config/"$r_name"_file_contexts
 fi
 else
 echo
-echo ".....Образа "$file", нет в папке: $UKA_WORK/UnpackerSystem."
+printf ".....$M_unpack_no_image\n" "$file" "$UKA_WORK"
 echo
  fi

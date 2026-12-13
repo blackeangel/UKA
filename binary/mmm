@@ -8,7 +8,7 @@
 inf_space_mmm()
 {
 free_space="$(busybox df -h "$dir_b" | busybox tail -1 |  busybox awk '{ print $(NF-2) }')"
-echo "    В папке свободно: "$free_space""
+printf "    $M_dir_free_here\n" "$free_space"
 return
 }
 
@@ -25,7 +25,7 @@ if [ -f $UKA_STATE/path_list.txt ]; then
 if [ ! -z "$v" ]; then
  clear
  echo
- echo ".....Выберите выходную папку из списка в файле $UKA_STATE/path_list.txt: "
+ printf ".....$M_outdir_choose_list \n" "$UKA_STATE"
  echo
 select menu in $v "$UKA_WORK/UnpackerSystem/uka_backup"; do
 case $REPLY in
@@ -45,7 +45,7 @@ dir_b="$file"
  dir_b="$UKA_WORK/UnpackerSystem/uka_backup"
         set -- $dir_b
  echo
- echo ".....Папки $file не существует!"
+ printf ".....$M_outdir_listed_missing\n" "$file"
  fi
          return
          break 
@@ -73,7 +73,7 @@ dir_b="$file"
  else
  clear
  echo
- echo ....."В файле path_list.txt нет записанных путей."
+ echo ".....$M_outdir_list_empty"
  echo
  dir_b="$UKA_WORK/UnpackerSystem/uka_backup"
  set -- $dir_b
@@ -82,7 +82,7 @@ fi
 else
 clear
 echo
- echo ....."Нет файла $UKA_STATE/path_list.txt!"
+ printf ".....$M_outdir_no_list\n" "$UKA_STATE"
  echo
  dir_b="$UKA_WORK/UnpackerSystem/uka_backup"
  set -- $dir_b
@@ -95,21 +95,21 @@ nnn()
 {
 
  echo
- echo "     Выбор папки сохранения образа    "
+ echo "     $M_outdir_title    "
  echo "     -----------------------------    "
  echo
  #echo ".....При вводе 0, папка сохранения: $UKA_WORK/UnpackerSystem/uka_backup"
- echo ".....При нажатии \"Enter\", папка сохранения $UKA_WORK/UnpackerSystem/uka_backup..."
- echo ".....При вводе 0, выбор папки из списка в файле $UKA_STATE/path_list.txt..."
+ printf ".....$M_outdir_hint_enter_backup\n" "$UKA_WORK"
+ printf ".....$M_outdir_hint_zero\n" "$UKA_STATE"
  echo
- echo ".....Нажмите \"Enter\", введите 0 или свой путь к папке сохранения образа..."
+ echo ".....$M_outdir_hint_path"
  echo
  read h && if [ "$h" = "0" ]; then
 
  qsn_mmm #function: choose a folder from the list.
  
             echo
- echo "    Установлена папка сохранения выходного образа:"
+ echo "    $M_outdir_set"
  echo "    $dir_b"
     inf_space_mmm
  elif [ -d "$h" -o -d /"$h" -a ! -z "$h" ]; then
@@ -120,7 +120,7 @@ nnn()
  
  clear
             echo
- echo "    Установлена папка сохранения выходного образа:"
+ echo "    $M_outdir_set"
  set -- $dir_b
  echo "    $dir_b"
   inf_space_mmm
@@ -128,9 +128,9 @@ nnn()
  else
  clear
  echo
- echo "    \"$dir_b\" недоступен для сохранения образа!"
+ printf "    $M_outdir_not_writable\n" "$dir_b"
  echo
- echo "    Установлена папка сохранения выходного образа:"
+ echo "    $M_outdir_set"
  dir_b=$UKA_WORK/UnpackerSystem/uka_backup
  set -- $dir_b
  mkdir "$dir_b" 2> /dev/null
@@ -142,9 +142,9 @@ nnn()
 
  clear
  echo
- echo "....Внимание! Папки сохранения не существует!"
+ echo "....$M_outdir_warn_missing"
  echo
- echo "    Установлена папка сохранения выходного образа:"
+ echo "    $M_outdir_set"
  dir_b=$UKA_WORK/UnpackerSystem/uka_backup
  set -- $dir_b
  mkdir "$dir_b" 2> /dev/null
@@ -168,9 +168,9 @@ nnn()
 if [ ! -z "$name" ]; then
  clear
  echo
- echo ".....Выберите раздел:"
+ echo ".....$M_mb_choose_part"
  echo
- select menu in $name "Выход в главное меню"; do
+ select menu in $name "$M_exit_main"; do
 case $REPLY in
                  [0-9]*) i="$#"
                       let i=i+1
@@ -193,7 +193,7 @@ case $REPLY in
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          inf
          return
          break
@@ -201,7 +201,7 @@ case $REPLY in
          break;;
       *) clear
          echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          inf
          return
          break;;
@@ -209,7 +209,7 @@ case $REPLY in
  done
  else
  echo
- echo ....."В папке нет подходящих файлов"
+ echo ".....$M_mb_no_files"
  echo
  main_menu
  return
@@ -238,18 +238,18 @@ if [ "$?" -eq "0" ]; then
 #busybox mkdir -p output
 busybox mv -f preloader.tmp output/"${name_pre}"
 echo
-echo ".....Успешно извлечён $name_pre!"
-echo ".....Сохранено в $UKA_WORK/UnpackerPreloader/output"
+printf ".....$M_mb_extracted_ok\n" "$name_pre"
+printf ".....$M_mb_saved_preloader\n" "$UKA_WORK"
 echo
 else
 echo
-echo ".....Ошибка извлечения preloder'а!"
+echo ".....$M_mb_preloader_error"
 echo
 fi
 fi
 else
 echo
-echo ".....Ошибка, не найден header MTK!"
+echo ".....$M_mb_no_mtk_header"
 echo
 fi
  cd - > /dev/null 2>&1
@@ -260,9 +260,9 @@ fi
  pre_extract_file()
 {
              echo
-             echo "   Положите файл в папку: $UKA_WORK/UnpackerPreloader"
+             printf "   $M_mb_put_file\n" "$UKA_WORK"
 echo
-select img in  "Вырезать preloader из файла" "Выход в главное меню" "Завершение работы"; do
+select img in  "$M_mb_cut_preloader" "$M_exit_main" "$M_menu_exit"; do
 case $REPLY in 
          1 ) clear
  cd $UKA_WORK/UnpackerPreloader
@@ -278,9 +278,9 @@ case $REPLY in
 
 if [ ! -z "$b" ]; then
 echo
-echo ".....Выберите файл:"
+echo ".....$M_choose_file"
 echo
-select menu in $b "Выход в главное меню"; do
+select menu in $b "$M_exit_main"; do
 case $REPLY in
                 [0-9]*) i="$#"
                       let i=i+1
@@ -299,7 +299,7 @@ case $REPLY in
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          pre_extract_file
          return
          break
@@ -307,7 +307,7 @@ case $REPLY in
          break;;
       *) clear
          echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          pre_extract_file
          return
          break;;
@@ -315,7 +315,7 @@ case $REPLY in
  done
  else
  echo
- echo ....."В папке нет файлов для извлечения."
+ echo ".....$M_mb_no_files_extract"
  echo
  main_menu
  return
@@ -328,7 +328,7 @@ break ;;
                break ;;
          *) clear
             echo
-            echo "      Вводите цифры, соответствующие этому меню."
+            echo "      $M_enter_this_menu_digits"
               pre_extract_file
               break ;;
     esac
@@ -368,13 +368,13 @@ return
  busybox mv preloader.img "${name_pre}"
  cd - > /dev/null 2>&1
  echo
- echo ".....Успешно извлечён $name_pre!"
- echo ".....Сохранено в папку: $dir_pre"
+ printf ".....$M_mb_extracted_ok\n" "$name_pre"
+ printf ".....$M_mb_saved_dir\n" "$dir_pre"
  echo
  return
  else
  echo
- echo ".....Ошибка извлечения preloder'а!"
+ echo ".....$M_mb_preloader_error"
  echo
  return
  fi
@@ -382,13 +382,13 @@ return
  fi
  else
  echo
- echo ".....Ошибка, не найден header MTK!"
+ echo ".....$M_mb_no_mtk_header"
  echo
  return
  fi
  else
  echo
- echo ".....Ошибка, не найден /dev/block/mmcblk0boot0!"
+ echo ".....$M_mb_no_boot0"
  echo
  return
  fi
@@ -400,7 +400,7 @@ return
   selekt()
 {
   echo
-  select img in "Выбор раздела для сохранения" "Инфо о размере и номер блока раздела" "Поиск разделов" "Извлечение образов из раздела \"super\" текущей прошивки" "Извлечение preloader из текущей прошивки(только MTK)" "Извлечение preloader из файла(только MTK)" "Выход в главное меню" "Завершение работы"; do
+  select img in "$M_mb_title_part" "$M_mb_part_info" "$M_mb_find_parts" "$M_mb_super_extract" "$M_mb_preloader_cur" "$M_mb_preloader_file" "$M_exit_main" "$M_menu_exit"; do
 case $REPLY in 
           1 ) clear
               bek
@@ -434,7 +434,7 @@ case $REPLY in
  . $UKA_BIN/unpack_img
  else
  echo
- echo ".....В текущей прошивке не найден раздел super!"
+ echo ".....$M_mb_no_super"
  echo
  fi
               unset need_slot
@@ -460,7 +460,7 @@ case $REPLY in
                break ;;
           * ) clear
              echo
-             echo "      Вводите цифры, соответствующие этому меню."
+             echo "      $M_enter_this_menu_digits"
               selekt
                return
               break ;;
@@ -475,7 +475,7 @@ case $REPLY in
 {
   #clear
   echo
-  echo ".....Поиск разделов..."
+  echo ".....$M_mb_finding_parts"
 
  busybox find /dev/block ! -iname 'userdata' -type l | busybox grep 'by-name' | while read p
 do
@@ -506,9 +506,9 @@ fi
  set -- $name
  if [ ! -z "$name" ]; then
  echo
- echo ".....Выберите раздел для сохранения:"
+ echo ".....$M_mb_choose_part_save"
  echo
- select menu in $name "Выход в главное меню"; do
+ select menu in $name "$M_exit_main"; do
  case $REPLY in
                  [1-9]*) i="$#"
                       let i=i+1
@@ -530,7 +530,7 @@ fi
       
      if [ "$fs" == "false" ]; then
          echo
-         echo ".....Создание бекапа $file.img..."
+         printf ".....$M_mb_backup_creating\n" "$file"
          echo
         busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file "
          echo
@@ -538,14 +538,14 @@ fi
         if [ "$?" -eq "0" ]; then
        busybox cat "$UKA_TMP"/ll.txt | busybox grep -v "records"
         echo
-        echo ".....Успешно создан $file.img!"
-        echo ".....Сохранено в папку: $dir_b."
+        printf ".....$M_mb_created_ok\n" "$file"
+        printf ".....$M_mb_saved_dir_dot\n" "$dir_b"
         echo
         selekt
         return
         else
          echo
-         echo ".....Ошибка при создании бекапа!"
+         echo ".....$M_mb_backup_error"
          echo
          fi
 
@@ -553,12 +553,12 @@ fi
     file_save_raw="$(echo "$file" | busybox awk -F"(" '{ print $1 }')"
     file_save_spars="$(echo "$file" | busybox awk -F"(" '{ print $1 }')"
         echo
-        select img in "Сохранить ${file_save_raw}.img(raw)" "Сохранить ${file_save_spars}.img(sparse)"  "Вернутся к выбору раздела" "Выход в главное меню"; do
+        select img in "$(printf "$M_mb_save_raw" "${file_save_raw}")" "$(printf "$M_mb_save_sparse" "${file_save_spars}")"  "$M_mb_back_to_parts" "$M_exit_main"; do
 case $REPLY in 
                 1 ) clear
  
                     echo
-         echo ".....Создание бекапа ${file_save_raw}.img..."
+         printf ".....$M_mb_backup_creating\n" "${file_save_raw}"
          echo
         busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file "
          echo
@@ -567,35 +567,35 @@ case $REPLY in
         if [ "$?" -eq "0" ]; then
         busybox cat "$UKA_TMP"/ll.txt | busybox grep -v "records"
         echo
-        echo ".....Успешно создан ${file_save_raw}.img!"
-        echo ".....Сохранено в папку: $dir_b."
+        printf ".....$M_mb_created_ok\n" "${file_save_raw}"
+        printf ".....$M_mb_saved_dir_dot\n" "$dir_b"
         echo
         selekt
         return
         else
          echo
-         echo ".....Ошибка при создании бекапа!"
+         echo ".....$M_mb_backup_error"
          echo
          fi
                       break ;;
                 2 ) clear
     
                      echo
-         echo ".....Создание бекапа ${file_save_spars}.sparse.img..."
+         printf ".....$M_mb_backup_sparse_creating\n" "${file_save_spars}"
          echo
         busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file "
          echo
          $(busybox cat "$UKA_TMP"/ddd.txt | busybox grep "^$file " | busybox awk -v a="$dir_b" -v b="$file_save_spars" '{ print "img2simg"" "$3" "a"/"b".sparse.img" }')
         if [ "$?" -eq "0" ]; then
         echo
-        echo ".....Успешно создан ${file_save_spars}.sparse.img!"
-        echo ".....Сохранено в папку: $dir_b."
+        printf ".....$M_mb_sparse_created_ok\n" "${file_save_spars}"
+        printf ".....$M_mb_saved_dir_dot\n" "$dir_b"
         echo
         selekt
         return
         else
          echo
-         echo ".....Ошибка при создании бекапа!"
+         echo ".....$M_mb_backup_error"
          echo
          fi
  break ;;
@@ -608,7 +608,7 @@ case $REPLY in
                     break ;;
                 * ) clear
             echo
-            echo "      Вводите цифры, соответствующие меню." 
+            echo "      $M_enter_menu_digits" 
               bek
               break ;;
   esac
@@ -624,7 +624,7 @@ case $REPLY in
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          bek
          return
          break
@@ -632,7 +632,7 @@ case $REPLY in
          break;;
       *) clear
          echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          bek
          return
          break;;
@@ -640,7 +640,7 @@ case $REPLY in
  done
  else
  echo
- echo ....."Не найдены разделы для бекапа."
+ echo ".....$M_mb_no_parts"
  echo
  return
  fi

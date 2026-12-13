@@ -23,9 +23,9 @@ if [ -f "$file" ]; then
  if [ ! -z "$file_extra" -a ! -z "$file_info" -a ! -z "$(busybox hexdump -C -n 2000 "$file" | busybox grep -o "55 42 49 23")" ]; then
  
  echo
- echo -e "\033[33;1m.....$file имеет файловую систему ubifs!\033[0m"
+ printf "\033[33;1m.....$M_ubifs_fs\033[0m\n" "$file"
  echo
- echo ".....Распаковка $file..."
+ printf ".....$M_unpack_unpacking\n" "$file"
  echo
  
  busybox mkdir -p $UKA_WORK/UnpackerSystem 2> /dev/null
@@ -73,25 +73,25 @@ busybox sed -i -e "s|#!/bin/sh|#!/system/bin/sh|" ubifs-root/"$u_name"
 busybox sed -i -e "2 s!^! cd $UKA_WORK/UnpackerSystem/ubifs-root\n!" ubifs-root/"$u_name"
 else
 echo
-echo ".....Файл конфигурации не отредактирован!"
+echo ".....$M_ubifs_config_not_edited"
 echo
 fi
 done
 echo
-echo -e "\033[33;1m.....Успешно распаковано! \033[0m"
+printf "\033[33;1m.....$M_unpack_done \033[0m\n"
 echo
 else
 echo
-echo ".....Error, ошибка распаковки!"
+echo ".....$M_ubifs_unpack_error"
 echo
 fi
 else
 echo
-echo ".....Ошибка, в системе нет бинарных файлов, или образ не имеет файловой системы: ubifs!"
+echo ".....$M_ubifs_no_binaries"
 echo
 fi
 else
 echo
-echo ".....Нет файла, для распаковки!"
+echo ".....$M_ubifs_no_file"
 echo
 fi

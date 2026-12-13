@@ -10,9 +10,9 @@ v=$(echo "boot" "recovery")
 
 set -- $v
 echo
-echo ".....Выберите partition name:"
+echo ".....$M_sign_choose_partname"
 echo
-select menu in $v "Выход в главное меню"; do
+select menu in $v "$M_exit_main"; do
 case $REPLY in
                  [1-9]*) i="$#"
                       let i=i+1
@@ -29,7 +29,7 @@ case $REPLY in
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          part_num
          return
          break
@@ -37,7 +37,7 @@ case $REPLY in
          break;;
    *) clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          part_num
          return
          break;;
@@ -54,9 +54,9 @@ v=$(echo "RSA2048" "RSA4096" "RSA8192")
 
 set -- $v
 echo
-echo ".....Выберите алгоритм для подписи:"
+echo ".....$M_sign_choose_algo"
 echo
-select menu in $v "Выход в главное меню"; do
+select menu in $v "$M_exit_main"; do
 case $REPLY in
                  [1-9]*) i="$#"
                       let i=i+1
@@ -73,7 +73,7 @@ case $REPLY in
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          key_algoritm
          return
          break
@@ -81,7 +81,7 @@ case $REPLY in
          break;;
    *) clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          key_algoritm
          return
          break;;
@@ -121,27 +121,27 @@ fi
  echo "avbtool add_hash_footer --image "$file_real" --partition_size "$size_sign" "$prop_avb"--partition_name "$part_name" "$sign_print" --key "$pack_file"" > "$avb_dir"/avb.sh
  clear
  echo 
- echo ".....Подписываем...."
+ echo ".....$M_sign_signing"
  echo
  chmod 755 "$avb_dir"/avb.sh && "$avb_dir"/avb.sh
  if [ $(echo $?) -eq 0 ]; then
 clear
  echo
- echo ".....Успешно создана структура AVB"
+ echo ".....$M_sign_avb_created"
  check_alg="$(avbtool info_image --image "$file_real" | busybox awk '/^Algorithm:/ { print $2 }' 2> /dev/null)"
 
 if [ "$check_alg" != "NONE" -a ! -z "$check_alg" ]; then
- echo ".....Успешно подписан $file_real"
+ printf ".....$M_sign_signed_ok\n" "$file_real"
  return
 else
  echo
- echo ".....Структура AVB создана без подписи $file_real"
+ printf ".....$M_sign_avb_unsigned\n" "$file_real"
  busybox rm -f "$avb_dir"/avb.sh "$avb_dir"/avb.img
  return
  fi
  else
  echo
- echo ".....Ошибка при создании структуры AVB"
+ echo ".....$M_sign_avb_error"
 busybox rm -f "$avb_dir"/avb.sh "$avb_dir"/avb.img
  return
  fi
@@ -153,13 +153,13 @@ search_key()
 {
           #clear
           echo
-          echo ".....Перейдите в папку где находится приватный ключ для подписи, например: cd /sdcard"
+          echo ".....$M_cd_hint_private_key"
 read b && $b
 if [ $(echo $?) -eq 0 ]; then
 clear
 nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
  echo
- echo ".....Поиск ключей..."
+ echo ".....$M_searching_keys"
 
  v=$(for a in $(busybox find -maxdepth 1 -size -10k -type f -exec busybox grep -rl "PRIVATE KEY" {} \;); do
      echo "$a"
@@ -172,12 +172,12 @@ clear
  check_alg="$(busybox cat "$avb_dir"/avb.img 2> /dev/null | busybox awk '/^Algorithm:/ { print $2 }')"
   if [ "$check_alg" != "NONE" -a ! -z "$check_alg" ]; then
   echo
-  echo ".....Алгоритм: $check_alg"
+  printf ".....$M_algo_is\n" "$check_alg"
   fi
 echo
-echo ".....Выберите ключ:"
+echo ".....$M_choose_key"
 echo
-select menu in $v "Выход в главное меню"; do
+select menu in $v "$M_exit_main"; do
 case $REPLY in
                  [1-9]*) i="$#"
                         j="$#"
@@ -200,7 +200,7 @@ case $REPLY in
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          search_key
          return
          break
@@ -208,7 +208,7 @@ case $REPLY in
          break;;
    *) clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          search_key
          return
          break ;;
@@ -217,16 +217,16 @@ case $REPLY in
  else
  clear
  echo
- echo ....."В папке \"/$nd\" нет подходящих ключей для подписи."
+ printf ".....$M_sign_no_keys\n" "$nd"
  echo
 return
 fi
 echo
 else
 echo
-echo ".....error: Ошибка перехода в директорию!"
+echo ".....$M_err_cd"
 echo
-echo ".....Введите директорию правильно!"
+echo ".....$M_err_dir_retype"
 echo
 search_key
 return
@@ -238,7 +238,7 @@ return
 my_size_sign()
 {
  echo
- echo ".....Введите размер стокового образа в mb"
+ echo ".....$M_sign_enter_size"
  echo
  read a && set -- "$a"  
  if [ $(echo $?) -eq 0 ]; then
@@ -249,14 +249,14 @@ my_size_sign()
 else
 clear
 echo
- echo ".....Вводите размер правильно"
+ echo ".....$M_sign_size_retype"
 echo
 my_size_sign
 return
 fi
  else
  echo
- echo ".....Ошибка!"
+ echo ".....$M_error"
  echo
  my_size_sign
  return
@@ -269,16 +269,16 @@ sign_image()
 {     
               #clear
               echo
-              echo "         Подпись образов     "
+              echo "         $M_sign_title     "
 
               echo
-              echo "..Перейдите в папку где находится файл \".img\" для подписи, например: cd /sdcard"
+              echo "..$M_cd_hint_img_sign"
 read b && $b
 if [ $(echo $?) -eq 0 ]; then
 clear
 nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
 echo
-echo ".....Поиск файлов..."
+echo ".....$M_searching_files"
 
  v=$(for a in $(busybox find . -maxdepth 1 -name '*.img' -type f | busybox sed 's!./!!'); do
  if [ ! -z "$(busybox hexdump -C -n 4500 "$a" 2> /dev/null | busybox grep -o '41 4e 44 52 4f 49 44 21')" ]; then
@@ -291,9 +291,9 @@ set -- $v
 if [ ! -z "$v" ]; then
 clear
 echo
-echo ".....Выберите файл:"
+echo ".....$M_choose_file"
 echo
-select menu in $v "Выход в главное меню" "Завершение работы"; do
+select menu in $v "$M_exit_main" "$M_menu_exit"; do
 case $REPLY in
                  [1-9]*) i="$#"
                         j="$#"
@@ -330,7 +330,7 @@ if busybox test "$(avbtool info_image --image "$file" 2> /dev/null)"; then
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          sign_image
          return
          break
@@ -338,7 +338,7 @@ if busybox test "$(avbtool info_image --image "$file" 2> /dev/null)"; then
          break;;
    *) clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          sign_image
          return
          break ;;
@@ -347,7 +347,7 @@ if busybox test "$(avbtool info_image --image "$file" 2> /dev/null)"; then
  else
  clear
  echo
- echo ....."В папке \"/$nd\" нет файлов \".img\" для подписи."
+ printf ".....$M_sign_no_img\n" "$nd"
  echo
  main_menu
 return
@@ -355,9 +355,9 @@ fi
 echo
 else
 echo
-echo ".....error: Ошибка перехода в директорию!"
+echo ".....$M_err_cd"
 echo
-echo ".....Введите директорию правильно!"
+echo ".....$M_err_dir_retype"
 echo
 sign_image
 return

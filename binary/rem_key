@@ -11,7 +11,7 @@
 if busybox test -s "$file"; then
 
  echo
- echo ".....Заменяем ключ..."
+ echo ".....$M_rkey_replacing"
  echo
 
  #f_name="$(echo "$file" | busybox awk -F"." '{ print $1 }')"
@@ -58,33 +58,33 @@ if [ $(echo $?) -eq 0 ]; then
  sha12="$(avbtool info_image --image "$file" | busybox awk '/^Public key \(sha1\):/ { print $4}')"
  
 if [ ! -z "$sha11" -a ! -z "$sha12" ]; then
- echo ".....В файле "$file" успешно заменён ключ на $file_key"
+ printf ".....$M_rkey_replaced\n" "$file" "$file_key"
  echo
  echo ".....Algorithm: $check_new_alg"
  echo ".....Old sha1 public key: $sha11"
  echo ".....New sha1 public key: $sha12"
  echo
  else
- echo ".....Ошибка при изменении ключа!"
+ echo ".....$M_rkey_error"
  echo
 fi
 else
- echo ".....Ошибка при изменении ключа!"
+ echo ".....$M_rkey_error"
  echo
 fi
  else
  echo
- echo ".....Ошибка! Размеры ключей не совпадают!"
+ echo ".....$M_rkey_size_mismatch"
  echo
 fi
  else
  echo
- echo ".....Ошибка, не найден offset AVB0"
+ echo ".....$M_avb_no_offset"
  echo
 fi
  else
  echo
- echo ".....Нет файла для обработки!"
+ echo ".....$M_avb_no_file"
  echo
 fi
  busybox rm -f "$out_extract_key"/avb.img
@@ -96,15 +96,15 @@ search_key()
 {
           #clear
           echo
-          echo ".....Алгоритм: $check_alg"
+          printf ".....$M_algo_is\n" "$check_alg"
           echo
-          echo ".....Перейдите в папку где находится публичный ключ для замены, например: cd /sdcard"
+          echo ".....$M_cd_hint_public_key"
  read b && $b
 if [ $(echo $?) -eq 0 ]; then
  clear
  nd=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
  echo
- echo ".....Поиск ключей..."
+ echo ".....$M_searching_keys"
 
  v=$(for a in $(busybox find -maxdepth 1 -size -8k -type f); do
 
@@ -124,11 +124,11 @@ fi
 if [ ! -z "$v" ]; then
  clear
  echo
- echo ".....Алгоритм: $check_alg"
+ printf ".....$M_algo_is\n" "$check_alg"
  echo
- echo ".....Выберите ключ:"
+ echo ".....$M_choose_key"
  echo
-select menu in $v "Выход в главное меню"; do
+select menu in $v "$M_exit_main"; do
 case $REPLY in
                  [1-9]*) i="$#"
                         j="$#"
@@ -151,7 +151,7 @@ case $REPLY in
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          search_key
          return
          break
@@ -159,7 +159,7 @@ case $REPLY in
          break;;
    *) clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          search_key
          return
          break ;;
@@ -168,16 +168,16 @@ case $REPLY in
  else
  clear
  echo
- echo ....."В папке \"/$nd\" нет подходящих ключей для замены."
+ printf ".....$M_rkey_no_keys\n" "$nd"
  echo
 return
 fi
 echo
 else
 echo
-echo ".....error: Ошибка перехода в директорию!"
+echo ".....$M_err_cd"
 echo
-echo ".....Введите директорию правильно!"
+echo ".....$M_err_dir_retype"
 echo
 search_key
 return
@@ -190,16 +190,16 @@ sel_img()
 {     
               #clear
               echo
-              echo "         Замена публичного ключа     "
+              echo "         $M_rkey_title     "
 
               echo
-              echo "..Перейдите в папку где находится файл \".img\" для замены, например: cd /sdcard"
+              echo "..$M_cd_hint_img_rkey"
  read b && $b
 if [ $(echo $?) -eq 0 ]; then
  clear
  nds=$(echo $b | busybox awk '{ print $2 }' | busybox sed 's!^/!!')
  echo
- echo ".....Поиск файлов..."
+ echo ".....$M_searching_files"
 
  v=$(for a in $(busybox find . -maxdepth 1 -name '*.img' -type f | busybox sed 's!./!!'); do
  #if [ ! -z "$(busybox hexdump -C -n 4500 "$a" 2> /dev/null | busybox grep -Eo '41 4e 44 52 4f 49 44 21|41 56 42 30 ')" ]; then
@@ -212,9 +212,9 @@ if [ $(echo $?) -eq 0 ]; then
 if [ ! -z "$v" ]; then
  clear
  echo
- echo ".....Выберите файл:"
+ echo ".....$M_choose_file"
  echo
-select menu in $v "Выход в главное меню" "Завершение работы"; do
+select menu in $v "$M_exit_main" "$M_menu_exit"; do
 case $REPLY in
                  [1-9]*) i="$#"
                         j="$#"
@@ -239,12 +239,12 @@ if busybox test "$check_alg" != "NONE" -a ! -z "$check_alg"; then
   search_key
 else
   echo
-  echo ".....Файл: $file не подписан!"
+  printf ".....$M_rkey_not_signed\n" "$file"
   echo
 fi
 else 
   echo
-  echo ".....Файл: $file не имеет структуры AVB!"
+  printf ".....$M_rkey_no_avb\n" "$file"
   echo
 fi
   busybox rm -f $UKA_WORK/UnpackerSystem/avb.img
@@ -263,7 +263,7 @@ fi
         else
         clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          sel_img
          return
          break
@@ -271,7 +271,7 @@ fi
          break;;
    *) clear
         echo
-            echo "      Вводите цифры, соответствующие меню."
+            echo "      $M_enter_menu_digits"
          sel_img
          return
          break ;;
@@ -280,7 +280,7 @@ fi
 else
  clear
  echo
- echo ....."В папке \"/$nd\" нет файлов \".img\" для обработки."
+ printf ".....$M_rkey_no_img\n" "$nd"
  echo
  main_menu
  return
@@ -288,9 +288,9 @@ fi
  echo
 else
  echo
- echo ".....error: Ошибка перехода в директорию!"
+ echo ".....$M_err_cd"
  echo
- echo ".....Введите директорию правильно!"
+ echo ".....$M_err_dir_retype"
  echo
  sel_img
  return

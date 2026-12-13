@@ -11,7 +11,7 @@ if [ -z "$("$dir_bb"/busybox mount | busybox cut -d" " -f3 | busybox grep "$dir_
  "$dir_bb"/busybox mount -t ext4 -o rw,loop "$file" "$dir_loop" 2> /dev/null
 if [ "$?" -eq "0" ]; then
 echo
-echo "     $file смонтирован в папку: $dir_loop"
+printf "     $M_mount_ok\n" "$file" "$dir_loop"
 echo
 else
       #mount_loop="$(busybox mount | busybox awk '/loop/ { print $1 }' | busybox grep -Eo '[0-9]+' | busybox sort -nk1 | busybox tail -1)"
@@ -32,17 +32,17 @@ else
    "$dir_bb"/busybox mount -t ext4 -o loop,noatime $loop "$dir_loop"
 if [ "$?" -eq "0" ]; then
 echo
-echo "     $file смонтирован в папку: $dir_loop"
+printf "     $M_mount_ok\n" "$file" "$dir_loop"
 echo
 else
 echo
-echo ".....Ошибка монтирования"
+echo ".....$M_mount_error"
 echo
  "$dir_bb"/busybox losetup -d $loop
 fi
 fi
 else
 echo
-echo ".....Уже ранее была смонтирована папка $dir_loop"
+printf ".....$M_mount_was_mounted\n" "$dir_loop"
 echo
 fi

@@ -9,12 +9,12 @@ ch_ext="$(busybox hexdump -C -n 2000 "$file" | busybox awk '/00000430/ { print $
  if [ ! -z "$ch_ext" ]; then
  size_free="$(busybox expr "$(tune2fs -l "$file" 2> /dev/null | busybox awk '/Free blocks:/ { print $3 }')" \* 4096 / 1024 / 1024 2> /dev/null)"
  echo
- echo ".....Размер raw == $size_out байт"
- echo ".....Свободное место: $size_free мб"
+ printf ".....$M_dat_size_raw\n" "$size_out"
+ printf ".....$M_dat_size_free\n" "$size_free"
  echo
  else
  echo
- echo ".....Размер raw == $size_out байт"
+ printf ".....$M_dat_size_raw\n" "$size_out"
  echo
  fi
 fi
@@ -28,27 +28,27 @@ fi
  if [ -f ./"$file" ]; then
 if [ -z "$(busybox hexdump -C -n 4 ./"$file" | grep '3a ff 26 ed')" ]; then
 echo
-echo ".....Конвертация..."
+echo ".....$M_converting"
 echo
 img2simg ./"$file" ./"$r_name".sparse.img 2> /dev/nul
  if [ $(echo $?) -eq 0 ]; then
 echo
-echo ".....Получен sparse образ: \""$r_name".sparse.img\"!"
+printf ".....$M_conv_got_sparse\n" "$r_name"
  size_output_raw
 echo
  else
 echo
-echo ".....Ошибка при конвертации!"
+echo ".....$M_convert_fail_plain"
 echo
 fi
 else
 echo
-echo ".....Образ уже является sparse."
+echo ".....$M_conv_already_sparse"
 echo
 fi
 else
 echo
-echo ".....В папке нет образа "$file"."
+printf ".....$M_conv_no_image\n" "$file"
 echo
 fi
 

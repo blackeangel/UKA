@@ -239,14 +239,14 @@ END {print a*b}')"
  busybox cat config/pack_super.tmp | busybox tr -d '\n' > config/pack_super.sh
  else
  busybox echo
- busybox echo "....Нет значения переменной \"spars\"!"
+ busybox echo "....$M_psuper_no_spars"
  busybox echo
  fi
 
  busybox rm -f config/pack_super.tmp
  if busybox test -f config/pack_super.sh -a ! -z "$spars"; then
  busybox echo
- busybox echo "....Собираем $out..."
+ busybox printf "....$M_psuper_building\n" "$out"
  busybox echo
  
  busybox mkdir ./output 2> /dev/null
@@ -255,8 +255,8 @@ END {print a*b}')"
 {
 rr="$(busybox expr "$max_size_super2" - "$F")"
  ss=$(busybox expr "$rr" / 1024 / 1024)
- busybox echo "....Сумма размеров собираемых образов, меньше максимального на $rr байт(~$ss mb)"
- busybox echo " real = $F байт  <  max = $max_size_super2 байт"
+ busybox printf "....$M_psuper_sum_less\n" "$rr" "$ss"
+ busybox printf " $M_super_real_lt\n" "$F" "$max_size_super2"
  busybox echo
  #busybox echo "....Успешно создан $out!"
  #busybox echo "....Образ сохранён в папку: $UKA_WORK/UnpackerSuper/output"
@@ -268,8 +268,8 @@ size_plus()
 {
 rr="$(busybox expr "$F" - "$max_size_super2")"
  ss=$(busybox expr "$rr" / 1024 / 1024)
- busybox echo "....Сумма размеров собираемых образов, больше допустимого на $rr байт(~$ss mb)!"
- busybox echo " real = $F байт  >  max = $max_size_super2 байт"
+ busybox printf "....$M_psuper_sum_more\n" "$rr" "$ss"
+ busybox printf " $M_super_real_gt\n" "$F" "$max_size_super2"
  busybox echo
 return
 }
@@ -288,11 +288,11 @@ return
 
  busybox chmod 755 ./config/pack_super.sh && ./config/pack_super.sh
  if busybox test $(busybox echo $?) -eq 0; then
- busybox echo "....Успешно создан $out!"
- busybox echo "....Образ сохранён в папку: $UKA_WORK/UnpackerSuper/output"
+ busybox printf "....$M_psuper_created_ok\n" "$out"
+ busybox printf "....$M_psuper_saved\n" "$UKA_WORK"
  busybox echo
  else
- busybox echo "....Ошибка при создании $out!"
+ busybox printf "....$M_psuper_error\n" "$out"
  busybox echo
 fi
 
@@ -305,12 +305,12 @@ fi
 
  else
  busybox echo
- busybox echo "....Ошибка при создании файла конфигурации!"
+ busybox echo "....$M_psuper_config_error"
  busybox echo
  fi
  else
  busybox echo
- busybox echo "....Ошибка, нет файла конфигурации!"
+ busybox echo "....$M_psuper_no_config"
  busybox echo
  fi
 

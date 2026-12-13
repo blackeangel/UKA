@@ -5,7 +5,7 @@ cd $UKA_WORK/UnpackerSystem
 my_d()
 {
 echo
-echo ".....Введите путь к папке с добавленными файлами, например: system/app"
+echo ".....$M_atr_enter_dir"
 read cc && xxx=$(echo "$cc" | busybox sed "s!$UKA_WORK/UnpackerSystem!!; s!^/!!")
 if [ $(echo $?) -eq 0 ]; then
 vv=$(echo $xxx | busybox awk -F"/" '{ print $1}')
@@ -31,9 +31,9 @@ vv=$(echo $xxx | busybox awk -F"/" '{ print $1}')
 echo
 else
 echo
-echo ".....error: В $PWD нет папки: $xxx!"
+printf ".....$M_atr_no_dir\n" "$PWD" "$xxx"
 echo
-echo ".....Введите существующую папку!"
+echo ".....$M_atr_enter_existing"
 echo
 my_d
 return
@@ -61,7 +61,7 @@ ttt()
 {
 echo
 if busybox test -s "$config"/"$xx"_ffff.txt; then
-select img in "Продолжить" "Не удалять временный файл и выйти в главное меню" "Удалить временный файл и выйти в главное меню"; do
+select img in "$M_atr_continue" "$M_atr_keep_tmp_exit" "$M_atr_del_tmp_exit"; do
 case $REPLY in 
          1 ) clear
                s_atr
@@ -75,14 +75,14 @@ case $REPLY in
                break ;;
          * ) clear
              echo
-             echo "      Вводите цифры, соответствующие этому меню."
+             echo "      $M_enter_this_menu_digits"
              echo
              ttt
               break ;;
     esac
 done
 else
-select img in "Продолжить" "Выйти в главное меню"; do
+select img in "$M_atr_continue" "$M_atr_exit_main"; do
 case $REPLY in 
          1 ) clear
                s_atr
@@ -92,7 +92,7 @@ case $REPLY in
                break ;;
          * ) clear
              echo
-             echo "      Вводите цифры, соответствующие этому меню."
+             echo "      $M_enter_this_menu_digits"
              echo
              ttt
               break ;;
@@ -107,7 +107,7 @@ ff_dirs()
 {
  clear
  echo
- echo "...Атрибуты для папок в \"$xxx\" при распаковке:"
+ printf "...$M_atr_dirs_attrs\n" "$xxx"
 echo
 h="$xxx"
  if [ "$h" == "$vv" -a "$sar" = "true" ]; then
@@ -118,16 +118,16 @@ h="$xxx"
  cat "$config"/"$xx"_gg_d.txt | busybox grep "$h" | busybox awk -F"/" '!($1 $2 in a) {a[$1 $2];print}'
  fi
 echo
-echo "..Введите атрибуты для папок,добавленных в \""$xxx"\", которые надо записать в fs_config, через пробел(владелец группа права, например:0 0 755):"
+printf "..$M_atr_enter_dir_attrs\n" "$xxx"
 echo
 read ab && aa=$(python31 $UKA_BIN/atrib.py "$ab")
 if [ ! -z "$(echo "$aa" | busybox grep -E '([0-9]{1,4} [0-9]{1,4} [0-9]{1,4})$')" ]; then
 clear
 echo
-echo "...Сохранить во временный файл атрибуты для"
-echo "   добавленных в \"$xxx\" папок: $aa?"
+echo "...$M_atr_save_tmp_for"
+printf "   $M_atr_save_tmp_dirs\n" "$xxx" "$aa"
 echo
-select img in "Да" "Нет, ввести другие значения" "Вернуться к вводу папок" "Выход в главное меню"; do
+select img in "$M_yes" "$M_atr_no_reenter" "$M_atr_back_dirs" "$M_exit_main"; do
 case $REPLY in 
          1 ) clear
  if [ "$sar" == "true" -a "$xxx" == "$vv" ]; then
@@ -165,14 +165,14 @@ case $REPLY in
                break ;;
          * ) clear
              echo
-             echo "      Вводите цифры, соответствующие этому меню."
+             echo "      $M_enter_this_menu_digits"
               ff_dirs
               break ;;
     esac
 done
 else
 echo
-echo "..Ошибка, неверный формат ввода! Вводите только цифры, например: 0 0 755"
+echo "..$M_atr_bad_format_dir"
 echo
 ff_dirs
 return
@@ -184,7 +184,7 @@ attr()
 {
  clear
  echo
- echo "...Атрибуты для файлов в \"$xxx\" при распаковке:"
+ printf "...$M_atr_files_attrs\n" "$xxx"
  echo
 k="$xxx"
 if [ "$k" == "$vv" -a "$sar" = "true" ]; then
@@ -203,16 +203,16 @@ fi
 ff_files()
 {
 echo
-echo "..Введите атрибуты для файлов,добавленных в \""$xxx"\", которые надо записать в fs_config, через пробел(владелец группа права, например:0 0 644):"
+printf "..$M_atr_enter_file_attrs\n" "$xxx"
 echo
 read ac && bb=$(python31 $UKA_BIN/atrib.py "$ac")
 if [ ! -z "$(echo "$bb" | busybox grep -E '([0-9]{1,4} [0-9]{1,4} [0-9]{1,4})$')" ]; then
 clear
 echo
-echo "...Сохранить во временный файл атрибуты для"
-echo "   добавленных в \"$xxx\" файлов: $bb?"
+echo "...$M_atr_save_tmp_for"
+printf "   $M_atr_save_tmp_files\n" "$xxx" "$bb"
 echo
-select img in "Да" "Нет, ввести другие значения" "Вернуться к вводу папок" "Удалить временный файл и выйти в главное меню"; do
+select img in "$M_yes" "$M_atr_no_reenter" "$M_atr_back_dirs" "$M_atr_del_tmp_exit"; do
 case $REPLY in 
          1 ) clear
  
@@ -245,7 +245,7 @@ case $REPLY in
                break ;;
          * ) clear
              echo
-             echo "      Вводите цифры, соответствующие этому меню."
+             echo "      $M_enter_this_menu_digits"
               ff_files
                return
               break ;;
@@ -253,7 +253,7 @@ case $REPLY in
 done
 else
 echo
-echo "..Ошибка, неверный формат ввода! Вводите только цифры, например: 0 0 644"
+echo "..$M_atr_bad_format_file"
 echo
 ff_files
 return
@@ -269,16 +269,16 @@ busybox grep -E '( [0-9]{1,4} [0-9]{1,4} [0-9]{1,4})$' "$config"/"$xx"_ffff.tmp 
 clear
 echo
 echo
-echo "...Получены такие строки для записи, проверьте правильность:"
+echo "...$M_atr_check_lines"
 echo
 cat "$config"/"$xx"_ffff.txt
 
 my_read()
 {
 echo
-echo ".....Записать в "$xx"_fs_config?"
+printf ".....$M_atr_write_ask\n" "$xx"
 echo
-select img in "Записать и продолжить" "Записать, удалить временный файл и выйти в главное меню" "Не записывать и продолжить" "Не записывать, удалить временный файл и выйти в главное меню"; do
+select img in "$M_atr_write_continue" "$M_atr_write_del_exit" "$M_atr_skip_continue" "$M_atr_skip_del_exit"; do
 case $REPLY in 
          1 ) clear
 
@@ -296,7 +296,7 @@ case $REPLY in
    
    busybox sed -i '/^$/d' "$config"/"$xx"_fs_config
                echo
-               echo ".....Записано в "$config"/"$xx"_fs_config."
+               printf ".....$M_atr_written\n" "$config" "$xx"
                echo
                ttt
                break ;;
@@ -317,7 +317,7 @@ case $REPLY in
       busybox sed -i '/^$/d' "$config"/"$xx"_fs_config
       rm -f "$config"/"$xx"_ffff.txt
                echo
-               echo ".....Записано в "$config"/"$xx"_fs_config."
+               printf ".....$M_atr_written\n" "$config" "$xx"
                echo
                main_menu
                break ;;
@@ -330,7 +330,7 @@ case $REPLY in
              break ;;
          *) clear
             echo
-            echo "      Вводите цифры, соответствующие этому меню."
+            echo "      $M_enter_this_menu_digits"
               my_read
               break ;;
     esac
@@ -358,7 +358,7 @@ if busybox test -s "$config"/"$xx"_ff.txt -a -s "$config"/"$xx"_f.txt; then
 if busybox test -s "$config"/"$xx"_d_fff.txt -o -s "$config"/"$xx"_f_fff.txt; then
 clear
 echo  
-echo ".....Добавленное в $xxx:"
+printf ".....$M_atr_added_in\n" "$xxx"
 echo "                -------             "
  if [ "$sar" == "true" -a "$xxx" == "$vv" ]; then
  cat "$config"/"$xx"_d_fff.txt | grep -v "$vv/system"
@@ -371,7 +371,7 @@ echo "                -------             "
 my_enter()
 {
 echo
-select img in "Ввод атрибутов" "Вернутся к вводу папок" "Выйти в главное меню"; do
+select img in "$M_atr_title" "$M_atr_back_dirs2" "$M_atr_exit_main"; do
 case $REPLY in 
          1 ) clear
 
@@ -411,7 +411,7 @@ case $REPLY in
                break ;;
          * ) clear
              echo
-             echo "      Вводите цифры, соответствующие этому меню."
+             echo "      $M_enter_this_menu_digits"
               echo
               my_enter
               break ;;
@@ -423,13 +423,13 @@ return
 my_enter
 else
 echo
-echo ".....Добавлений в \"$xxx\" не обнаружено."
+printf ".....$M_atr_no_additions\n" "$xxx"
   ttt
 return
 fi
 else
 echo
-echo ".....Возникла ошибка!"
+echo ".....$M_atr_error"
 echo
 main_menu
 return
@@ -453,7 +453,7 @@ check_d()
  s_atr
  else
  echo
- echo ".....Нет папок для сборки!"
+ echo ".....$M_atr_no_build_dirs"
  echo
  fi
  

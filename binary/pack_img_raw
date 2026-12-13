@@ -6,13 +6,13 @@
  if busybox test -s "$outdir"/"$pack_d".new.img; then
  tune2fs -U "$(busybox cat "$dir_avb"/"$pack_d"_uuid.txt 2> /dev/null | busybox head -1)" "$outdir"/"$pack_d".new.img >/dev/null 2>&1
  echo
- echo -e "\033[33;1m.....Успешно создан "$pack_d".new.img!\033[0m"
+ printf "\033[33;1m.....$M_pack_created_ok\033[0m\n" "$pack_d"
  echo
  size_out="$(busybox stat -c %s "$outdir"/"$pack_d".new.img)"
  size_free="$(busybox expr "$(tune2fs -l "$outdir"/"$pack_d".new.img | busybox awk '/Free blocks:/ { print $3 }')" \* 4096 / 1024 / 1024)"
  echo "$size_out" > "$config"/"$pack_d"_size_out.txt
- echo -e "\033[33;1m.....Размер raw == $size_out байт\033[0m"
- echo -e "\033[33;1m.....Свободное место: $size_free мб\033[0m"
+ printf "\033[33;1m.....$M_dat_size_raw\033[0m\n" "$size_out"
+ printf "\033[33;1m.....$M_dat_size_free\033[0m\n" "$size_free"
  echo
 fi
  return
@@ -22,7 +22,7 @@ gen_avb_key()
 {
 if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
    echo
-   echo ".....Генерация ключа AVB..."
+   echo ".....$M_pack_avb_keygen"
    echo
    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:"$rs" -outform PEM -out "$dir_avb"/"$pack_d"_"$rs"_new_private.pem 2> /dev/null
 
@@ -97,11 +97,11 @@ sed -i '/^$/d' "$config"/"$pack_d"_fs_config 2> /dev/null
 
 my_pack(){
 echo
-echo ".....Собираем со сторонним file_contexts..."
+echo ".....$M_pack_ext_contexts"
 cp ./"$config"/"$pack_d"*_fs_config ./fs_config
 if [ -f ./file_contexts -a -f ./fs_config ]; then
 echo
-echo ".....Создание образа "$pack_d".new.img..."
+printf ".....$M_pack_creating\n" "$pack_d"
 echo
 if [ "$size" = "111" ]; then
  
@@ -112,7 +112,7 @@ if [ "$size" = "111" ]; then
  chmod 755 ./"$config"/"$pack_d"_pack_avb.sh && . ./"$config"/"$pack_d"*_pack_avb.sh
  if [ $(echo $?) -eq 0 ]; then
  echo
- echo ".....Создание структуры AVB..."
+ echo ".....$M_pack_avb_creating"
  
  echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$r_size" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
@@ -124,12 +124,12 @@ if [ "$size" = "111" ]; then
  #echo
  else
  echo
- echo ".....error: Ошибка при создании структуры AVB!"
+ echo ".....$M_pack_avb_error"
  echo
  fi
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
 
@@ -141,7 +141,7 @@ if [ "$size" = "111" ]; then
  #echo
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
  fi
@@ -154,7 +154,7 @@ if [ "$size" = "111" ]; then
  chmod 755 ./"$config"/"$pack_d"*_pack_avb.sh && . ./"$config"/"$pack_d"*_pack_avb.sh
  if [ $(echo $?) -eq 0 ]; then
   echo
- echo ".....Создание структуры AVB..."
+ echo ".....$M_pack_avb_creating"
   
   echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$size_obraz" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
@@ -165,7 +165,7 @@ if [ "$size" = "111" ]; then
  #echo
  else
  echo
- echo ".....error: Ошибка при создании структуры AVB!"
+ echo ".....$M_pack_avb_error"
  echo
  fi
  else
@@ -175,7 +175,7 @@ if [ "$size" = "111" ]; then
  #echo
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
  fi
@@ -187,14 +187,14 @@ if [ "$size" = "111" ]; then
  #echo
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
  fi
  fi
 else
 echo
-echo ".....Не хватает файлов конфигурации в папке: $UKA_WORK/UnpackerSystem/config."
+printf ".....$M_pack_no_config\n" "$UKA_WORK"
 echo
 fi
 }
@@ -203,12 +203,12 @@ fi
 
  if [ ! -f ./file_contexts ]; then
 echo
-echo ".....Не найден сторонний file_contexts,собираем с полученным при распаковке образа..."
+echo ".....$M_pack_no_ext_contexts"
 cp ./"$config"/"$pack_d"*_fs_config ./fs_config
 cp ./"$config"/"$pack_d"*_file_contexts ./file_contexts
 if [ -f ./file_contexts -a -f ./fs_config ]; then
 echo
-echo ".....Создание образа "$pack_d".new.img..."
+printf ".....$M_pack_creating\n" "$pack_d"
 echo
  if [ "$size" = "111" ]; then
  
@@ -220,7 +220,7 @@ echo
  chmod 755 ./"$config"/"$pack_d"_pack_avb.sh && . ./"$config"/"$pack_d"*_pack_avb.sh
  if [ $(echo $?) -eq 0 ]; then
  echo
- echo ".....Создание структуры AVB..."
+ echo ".....$M_pack_avb_creating"
  
  echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$r_size" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
@@ -232,12 +232,12 @@ echo
  #echo
  else
  echo
- echo ".....error: Ошибка при создании структуры AVB!"
+ echo ".....$M_pack_avb_error"
  echo
  fi
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
 
@@ -249,7 +249,7 @@ echo
  #echo
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
  fi
@@ -262,7 +262,7 @@ echo
  chmod 755 ./"$config"/"$pack_d"*_pack_avb.sh && . ./"$config"/"$pack_d"*_pack_avb.sh
  if [ $(echo $?) -eq 0 ]; then
   echo
- echo ".....Создание структуры AVB..."
+ echo ".....$M_pack_avb_creating"
  
  echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$size_obraz" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
@@ -273,7 +273,7 @@ echo
  #echo
  else
  echo
- echo ".....error: Ошибка при создании структуры AVB!"
+ echo ".....$M_pack_avb_error"
  echo
  fi
  else
@@ -283,7 +283,7 @@ echo
  #echo
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
  fi
@@ -295,14 +295,14 @@ echo
  #echo
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
  fi
  fi
  fi
 else
 echo
-echo ".....Не хватает файлов конфигурации в папке: $UKA_WORK/UnpackerSystem/config."
+printf ".....$M_pack_no_config\n" "$UKA_WORK"
 echo
 fi
 else
@@ -310,7 +310,7 @@ my_pack
 fi
 else
 echo
-echo ".....Нет папки \""$pack_d"\" для сборки образа, или файла *_pack.sh."
+printf ".....$M_pack_no_dir_raw\n" "$pack_d"
 echo
 fi
 #unset erof

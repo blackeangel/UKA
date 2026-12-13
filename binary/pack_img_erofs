@@ -5,7 +5,7 @@
 {
  if busybox test -s "$outdir"/"$pack_d".new.img; then
  echo
- echo -e "\033[33;1m.....Успешно создан "$pack_d".new.img!\033[0m"
+ printf "\033[33;1m.....$M_pack_created_ok\033[0m\n" "$pack_d"
  echo
  #size_out="$(busybox stat -c %s "$outdir"/"$pack_d".new.img)"
  #echo "$size_out" > "$config"/"$pack_d"_size_out.txt
@@ -19,7 +19,7 @@ gen_avb_key()
 {
 if busybox test ! -f "$dir_avb"/"$pack_d"_"$rs"_new_private.pem; then
    echo
-   echo ".....Генерация ключа AVB..."
+   echo ".....$M_pack_avb_keygen"
    echo
    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:"$rs" -outform PEM -out "$dir_avb"/"$pack_d"_"$rs"_new_private.pem 2> /dev/null
 
@@ -83,27 +83,27 @@ if [ -s ./"$config"/"$pack_d"*_fs_config -a -s ./"$config"/"$pack_d"*_file_conte
 
 echo
 echo
-echo ".....Создание образа "$pack_d".new.img..."
+printf ".....$M_pack_creating\n" "$pack_d"
 echo
 chmod 755 ./"$config"/"$pack_d"_pack_erofs.sh && . ./"$config"/"$pack_d"*_pack_erofs.sh
  if [ $(echo $?) -eq 0 ]; then
  #size_out="$(busybox stat -c %s "$outdir"/"$pack_d".new.img)"
  if [ "$sparse_erof" == "1" ]; then
  echo
- echo ".....Конвертация в sparse..."
+ echo ".....$M_pack_to_sparse"
  #echo
  img2simg "$outdir"/"$pack_d".new.img "$outdir"/"$pack_d".sparse.img
  if [ $(echo $?) -eq 0 ]; then
  busybox mv -f "$outdir"/"$pack_d".sparse.img "$outdir"/"$pack_d".new.img
  else
  echo
- echo ".....Ошибка при конвертации!"
+ echo ".....$M_convert_fail_plain"
  echo
  fi
  fi
  if busybox test -s ./"$config"/"$pack_d"*_avb.img; then
 echo
- echo ".....Создание структуры AVB..."
+ echo ".....$M_pack_avb_creating"
  
  echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_erofs.sh
  
@@ -114,7 +114,7 @@ echo
  size_output_raw
  else
  echo
- echo ".....error: Ошибка при создании структуры AVB!"
+ echo ".....$M_pack_avb_error"
  echo
  fi
  else
@@ -122,17 +122,17 @@ echo
  fi
  else
  echo
- echo ".....error: Ошибка при сборке!"
+ echo ".....$M_pack_build_error"
  echo
 fi
  else
  echo
- echo ".....Ошибка! Не хватает файлов конфигурации"
+ echo ".....$M_pack_config_missing"
  echo
  fi
 else
 echo
-echo ".....Нет папки \""$pack_d"\" для сборки образа, или файла *_pack_erofs.sh."
+printf ".....$M_pack_no_dir_erofs\n" "$pack_d"
 echo
 fi
 #busybox rm -f ./fs_config ./file_contexts
