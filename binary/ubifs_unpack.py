@@ -1,10 +1,41 @@
-﻿#!/system/bin/python3
+#!/system/bin/python3
 
 import os
 import sys
 import shutil
 import subprocess
 import re
+
+
+def load_texts():
+    """UKA texts: lang/en.lang first, then lang/$UKA_LANG.lang over it (what the menu does)."""
+    texts = {}
+    root = os.path.join(
+        os.environ.get("UKA_BIN") or os.path.dirname(os.path.abspath(__file__)), "lang"
+    )
+    for code in ("en", os.environ.get("UKA_LANG") or "en"):
+        try:
+            with open(os.path.join(root, code + ".lang"), encoding="utf-8") as f:
+                for line in f:
+                    key, sep, value = line.rstrip("\n").partition("=")
+                    if sep and re.fullmatch(r"[A-Za-z0-9_]+", key):
+                        texts[key] = value
+        except OSError:
+            pass
+    return texts
+
+
+TEXTS = load_texts()
+
+
+def M(key, *args):
+    """The text for KEY with its %s places filled in; the key itself if there is no such text."""
+    text = TEXTS.get(key, key)
+    try:
+        return text % args
+    except (TypeError, ValueError):
+        return text
+
 
 WORKDIR = os.path.join(os.environ.get("UKA_WORK") or os.getcwd(), "UnpackerSystem")
 UBIFS_ROOT = os.path.join(WORKDIR, "ubifs-root")
@@ -80,7 +111,7 @@ def patch_shell_script(path, volumes, ubi_name, ext):
             ubinize_line = line.strip()
 
     if not mkfs_lines or not ubinize_line:
-        raise RuntimeError("Не удалось распарсить mkfs или ubinize строки")
+        raise RuntimeError("could not parse the mkfs or ubinize lines")
 
     # --- Генерируем новый скрипт ---
     new_lines = []
@@ -89,7 +120,7 @@ def patch_shell_script(path, volumes, ubi_name, ext):
     
     q_match = re.search(r"-Q\s+(\d+)", ubinize_line)
     if not q_match:
-        raise RuntimeError("Не найден параметр -Q в ubinize")
+        raise RuntimeError("the -Q parameter was not found in the ubinize line")
     volume_id = q_match.group(1)
 
     # удалить vol_size строки из .ini файла, чтобы при сборке не было ошибок по размеру блоков
@@ -142,21 +173,21 @@ def patch_shell_script(path, volumes, ubi_name, ext):
 def main():
 
     if len(sys.argv) < 2:
-        print("\nUsage: ubifs_unpack <filepath>\n")
+        print("\nUsage: ubifs_unpack.py <filepath>\n")
         sys.exit(1)
 
     img = sys.argv[1]
 
     if not os.path.isfile(img):
-        print("\n.....Нет файла, для распаковки!\n")
+        print("\n.....%s\n" % M("ubifs_no_file"))
         sys.exit(1)
 
     if not is_ubifs(img):
-        print("\n.....Ошибка: файл не содержит UBIFS!\n")
+        print("\n.....%s\n" % M("ubifs_not_ubifs"))
         sys.exit(1)
 
-    print(f"\n.....{img} имеет файловую систему UBIFS\n")
-    print(f".....Распаковка {img}...\n")
+    print("\n.....%s\n" % M("ubifs_fs", img))
+    print(".....%s\n" % M("unpack_unpacking", img))
 
     os.makedirs(WORKDIR, exist_ok=True)
     os.chdir(WORKDIR)
@@ -173,7 +204,7 @@ def main():
         "/data/data/com.termux/files/usr/bin/ubireader_utils_info"
 
     if not (os.path.exists(file_extra) and os.path.exists(file_info)):
-        print("\n.....Нет ubireader бинарников!\n")
+        print("\n.....%s\n" % M("ubifs_no_ubireader"))
         sys.exit(1)
 
     with open("ubi.log", "w") as log:
@@ -188,7 +219,7 @@ def main():
     )
 
     if not extract_paths or not write_paths:
-        print("\n.....Ошибка распаковки!\n")
+        print("\n.....%s\n" % M("ubifs_unpack_error"))
         sys.exit(1)
 
     # все volumes
@@ -197,7 +228,7 @@ def main():
         for p in extract_paths
     ]
 
-    print(".....Обнаружены volume:")
+    print(".....%s" % M("ubifs_volumes"))
     for v in volumes:
         print("    ", v)
 
@@ -214,9 +245,9 @@ def main():
         elif name.endswith(".sh"):
             patch_shell_script(target, volumes, ubi_name, ext)
         else:
-            print(f".....Файл {name} не требует модификации")
+            print(".....%s" % M("ubifs_no_patch", name))
 
-    print("\n.....Успешно распаковано!\n")
+    print("\n.....%s\n" % M("unpack_done"))
 
 
 if __name__ == "__main__":

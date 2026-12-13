@@ -60,11 +60,12 @@ Texts live in `binary/lang/<code>.lang`, one `KEY=value` per line (see the heade
 `en.lang` for the rules). English is always loaded first, so a missing text shows in English
 instead of breaking. To add a language, copy `en.lang` to `<code>.lang`, set `LANG_NAME`
 and translate; the installer and the menu list it by themselves. Every text of the menu,
-of the worker scripts it runs (unpack_img, mmm, image_sign, ...) and of the installer is in
-these files, none is left in the code. `ru` and `en` are
+of the worker scripts it runs (unpack_img, mmm, image_sign, ...), of the Python program that
+prints some (`ubifs_unpack.py`, it reads the same files) and of the installer is in these
+files, none is left in the code. `ru` and `en` are
 complete; `de` and `uk` translate the installer only, the rest of their menu shows English.
 `tests/test-lang.sh` checks the files (format, the same `%s` in every language, no unused
-and no missing keys, no Cyrillic in the scripts).
+and no missing keys, no Cyrillic in the scripts or the Python programs).
 
 ## Uninstall
 

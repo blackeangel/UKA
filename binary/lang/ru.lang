@@ -650,12 +650,14 @@ conv_not_sparse=Образ не является sparse.
 conv_got_sparse=Получен sparse образ: "%s.sparse.img"!
 conv_already_sparse=Образ уже является sparse.
 
-# ---- распаковка ubifs (ubifs_unpack) ----
-ubifs_fs=%s имеет файловую систему ubifs!
-ubifs_config_not_edited=Файл конфигурации не отредактирован!
-ubifs_unpack_error=Error, ошибка распаковки!
-ubifs_no_binaries=Ошибка, в системе нет бинарных файлов, или образ не имеет файловой системы: ubifs!
+# ---- распаковка ubifs (ubifs_unpack.py) ----
+ubifs_fs=%s имеет файловую систему UBIFS
+ubifs_unpack_error=Ошибка распаковки!
 ubifs_no_file=Нет файла, для распаковки!
+ubifs_not_ubifs=Ошибка: файл не содержит UBIFS!
+ubifs_no_ubireader=Нет ubireader бинарников!
+ubifs_volumes=Обнаружены volume:
+ubifs_no_patch=Файл %s не требует модификации
 
 # ---- монтирование (my_mounting) ----
 mount_ok=%s смонтирован в папку: %s

@@ -667,12 +667,14 @@ conv_not_sparse=The image is not sparse.
 conv_got_sparse=Got the sparse image: "%s.sparse.img"!
 conv_already_sparse=The image is already sparse.
 
-# ---- unpack ubifs (ubifs_unpack) ----
-ubifs_fs=%s has the ubifs file system!
-ubifs_config_not_edited=The configuration file was not edited!
-ubifs_unpack_error=Error, unpacking failed!
-ubifs_no_binaries=Error: the binaries are missing in the system, or the image does not have the ubifs file system!
+# ---- unpack ubifs (ubifs_unpack.py) ----
+ubifs_fs=%s has the UBIFS file system
+ubifs_unpack_error=Unpacking failed!
 ubifs_no_file=There is no file to unpack!
+ubifs_not_ubifs=Error: the file does not contain UBIFS!
+ubifs_no_ubireader=The ubireader binaries are missing!
+ubifs_volumes=Volumes found:
+ubifs_no_patch=The file %s needs no changes
 
 # ---- mounting (my_mounting) ----
 mount_ok=%s mounted to the folder: %s

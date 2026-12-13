@@ -103,16 +103,22 @@ for f in "$bin"/*; do
   case $f in "$bin"/menu | *.py | *.lang | *.md | *.txt) continue ;; esac
   [ -z "$(head -c 120 "$f" 2>/dev/null | sed -n '1{/^#!.*sh/p;q;}')" ] || code="$code $f"
 done
+# The python programs that print for the user read the same files: M("key") in the code
+pycode=
+for f in "$bin"/*.py; do
+  [ -f "$f" ] && pycode="$pycode $f"
+done
 # Keys the code uses. Comment lines do not count: 01_lang.sh has examples in them.
 # shellcheck disable=SC2086
-used=$(cat $code | grep -v '^[[:space:]]*#' | grep -o '\$[{]*M_[A-Za-z0-9_]*' | sed 's/^.*M_//' | sort -u)
+used=$( { cat $code | grep -v '^[[:space:]]*#' | grep -o '\$[{]*M_[A-Za-z0-9_]*' | sed 's/^.*M_//'
+  [ -z "$pycode" ] || cat $pycode | grep -v '^[[:space:]]*#' | grep -o 'M("[A-Za-z0-9_]*"' | sed 's/^M("//; s/"$//'; } | sort -u)
 defined=$(sed -n 's/^\([A-Za-z0-9_]*\)=.*/\1/p' "$lang/en.lang" | grep -vx 'LANG_NAME' | sort -u)
 
 out=$(printf '%s\n' "$used" | while IFS= read -r k; do
   [ -z "$k" ] && continue
   printf '%s\n' "$defined" | grep -qx "$k" || echo "M_$k is used in the code but not defined in en.lang"
 done)
-check "every \$M_key used by the menu and the workers exists in en.lang" "$out"
+check "every \$M_key (and every M(\"key\") of the python programs) used by the code exists in en.lang" "$out"
 
 # inst_* belong to customize.sh (it reads them from the ZIP), the rest has to be used by the menu or a worker
 out=$(printf '%s\n' "$defined" | grep -v '^inst_' | while IFS= read -r k; do
@@ -133,7 +139,7 @@ check "ru.lang has every text of en.lang" "$out"
 
 # ---------------------------------------------------------------- no texts in the code
 # shellcheck disable=SC2086
-out=$(for f in $code "$here/customize.sh" "$here/uninstall.sh"; do
+out=$(for f in $code $pycode "$here/customize.sh" "$here/uninstall.sh"; do
   LC_ALL=C grep -n "$cyr" "$f" | grep -v '^[0-9]*:[[:space:]]*#' | sed "s|^|${f#"$here"/}:|" | cut -c1-110
 done)
 check "no Cyrillic text outside comments in the scripts (texts go to binary/lang)" "$out"
