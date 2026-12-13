@@ -89,7 +89,9 @@ tools/build-zip.sh        builds the flashable ZIP
 tools/make-pyroot.sh      rebuilds payload/pyroot.tar.xz from the old python tree
 tests/test-installer.sh   runs the installer against a pretend Magisk / KernelSU / APatch
 tests/test-lang.sh        checks binary/lang/*.lang and that the code uses them
-tests/test-refs.sh        checks that every tool, helper and busybox applet the scripts name exists
+tests/test-refs.sh        checks that every tool, helper and busybox applet the scripts name exists,
+                          that #! lines and python calls can work on a device
+tests/test-atrib.sh       checks binary/atrib.py (attributes typed in the a_atr dialog)
 docs/                     FUNCTION-MAP.md (old and new function names)
 ```
 

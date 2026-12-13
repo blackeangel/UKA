@@ -5,11 +5,12 @@
 • Меню разбито на файлы binary/menu.d/*.sh (по одному на раздел). В файле menu — запуск и главное меню. Таблица старых и новых имён функций: docs/FUNCTION-MAP.md
 • Мультиязычность: все тексты меню, рабочих скриптов (unpack_img, mmm, image_sign, a_atr, pack_* и др.), ubifs_unpack.py и установщика вынесены из кода в binary/lang/*.lang (ru и en полностью; de и uk пока только установщик). Чего нет в языке, показывается по-английски. Новый язык — копия en.lang с переводом. Русские тексты перенесены без изменений (каждая строка сверена со старым кодом). Проверка файлов: tests/test-lang.sh
 • AIK-mobile заменён на abr (bootimg_repacker).
+• Исправлена ошибка 5.39: в диалоге атрибутов добавленных файлов и папок (a_atr) любой ввод считался неверным и записать атрибуты в fs_config было нельзя — atrib.py не читал введённое (в нём остался отладочный вызов с постоянным значением) и падал.
 • Работа с .new.dat и .new.dat.br переведена на sdat-tools, python-скрипты img2sdat/sdat2img удалены.
 • erofs: утилиты из erofs-tools (extract.erofs, mkfs.erofs, dump.erofs).
 • Удалены неиспользуемые файлы (cpio, xz, squashfs, setcap, cap_pak, cap_unpak, remove_key, bin_oppo_decrypt, тестовые ключи, старый shell-вариант ubifs_unpack (его заменяет ubifs_unpack.py) и др.), убраны ветки для 32-битных устройств, исправлены записи служебных файлов (last.txt, ddd.txt, avb.txt) — теперь они в /data/adb/uka и во временной папке, а не рядом с программой.
 • Python-рантайм облегчён (архив 47 -> 28 МБ): убраны заголовки, статические библиотеки, lldb и прочий мусор сборки; 16 абсолютных ссылок на /data/local/python31 заменены относительными.
-• Сборка ZIP: tools/build-zip.sh. Проверка установщика без телефона: tests/test-installer.sh, проверка языковых файлов: tests/test-lang.sh, проверка ссылок на файлы, помощники и applet'ы busybox: tests/test-refs.sh.
+• Сборка ZIP: tools/build-zip.sh. Проверка установщика без телефона: tests/test-installer.sh, проверка языковых файлов: tests/test-lang.sh, проверка ссылок на файлы, помощники, applet'ы busybox и строк #!: tests/test-refs.sh, проверка atrib.py: tests/test-atrib.sh.
 
 ✓Версия 5.27
 •Поправил бекап образов из текущей прошивки с файловой системой erofs.
