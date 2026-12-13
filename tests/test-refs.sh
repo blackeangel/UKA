@@ -16,6 +16,9 @@
 #  * every file in binary/ is mentioned by some script (nothing dead is shipped)
 #  * a file that is started by its name names /system/bin/sh in its #! line (the only
 #    interpreter a device is sure to have), a python program is started with python31
+#  * the "# Functions:" line at the top of every menu.d module lists exactly the functions
+#    the module defines (that line is the function index of the module, docs/FUNCTION-MAP.md
+#    points to it)
 #
 # It reads the text of the scripts, so a command that is put together at run
 # time (a name held in a variable) is not seen. Comment lines are skipped.
@@ -118,12 +121,28 @@ out=$(sed -n 's/^UKA_CORE_TOOLS="\(.*\)"$/\1/p' "$bin/menu.d/11_settings.sh" | t
 [ -n "$(sed -n 's/^UKA_CORE_TOOLS="\(.*\)"$/\1/p' "$bin/menu.d/11_settings.sh")" ] || out='UKA_CORE_TOOLS is not defined in menu.d/11_settings.sh'
 check 'every tool of UKA_CORE_TOOLS (the installation self-test) is in binary/' "$out"
 
+strip=$(mktemp -d "${TMPDIR:-/tmp}/uka-refs.XXXXXX") || exit 1
+trap 'rm -rf "$strip"' EXIT HUP INT TERM
+
+# ---------------------------------------------------------------- function index of the modules
+out=$(for f in "$bin"/menu.d/*.sh; do
+  n=${f##*/}
+  # the list may go on in the comment lines below that are indented under it
+  awk '
+    /^# Functions?:/ { sub(/^# Functions?: */, ""); printf "%s", $0; inlist = 1; next }
+    inlist && /^#   +[A-Za-z_]/ { sub(/^# +/, ""); printf " %s", $0; next }
+    inlist { exit }
+    END { print "" }
+  ' "$f" | tr -d ' ' | tr ',' '\n' | grep -v '^$' | sort > "$strip/listed"
+  grep -E '^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(\)' "$f" | sed 's/^[[:space:]]*\([A-Za-z0-9_]*\).*/\1/' | sort > "$strip/defined"
+  comm -3 "$strip/listed" "$strip/defined" | tr -d '\t' | sed "s|^|menu.d/$n: the \"# Functions:\" line and the code differ at |"
+done)
+check 'the "# Functions:" line of every menu.d module lists the functions it defines' "$out"
+
 # ---------------------------------------------------------------- nothing dead is shipped
 # A name that only a comment mentions does not count as a use, so the scripts are
 # searched without their comment lines. VERSIONS.md talks about every tool and the
 # other three are data that the program reads, so they are not looked for.
-strip=$(mktemp -d "${TMPDIR:-/tmp}/uka-refs.XXXXXX") || exit 1
-trap 'rm -rf "$strip"' EXIT HUP INT TERM
 # shellcheck disable=SC2086
 for g in $texts "$bin"/bin_system/*.py "$bin"/OppoDecrypt-main/*; do
   [ -f "$g" ] || continue

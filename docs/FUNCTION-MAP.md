@@ -92,3 +92,17 @@ Functions that were never called anywhere were removed: `nn1`, `nnnnn`, `ext_che
 | `61_uninstall.sh` | `reb` | `reboot_device` |
 
 `a_atr` keeps its own local `my_d` and `check_d` (they used to shadow the menu functions of the same name once `a_atr` had been sourced).
+
+## Where the other functions are
+
+The table above holds only the functions that 5.39 already had. Everything else is indexed by the
+module itself: the line `# Functions: ...` at the top of each `menu.d/*.sh` lists exactly the
+functions that module defines (`tests/test-refs.sh` fails when the list and the code disagree).
+
+New in 5.40, so not in the table: `main_menu` (in `menu`, the entry point), the folders and settings
+helpers `uka_*` (`00_env.sh`), the language loader `uka_lang_*` (`01_lang.sh`), Settings (`11_settings.sh`),
+boot images through `abr` (`20_boot.sh`), the `sdat_*` helpers on top of sdat-tools (`34_sdat.sh`),
+and in `10_common.sh` the colour helpers `c_*` and `uka_pick`, in `61_uninstall.sh` `uka_ask_yn`.
+
+The texts the functions print are not in the code at all: they are `binary/lang/*.lang`, see
+"Languages" in the README.
