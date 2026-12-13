@@ -14,20 +14,20 @@ if busybox test -s "$outdir"/"$pack_d".new.img; then
  # transfer list format from the Android version of the unpacked system, else ask
  sdat_detect_version "$pack_d"
  echo
- echo "$M_dat_to_dat"
+ echo ".....$M_dat_to_dat"
  echo
  if sdat_convert_image "$outdir"/"$pack_d".new.img "$outdir"/"$pack_d"; then
  echo
- echo "$M_dat_done"
+ echo ".....$M_done_ok"
  echo
  sdat_show_sizes
  echo
  rm -f "$outdir"/"$pack_d".new.img
  else
  echo
- echo "$M_dat_error_convert"
+ echo ".....$M_dat_error_convert"
  echo
  fi
 else
- printf "$M_dat_no_new_img\n" "$pack_d".new.img
+ printf ".....$M_dat_no_new_img\n" "$pack_d".new.img
 fi

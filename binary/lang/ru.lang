@@ -435,6 +435,25 @@ fw_magic_alwinner=Detected Magic Alwinner...
 fw_magic_amlogic=Detected Magic Amlogic...
 fw_rom_version=rom_version: %s
 
+# ---- конвертация .dat/.br в рабочих скриптах (konvert_dat_br, konvert_img_dat, pack_img_dat, pack_img_br, unpack_dat, unpack_br) ----
+dat_converting=Конвертация %s...
+dat_no_list=В папке нет файла %s.transfer.list.
+dat_to_dat=Конвертация в .dat...
+dat_error_convert=error: Ошибка при конвертации.
+dat_no_new_img=Нет образа "%s" для конвертации.
+dat_no_file=В папке нет образа "%s" для конвертации.
+dat_unsupported=Конвертация %s не поддерживается!
+dat_converting_to=Конвертация %s -> %s...
+dat_ok_dat=Успешно завершена конвертация в .dat!
+dat_ok_br=Успешно завершена конвертация в .br!
+dat_fail_dat=error: Ошибка при конвертации в .dat!
+dat_fail_br=error: Ошибка при конвертации в .br!
+br_level_used=Степень сжатия: %s
+br_to_br=Конвертация в %s
+br_done=Конвертация завершена!
+br_dat_to_br=Конвертация в %s...Ждём...
+br_no_dat=В папке нет %s.
+
 # ---- installer (customize.sh reads these straight from the ZIP; the menu does not use them) ----
 inst_manager=Менеджер root: %s
 inst_manager_unknown=не определён (считаю совместимым)

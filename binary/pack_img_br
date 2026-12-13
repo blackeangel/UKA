@@ -14,22 +14,22 @@ if busybox test -s "$outdir"/"$pack_d".new.img; then
  sdat_detect_version "$pack_d"
  sdat_ask_brotli
  echo
- printf "$M_br_to_br\n" "$pack_d".new.dat.br
- printf "$M_br_level_used\n" "$br_level"
- echo "$M_br_wait"
+ printf ".....$M_br_to_br\n" "$pack_d".new.dat.br
+ printf ".....$M_br_level_used\n" "$br_level"
+ echo ".....$M_wait"
  echo
  if sdat_convert_image "$outdir"/"$pack_d".new.img "$outdir"/"$pack_d" "$br_level"; then
  echo
- echo "$M_br_done"
+ echo ".....$M_br_done"
  echo
  sdat_show_sizes
  echo
  rm -f "$outdir"/"$pack_d".new.img
  else
  echo
- echo "$M_dat_error_convert"
+ echo ".....$M_dat_error_convert"
  echo
  fi
 else
- printf "$M_dat_no_new_img\n" "$pack_d".new.img
+ printf ".....$M_dat_no_new_img\n" "$pack_d".new.img
 fi

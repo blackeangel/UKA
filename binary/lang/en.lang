@@ -449,6 +449,25 @@ fw_magic_alwinner=Detected Magic Alwinner...
 fw_magic_amlogic=Detected Magic Amlogic...
 fw_rom_version=rom_version: %s
 
+# ---- .dat/.br conversion in the worker scripts (konvert_dat_br, konvert_img_dat, pack_img_dat, pack_img_br, unpack_dat, unpack_br) ----
+dat_converting=Converting %s...
+dat_no_list=There is no %s.transfer.list in this folder.
+dat_to_dat=Converting to .dat...
+dat_error_convert=error: Conversion failed.
+dat_no_new_img=There is no image "%s" to convert.
+dat_no_file=There is no image "%s" in this folder to convert.
+dat_unsupported=Converting %s is not supported!
+dat_converting_to=Converting %s -> %s...
+dat_ok_dat=Conversion to .dat completed successfully!
+dat_ok_br=Conversion to .br completed successfully!
+dat_fail_dat=error: Conversion to .dat failed!
+dat_fail_br=error: Conversion to .br failed!
+br_level_used=Compression level: %s
+br_to_br=Converting to %s
+br_done=Conversion finished!
+br_dat_to_br=Converting to %s... please wait...
+br_no_dat=There is no %s in this folder.
+
 # ---- installer (customize.sh reads these straight from the ZIP; the menu does not use them) ----
 inst_manager=Root manager: %s
 inst_manager_unknown=not detected (assuming a compatible manager)

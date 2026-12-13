@@ -7,17 +7,17 @@
  if [ -f ./"$file" ]; then
  sdat_ask_brotli
  echo
- printf "$M_br_dat_to_br\n" "$file".br
+ printf ".....$M_br_dat_to_br\n" "$file".br
  if brotli -"$br_level" -f ./"$file"; then
  echo
- echo "$M_br_done"
+ echo ".....$M_br_done"
  echo
  else
- echo "$M_dat_error_convert"
+ echo ".....$M_dat_error_convert"
  echo
  fi
  else
  echo
- printf "$M_br_no_dat\n" "$file"
+ printf ".....$M_br_no_dat\n" "$file"
  echo
  fi

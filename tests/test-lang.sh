@@ -7,7 +7,8 @@
 #   VERBOSE=1 tests/test-lang.sh  prints the passed checks too
 #
 # What it guards:
-#  * every text of the menu lives in binary/lang/<code>.lang, never in the code
+#  * every text of the menu and of the worker scripts lives in binary/lang/<code>.lang,
+#    never in the code
 #    (no Cyrillic outside comments in the scripts)
 #  * every $M_key the code uses exists in en.lang, and every en.lang key is used
 #  * all language files follow the format rules written at the top of en.lang
@@ -94,7 +95,14 @@ out=$(LC_ALL=C grep -n "$high" "$lang/en.lang" | cut -c1-80)
 check "en.lang is plain ASCII (it is shown on any terminal)" "$out"
 
 # ---------------------------------------------------------------- the code against en.lang
+# The menu, its parts (menu.d) and the worker scripts that the menu sources (. unpack_img ...).
+# A worker is a file of binary/ whose first line is #!...sh
 code="$bin/menu $bin/menu.d/*.sh"
+for f in "$bin"/*; do
+  [ -f "$f" ] || continue
+  case $f in "$bin"/menu | *.py | *.lang | *.md | *.txt) continue ;; esac
+  [ -z "$(head -c 120 "$f" 2>/dev/null | sed -n '1{/^#!.*sh/p;q;}')" ] || code="$code $f"
+done
 # Keys the code uses. Comment lines do not count: 01_lang.sh has examples in them.
 # shellcheck disable=SC2086
 used=$(cat $code | grep -v '^[[:space:]]*#' | grep -o '\$[{]*M_[A-Za-z0-9_]*' | sed 's/^.*M_//' | sort -u)
@@ -104,13 +112,13 @@ out=$(printf '%s\n' "$used" | while IFS= read -r k; do
   [ -z "$k" ] && continue
   printf '%s\n' "$defined" | grep -qx "$k" || echo "M_$k is used in the code but not defined in en.lang"
 done)
-check "every \$M_key used by the menu exists in en.lang" "$out"
+check "every \$M_key used by the menu and the workers exists in en.lang" "$out"
 
-# inst_* belong to customize.sh (it reads them from the ZIP), the rest has to be used by the menu
+# inst_* belong to customize.sh (it reads them from the ZIP), the rest has to be used by the menu or a worker
 out=$(printf '%s\n' "$defined" | grep -v '^inst_' | while IFS= read -r k; do
   printf '%s\n' "$used" | grep -qx "$k" || echo "$k is in en.lang but no code uses it"
 done)
-check "every en.lang text is used by the menu (no dead texts)" "$out"
+check "every en.lang text is used by the menu or a worker (no dead texts)" "$out"
 
 out=$(printf '%s\n' "$defined" | grep '^inst_' | while IFS= read -r k; do
   grep -q "$k" "$here/customize.sh" || echo "$k is in en.lang but customize.sh does not use it"
@@ -125,7 +133,7 @@ check "ru.lang has every text of en.lang" "$out"
 
 # ---------------------------------------------------------------- no texts in the code
 # shellcheck disable=SC2086
-out=$(for f in $code "$here/customize.sh" "$here/uninstall.sh"; do
+out=$(for f in $bin/menu $bin/menu.d/*.sh "$here/customize.sh" "$here/uninstall.sh"; do
   LC_ALL=C grep -n "$cyr" "$f" | grep -v '^[0-9]*:[[:space:]]*#' | sed "s|^|${f#"$here"/}:|" | cut -c1-110
 done)
 check "no Cyrillic text outside comments in the scripts (texts go to binary/lang)" "$out"

@@ -10,7 +10,7 @@
 
  if busybox test -s "$br_name".transfer.list; then
  echo
- printf "$M_dat_converting\n" "$br_name".new.dat.br
+ printf ".....$M_dat_converting\n" "$br_name".new.dat.br
  echo
  if sdat_to_img "$br_name".new.dat.br "$br_name".transfer.list "$br_name".img; then
  file=/"$nb"/"$br_name".img
@@ -18,10 +18,10 @@
  . $UKA_BIN/unpack_img
  else
  echo
- printf "$M_dat_convert_fail\n" "$br_name".new.dat.br
+ printf ".....$M_convert_fail\n" "$br_name".new.dat.br
  echo
  fi
  else
  echo
- printf "$M_dat_no_list\n" "$br_name"
+ printf ".....$M_dat_no_list\n" "$br_name"
  fi

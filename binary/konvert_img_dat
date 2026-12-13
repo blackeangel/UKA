@@ -10,10 +10,10 @@
 
  if [ ! -f "$file" ]; then
  echo
- printf "$M_dat_no_file\n" "$file"
+ printf ".....$M_dat_no_file\n" "$file"
  elif ! sdat_image_kind "$file" > /dev/null; then
  echo
- printf "$M_dat_unsupported\n" "$file"
+ printf ".....$M_dat_unsupported\n" "$file"
  echo
  else
  # no folder with build.prop here, so the Android version is always asked
@@ -21,15 +21,15 @@
  if [ "$br_check" = "true" ]; then
  sdat_ask_brotli
  echo
- printf "$M_dat_converting_to\n" "$file" "$img_name".new.dat.br
- printf "$M_br_level_used\n" "$br_level"
- echo "$M_br_wait"
+ printf ".....$M_dat_converting_to\n" "$file" "$img_name".new.dat.br
+ printf ".....$M_br_level_used\n" "$br_level"
+ echo ".....$M_wait"
  echo
  sdat_convert_image "$file" ./"$img_name" "$br_level"
  konvert_rc=$?
  else
  echo
- printf "$M_dat_converting_to\n" "$file" "$img_name".new.dat
+ printf ".....$M_dat_converting_to\n" "$file" "$img_name".new.dat
  echo
  sdat_convert_image "$file" ./"$img_name"
  konvert_rc=$?
@@ -37,9 +37,9 @@
  if [ "$konvert_rc" -eq 0 ]; then
  echo
  if [ "$br_check" = "true" ]; then
- echo "$M_dat_ok_br"
+ echo ".....$M_dat_ok_br"
  else
- echo "$M_dat_ok_dat"
+ echo ".....$M_dat_ok_dat"
  fi
  echo
  sdat_show_sizes
@@ -47,9 +47,9 @@
  else
  echo
  if [ "$br_check" = "true" ]; then
- echo "$M_dat_fail_br"
+ echo ".....$M_dat_fail_br"
  else
- echo "$M_dat_fail_dat"
+ echo ".....$M_dat_fail_dat"
  fi
  echo
  fi
