@@ -117,19 +117,28 @@ out=$(sed -n 's/^UKA_CORE_TOOLS="\(.*\)"$/\1/p' "$bin/menu.d/11_settings.sh" | t
 check 'every tool of UKA_CORE_TOOLS (the installation self-test) is in binary/' "$out"
 
 # ---------------------------------------------------------------- nothing dead is shipped
-# VERSIONS.md talks about every tool, the lists below are data the program reads by itself
+# A name that only a comment mentions does not count as a use, so the scripts are
+# searched without their comment lines. VERSIONS.md talks about every tool and the
+# other three are data that the program reads, so they are not looked for.
+strip=$(mktemp -d "${TMPDIR:-/tmp}/uka-refs.XXXXXX") || exit 1
+trap 'rm -rf "$strip"' EXIT HUP INT TERM
+# shellcheck disable=SC2086
+for g in $texts "$bin"/bin_system/*.py "$bin"/OppoDecrypt-main/*; do
+  [ -f "$g" ] || continue
+  grep -v '^[[:space:]]*#' "$g" > "$strip/$(printf '%s' "${g#"$bin"/}" | tr '/' '_')" 2>/dev/null
+done
 out=$(for f in "$bin"/*; do
   n=${f##*/}
   case $n in
     menu | menu.d | lang | path_list.txt | VERSIONS.md | magic | busybox) continue ;;
   esac
   esc=$(printf '%s' "$n" | sed 's/[.[\*^$]/\\&/g')
-  # shellcheck disable=SC2086
-  hit=$(grep -rIlE "(^|[^A-Za-z0-9_.-])$esc([^A-Za-z0-9_-]|\$)" $texts "$bin/menu.d" "$bin/bin_system" "$bin/OppoDecrypt-main" 2>/dev/null |
-    grep -vx "$f" | head -n 1)
-  [ -n "$hit" ] || echo "binary/$n is shipped but no script mentions it"
+  # the name must stand alone: "unpack_img.py" is not a use of "unpack_img"
+  hit=$(grep -rIlE "(^|[^A-Za-z0-9_.-])$esc(\.?([^A-Za-z0-9_.-]|\$)|\$)" "$strip" 2>/dev/null |
+    grep -v "/$n\$" | head -n 1)
+  [ -n "$hit" ] || echo "binary/$n is shipped but no script uses it"
 done)
-check 'every file of binary/ is used by some script' "$out"
+check 'every file of binary/ is used by some script (a comment does not count)' "$out"
 
 # the python helpers: started as $UKA_BIN/bin_system/<name>.py, or imported by another one
 out=$(for f in "$bin"/bin_system/*; do
