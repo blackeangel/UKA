@@ -39,6 +39,16 @@ them (`readline`, `curses`, `_tkinter`, ...) did not import on a clean device be
 tools/make-pyroot.sh python31_64.tar.xz payload/pyroot.tar.xz
 ```
 
-Candidates for a later, device-tested diet (not done because they could not be tested
-here): `site-packages/Cython`, `dependency_injector`, `pip`, `setuptools`, `wheel`,
-`pkg_resources` and `idlelib`/`tkinter` (about 48 MB unpacked).
+## A lighter payload (not done)
+
+`docs/DEPENDENCIES.md`, section 6, says what the python programs of UKA import and what nothing
+imports. By that scan about 79 MB of the ~180 MB could go: packages nothing imports (`pip`,
+`zstandard`, protobuf, `requests`, `bs4`, ...; about 34 MB), build tools (`Cython`, `setuptools`,
+`pkg_resources`, `wheel`, `cffi`, `pycparser`; about 24 MB), the busybox, openssl and console
+scripts in `usr/bin` (about 8 MB) and the parts of the standard library a phone cannot use
+(`idlelib`, `tkinter`, `turtledemo`, `lib2to3`, `ensurepip`; about 13 MB).
+
+It is not done: the scan sees `import` statements only, and a smaller payload could not be tested
+on a phone here. These must stay: `usr/bin/7z` (run by `bin_system/main.py`), `usr/bin/python3.11`,
+`usr/bin/ubireader_*` and every package that the programs import, `dependency_injector`
+(OppoDecrypt) among them.
