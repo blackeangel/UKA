@@ -82,10 +82,11 @@ code=$(cat $scripts | grep -v '^[[:space:]]*#')
 
 # ---------------------------------------------------------------- $UKA_BIN/<path>
 # pyroot is unpacked by the installer, module.prop is only a fallback place (the
-# real one is the parent of binary/): neither belongs in the repository's binary/
+# real one is the parent of binary/), variant.conf is optional (only a build that has to
+# live next to another UKA ships one): none of the three has to be in the repository's binary/
 out=$(printf '%s\n' "$code" | grep -o '\$[{]*UKA_BIN[}]*"*/[A-Za-z0-9_./-]*' | sed 's|^[^/]*/||; s|/*$||' | sort -u |
   while IFS= read -r p; do
-    case $p in '' | pyroot | pyroot/* | module.prop) continue ;; esac
+    case $p in '' | pyroot | pyroot/* | module.prop | variant.conf) continue ;; esac
     [ -e "$bin/$p" ] || echo "binary/$p is named by the scripts but does not exist"
   done)
 check "every \$UKA_BIN/<path> that the scripts use exists in binary/" "$out"

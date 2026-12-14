@@ -95,6 +95,8 @@ tests/test-refs.sh        checks that every tool, helper and busybox applet the 
                           that #! lines and python calls can work on a device, and that the
                           "# Functions:" index at the top of each menu.d module is right
 tests/test-atrib.sh       checks binary/atrib.py (attributes typed in the a_atr dialog)
+tests/test-variant.sh     checks how the menu picks its folders (menu.d/00_env.sh), for the plain
+                          build and for one with a binary/variant.conf
 docs/                     FUNCTION-MAP.md (old and new function names),
                           DEPENDENCIES.md (what the code needs: groundwork for the C++26 rewrite)
 ```

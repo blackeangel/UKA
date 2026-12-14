@@ -4,8 +4,9 @@
 #
 # UKA is a Magisk / KernelSU / APatch module, so removing it means: leave the
 # "remove" marker in the module folder (the manager deletes the module and runs its
-# uninstall.sh at the next boot). Unpacked firmware in the work folders is deleted
-# only if the user says so.
+# uninstall.sh at the next boot, which also deletes what lives outside of the module:
+# the settings and, for a build with a home folder, its binary/). Unpacked firmware in
+# the work folders is deleted only if the user says so.
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
 # Functions: uka_ask_yn, reboot_device, menu_uninstall
@@ -35,11 +36,8 @@ reboot_device() {
 }
 
 menu_uninstall() {
-  case $UKA_BIN in
-    /data/adb/modules/*/*) _mu_moddir=${UKA_BIN%/*} ;;
-    /data/adb/modules_update/*/*) _mu_moddir=${UKA_BIN%/*} ;;
-    *) _mu_moddir= ;;
-  esac
+  # the module folder (00_env.sh: uka_module_dir knows the builds that live in a home folder)
+  _mu_moddir=$(uka_module_dir) || _mu_moddir=
   echo
   if [ -z "$_mu_moddir" ]; then
     # started from a plain folder: nothing is installed, nothing to unregister
