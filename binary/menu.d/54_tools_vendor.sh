@@ -455,14 +455,14 @@ ofp() {
   echo
   #busybox cp -f log.txt "$m_name"/log.txt
 
-  python31 $UKA_BIN/OppoDecrypt-main -c mtk "$file" /"$ofp_dir"/"$m_name" 1>log.txt
+  python31 $UKA_BIN/OppoDecrypt-main -c mtk "$file" "$ofp_dir"/"$m_name" 1>log.txt
   if [ -z "$(busybox cat log.txt | busybox tail -3 | busybox grep "ERROR")" -a -s log.txt ]; then
     echo
     printf ".....$M_fw_extracted_to\n" "$UKA_WORK" "$m_name"
     echo
     ofp_exit="10"
   else
-    python31 $UKA_BIN/OppoDecrypt-main -c qualcomm "$file" /"$ofp_dir"/"$m_name" 1>log.txt
+    python31 $UKA_BIN/OppoDecrypt-main -c qualcomm "$file" "$ofp_dir"/"$m_name" 1>log.txt
     if [ -z "$(busybox cat log.txt | busybox tail -3 | busybox grep "ERROR")" -a -s log.txt ]; then
       echo
       printf ".....$M_fw_extracted_to\n" "$UKA_WORK" "$m_name"
