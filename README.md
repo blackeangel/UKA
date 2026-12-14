@@ -87,13 +87,16 @@ customize.sh              installer, one file for all three managers
 uninstall.sh  module.prop  update.json  META-INF/
 tools/build-zip.sh        builds the flashable ZIP
 tools/make-pyroot.sh      rebuilds payload/pyroot.tar.xz from the old python tree
+tools/deps-report.py      counts the busybox applets, system commands and bundled tools the
+                          scripts run (what a rewrite has to replace, see docs/DEPENDENCIES.md)
 tests/test-installer.sh   runs the installer against a pretend Magisk / KernelSU / APatch
 tests/test-lang.sh        checks binary/lang/*.lang and that the code uses them
 tests/test-refs.sh        checks that every tool, helper and busybox applet the scripts name exists,
                           that #! lines and python calls can work on a device, and that the
                           "# Functions:" index at the top of each menu.d module is right
 tests/test-atrib.sh       checks binary/atrib.py (attributes typed in the a_atr dialog)
-docs/                     FUNCTION-MAP.md (old and new function names)
+docs/                     FUNCTION-MAP.md (old and new function names),
+                          DEPENDENCIES.md (what the code needs: groundwork for the C++26 rewrite)
 ```
 
 ### Build
