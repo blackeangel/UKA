@@ -112,6 +112,8 @@ run_inst() {
   fi
   (
     cd "$E" || exit 1
+    # the single quotes are meant: $0 and $1 belong to the inner shell, not to this one
+    # shellcheck disable=SC2016
     env -i PATH="$B:$PATH" HOME="$E" UKA_DATA="$D" MODPATH="$MP" ZIPFILE="$_zip" TMPDIR="$T" \
       "$@" "$_sh" -c '. "$0"; . "$1"' "$W/prelude.sh" "$here/customize.sh" </dev/null
   ) >"$E/log" 2>"$E/err"
@@ -163,12 +165,15 @@ installed_ok() {
 group "ZIP contents"
 t "no markdown, pycache or pyroot folder in the ZIP" \
   test -z "$(unzip -Z1 "$ZIP" | grep -E '\.md$|__pycache__|\.pyc$|^binary/pyroot/')"
+# shellcheck disable=SC2016  # $1 is for the inner sh, so the single quotes are meant
 t "python tarball is stored, not deflated again" sh -c 'unzip -v "$1" payload/pyroot.tar.xz | grep -q Stored' _ "$ZIP"
 t "ZIP holds module.prop, uninstall.sh, customize.sh, update-binary, updater-script" \
   test "$(unzip -Z1 "$ZIP" | grep -cxE 'module.prop|uninstall.sh|customize.sh|META-INF/com/google/android/(update-binary|updater-script)')" = 5
 t "the ZIP has no old lang/*.sh installer files" test -z "$(unzip -Z1 "$ZIP" | grep -E '^lang/')"
 
 group "language files: same installer keys and the same %s count everywhere"
+# the keys are [A-Za-z0-9_] words, so splitting the sed output into words is exact
+# shellcheck disable=SC2013
 for k in $(sed -n 's/^\(inst_[A-Za-z0-9_]*\)=.*/\1/p' "$here/binary/lang/en.lang"); do
   n=$(grep "^$k=" "$here/binary/lang/en.lang" | grep -o '%s' | wc -l)
   for l in ru de uk; do
