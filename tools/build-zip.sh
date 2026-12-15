@@ -2,11 +2,12 @@
 # ============================================================================
 # tools/build-zip.sh - build the flashable module ZIP from this checkout
 #
-#   tools/build-zip.sh [OUT.zip]          default: dist/UKA_<version>.zip
+#   tools/build-zip.sh [OUT.zip]          default: dist/<id>_<version>.zip (module.prop)
 #
 # ZIP contents (customize.sh describes how they are installed):
 #   META-INF/  customize.sh  uninstall.sh  module.prop
-#   binary/                  plain files, deflated (no pyroot, no *.md)
+#   binary/                  plain files, deflated (no pyroot, no *.md); variant.conf, if
+#                            there is one, is checked here with the menu's own parser
 #   payload/pyroot.tar.xz    stored as it is: it is compressed already
 #
 # Needs: sh, zip, find, grep, sed. The ZIP is not signed; Magisk, KernelSU and
@@ -15,13 +16,14 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+id=$(sed -n 's/^id=//p' module.prop | head -n 1 | tr -d '\r ')
 ver=$(sed -n 's/^version=//p' module.prop | head -n 1 | tr -d '\r')
 code=$(sed -n 's/^versionCode=//p' module.prop | head -n 1 | tr -d '\r')
-[ -n "$ver" ] && [ -n "$code" ] || {
-  echo "module.prop has no version or versionCode" >&2
+[ -n "$id" ] && [ -n "$ver" ] && [ -n "$code" ] || {
+  echo "module.prop has no id, version or versionCode" >&2
   exit 1
 }
-out=${1:-dist/UKA_$ver.zip}
+out=${1:-dist/${id}_$ver.zip}
 
 for f in META-INF/com/google/android/update-binary \
   META-INF/com/google/android/updater-script customize.sh uninstall.sh module.prop \
@@ -31,6 +33,20 @@ for f in META-INF/com/google/android/update-binary \
     exit 1
   }
 done
+
+# binary/variant.conf names the module, the command and the folders of a build that lives next
+# to another UKA. The menu's own parser judges it, so what is shipped is what will start; the
+# id in it has to be the id the manager sees (the menu looks the module folder up by it)
+if [ -e binary/variant.conf ]; then
+  vid=$(UKA_BIN=$PWD/binary sh -c '. binary/menu.d/00_env.sh; uka_variant && printf "%s\n" "$UKA_V_ID"') || {
+    echo "binary/variant.conf is wrong (the line is named above)" >&2
+    exit 1
+  }
+  [ "$vid" = "$id" ] || {
+    echo "binary/variant.conf says id=$vid, module.prop says id=$id" >&2
+    exit 1
+  }
+fi
 
 # update.json must describe this very build
 grep -q "\"versionCode\": *${code}[,}]*" update.json || {
@@ -52,7 +68,7 @@ bad=
 for f in $files; do
   want=
   case $(head -c 2 "$f" 2>/dev/null) in '#!') want=1 ;; esac
-  case $f in *.sh | *.lang | */module.prop | */update.json) want=1 ;; esac
+  case $f in *.sh | *.lang | */module.prop | */update.json | */variant.conf) want=1 ;; esac
   [ -z "$want" ] || ! grep -q "$cr" "$f" || bad="$bad $f"
 done
 [ -z "$bad" ] || {
