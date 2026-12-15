@@ -1,9 +1,10 @@
 #!/system/bin/sh
 # UKA - Unpacker Kitchen for Android: entry point and main menu.
 #
-# This file can live anywhere (module folder, a copy in /data/local/binary, a Termux
-# folder, ...) and can be started through a symlink: the module installer links
-# system/bin/menu to it, so "menu" works from every folder.
+# This file can live anywhere (module folder, /data/local/uka-dev/binary, a copy in
+# /data/local/binary, a Termux folder, ...) and can be started through a symlink: the
+# module installer links system/bin/menu to it, so "menu" works from every folder. A build
+# with a binary/variant.conf names its own command there (the dev build: menu-dev).
 #
 # Here: finding the folder, loading menu.d/*.sh, the main menu (function main_menu).
 # menu.d/ holds everything else, one file per submenu; see docs/FUNCTION-MAP.md.

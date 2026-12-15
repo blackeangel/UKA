@@ -13,9 +13,9 @@ the code, not a call that is made at run time.
 
 | Layer | What | Size |
 |---|---|---|
-| Shell code | `binary/menu`, 21 modules in `binary/menu.d/`, 25 worker scripts in `binary/` | 168 + 7 555 + 5 175 lines; run by mksh or bash (the menus are 91 `select` loops) |
-| Texts | `binary/lang/*.lang`, `KEY=value` | keys: en 625, ru 625, de 31, uk 31 (de and uk are installer-only) |
-| Unix commands | `busybox NAME` and commands of the Android system | 46 + 24 names, 1 674 + 824 call sites (section 1) |
+| Shell code | `binary/menu`, 21 modules in `binary/menu.d/`, 25 worker scripts in `binary/` | 169 + 7 673 + 5 175 lines; run by mksh or bash (the menus are 91 `select` loops) |
+| Texts | `binary/lang/*.lang`, `KEY=value` | keys: en 628, ru 628, de 34, uk 34 (de and uk are installer-only) |
+| Unix commands | `busybox NAME` and commands of the Android system | 46 + 24 names, 1 674 + 825 call sites (section 1) |
 | Bundled tools | ELF files for aarch64 in `binary/` | 42: 32 static, 10 dynamic (section 3) |
 | Python programs | `avbtool.py`, `bin_system/`, `OppoDecrypt-main/`, `ubifs_unpack.py`, `atrib.py` | about 10 400 lines (section 4) |
 | Python runtime | `payload/pyroot.tar.xz`, unpacked by the installer | 28 MB packed, about 180 MB unpacked (section 6) |
@@ -23,7 +23,7 @@ the code, not a call that is made at run time.
 ## 1. Unix commands in the shell code
 
 46 busybox applets are run as `busybox NAME` (1 674 call sites) and 24 commands by plain
-name (824 sites). A plain name is not busybox's: `binary/` is first in the PATH of the menu, but it
+name (825 sites). A plain name is not busybox's: `binary/` is first in the PATH of the menu, but it
 holds no links for the applets, so on a phone such a command is normally the Android system's own
 (toybox). Commands that `xargs` and `find -exec` start are counted too. Apart from shell builtins, UKA's
 own functions, the tools of section 3, the python programs of section 4, the scripts that UKA writes
@@ -44,7 +44,7 @@ itself (section 5) and `getprop` (3 sites: system language and A/B slot), the co
 | `expr` | 60 | 2 | integer arithmetic, string length → C++ integers, `<charconv>` |
 | `sort` | 45 | 8 | sort file names and lists → `std::ranges::sort` |
 | `echo` | 49 |  | text out; values into pipes (`echo "$x" \| sed`), most of them in `pack_super_img` → `std::print` |
-| `mkdir` | 9 | 35 | create folders → `std::filesystem::create_directories` |
+| `mkdir` | 9 | 36 | create folders → `std::filesystem::create_directories` |
 | `mv` | 37 | 1 | rename or move → `std::filesystem::rename` |
 | `chmod` | 1 | 35 | set the mode of output files and folders and of generated scripts (`avb.sh`) → `std::filesystem::permissions` |
 | `stat` | 32 | 1 | owner, group and mode of every file for `fs_config` (`stat -c "%N %u %g %a"`), file size → `stat(2)` |
@@ -81,7 +81,7 @@ itself (section 5) and `getprop` (3 sites: system language and A/B slot), the co
 | `seq` | 1 |  | counter for a loop → a loop |
 | `touch` | 1 |  | create an empty file → `std::ofstream` |
 | `umount` | 1 |  | unmount → `umount2(2)`; Linux and Android only |
-| **50 commands** | **1 674** | **824** | |
+| **50 commands** | **1 674** | **825** | |
 
 Reading the table:
 
@@ -281,8 +281,9 @@ What is already in a shape a port can use:
   module is its index; `docs/FUNCTION-MAP.md` maps the 5.39 names).
 - **One place for the environment.** `00_env.sh` sets `UKA_BIN`, `UKA_WORK`, `UKA_STATE` and `UKA_TMP`
   (and `UKA_PY`, which follows `UKA_BIN`). `/data/adb` and `/data/local` are named only there, as
-  places to try in order, and in `61_uninstall` (to recognise the module folder); no worker script keeps
-  a folder of its own. In a port that is one context object.
+  places to try in order and as the names a build can take in its `binary/variant.conf` (module id,
+  command, home, settings and temp folder, so that it can live next to another UKA); no worker script
+  keeps a folder of its own. In a port that is one context object and one small config file.
 - **The repack recipes** are already recorded at unpack time (section 5).
 - **A format sniffer** is written down: section 2.
 - **Tests that state what must hold**: `tests/test-refs.sh` (every name the code starts exists, `#!`

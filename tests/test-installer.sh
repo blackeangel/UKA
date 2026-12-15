@@ -252,6 +252,7 @@ mini_zip "$W/dev_nopy.zip" uka-dev "$DEV_CONF" nopy || exit 1
 mini_zip "$W/dev_nomenu.zip" uka-dev "$DEV_CONF" nomenu || exit 1
 mini_zip "$W/dev_junkpy.zip" uka-dev "$DEV_CONF" junkpy || exit 1
 mini_zip "$W/dev_good.zip" uka-dev "$DEV_CONF" good || exit 1
+mini_zip "$W/plain_good.zip" UKA - good || exit 1
 
 # the build to put next to the original: this branch's own, when it is one that has a home folder
 use_zip "$ZIP"
@@ -316,6 +317,21 @@ snap() {
   )
 }
 
+# snap_of RELPATH... -> like snap, but of these paths only (what a build owns, to see that
+# another install did not change it)
+snap_of() {
+  (
+    cd "$D" || exit 1
+    { find "$@" -printf '%p\t%y\t%m\t%l\n'; find "$@" -type f -exec cksum {} +; } | LC_ALL=C sort
+  )
+}
+DEV_OWN="./adb/modules/uka-dev ./local/uka-dev ./adb/uka-dev ./local/tmp/uka-dev"
+snap_dev_own() {
+  # the words of DEV_OWN are meant to be separate arguments
+  # shellcheck disable=SC2086
+  snap_of $DEV_OWN
+}
+
 # snap_own -> snap without what the build of $V_* owns: its module, home, settings and temp folder
 # (the names are below /data, so ./local/uka-dev for /data/local/uka-dev)
 snap_own() {
@@ -331,7 +347,7 @@ snap_dev() {
 }
 
 # t_tree DESCRIPTION BEFOREFILE [SNAPFUNCTION] -> ok when $D looks like it did in BEFOREFILE
-# (SNAPFUNCTION: snap, snap_own or snap_dev, the one that made BEFOREFILE; default snap)
+# (SNAPFUNCTION: snap, snap_own, snap_dev or snap_dev_own, the one that made BEFOREFILE; default snap)
 t_tree() {
   _td=$1
   _tb=$2
@@ -639,6 +655,25 @@ done
 # a few seconds each, one shell is enough
 sh=${SHELLS%% *}
 
+group "the other order: the dev build first, then the plain build (with what UKA 5.39 left)"
+new_env rev
+make_original nomodule
+run_inst "$sh" -z "$W/dev_good.zip" MAGISK_VER_CODE=27000 T_LOCALE=en-US
+t "dev installs" test "$RC" = 0
+mkdir -p "$D/adb/modules" && mv "$MP" "$D/adb/modules/uka-dev"
+mkdir -p "$D/local/uka-dev/UnpackerSystem" "$D/adb/uka-dev" "$D/local/tmp/uka-dev"
+echo fw >"$D/local/uka-dev/UnpackerSystem/system.img"
+echo "lang=en" >"$D/adb/uka-dev/uka.conf"
+echo scratch >"$D/local/tmp/uka-dev/sel.txt"
+snap_dev_own >"$E/before.snap"
+run_inst "$sh" -z "$W/plain_good.zip" MAGISK_VER_CODE=27000 T_LOCALE=en-US
+t "the plain build installs after it" test "$RC" = 0
+t "and takes over what UKA 5.39 left, which is what it is for (lang=ru of its settings: Russian text)" \
+  has "Удалены старые файлы UKA:"
+t "UKA 5.39's tools are gone" test ! -e "$D/local/binary" -a ! -e "$D/local/python31"
+t_tree "but not one path of the dev build changed: program, work folder, settings, temp" "$E/before.snap" snap_dev_own
+t "the plain build reads its own settings, not the dev ones" has "УСТАНОВКА ЗАВЕРШЕНА"
+
 group "language choice, plain build (the ZIP is without python, so each run stops after the banner)"
 lang_is() { # lang_is TEXT: the abort message is in the language that has TEXT
   has "$1"
@@ -882,13 +917,16 @@ dev_files() {
 
 new_env un1
 make_original
+dev_files
 un_mod UKA
+snap_dev_own >"$E/before.snap"
 un_run
 t "plain: finished with status 0" test "$UN_RC" = 0
 t "plain: the settings are removed" test ! -e "$D/adb/uka"
 t "plain: the work folders are kept" test -f "$D/local/UnpackerSystem/system.img"
 t "plain: /data/local is not touched" test -d "$D/local/binary" -a -d "$D/local/python31" -a -d "$D/local/MyStuff"
 t "plain: the old language file is not touched" test -f "$D/adb/uka-language"
+t_tree "plain: a dev build beside it is not touched either" "$E/before.snap" snap_dev_own
 
 new_env un2
 make_original
