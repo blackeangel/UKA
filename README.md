@@ -165,6 +165,9 @@ tests/test-refs.sh        checks that every tool, helper and busybox applet the 
 tests/test-atrib.sh       checks binary/atrib.py (attributes typed in the a_atr dialog)
 tests/test-variant.sh     checks how the menu picks its folders (menu.d/00_env.sh), for the plain
                           build and for one with a binary/variant.conf
+tests/test-erofs-helpers.sh   checks the helpers of unpack_img_erofs (setuid / setgid / sticky bits back
+                          into fs_config, the mkfs.erofs options of the repack command)
+tests/test-partial-image.sh   checks that a failed build does not leave a half written <name>.new.img
 docs/                     FUNCTION-MAP.md (old and new function names),
                           DEPENDENCIES.md (what the code needs: groundwork for the C++26 rewrite)
 ```
