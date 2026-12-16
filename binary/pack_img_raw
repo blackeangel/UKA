@@ -1,6 +1,8 @@
 #!/system/bin/sh
 
 
+note_image_state
+
  # The UUID of the original image goes back before avbtool hashes the image. Changing it later
  # rewrites the superblock (even to the same value: tune2fs also sets the write time), the hash
  # tree of the footer then no longer matches the data and dm-verity refuses the image.
@@ -141,6 +143,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
 
@@ -153,6 +156,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -188,6 +192,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -200,6 +205,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -251,6 +257,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
 
@@ -263,6 +270,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -298,6 +306,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -310,6 +319,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi

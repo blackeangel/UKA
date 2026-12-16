@@ -3,7 +3,7 @@
 # Shared helpers: free space, output folder, size questions, filesystem checks
 #
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
-# Functions: c_green, c_white, c_yellow, c_alert, c_reset, uka_pick, ask_free_space, show_outdir_free_space, choose_outdir_from_list, choose_outdir, try_make_ext4, calc_image_size, is_image_file, no_uka_mounts, ask_size_to_add, confirm_size_to_add, ask_size_bytes, confirm_size_bytes
+# Functions: c_green, c_white, c_yellow, c_alert, c_reset, uka_pick, ask_free_space, show_outdir_free_space, choose_outdir_from_list, choose_outdir, try_make_ext4, calc_image_size, is_image_file, no_uka_mounts, ask_size_to_add, confirm_size_to_add, ask_size_bytes, confirm_size_bytes, note_image_state, drop_partial_image
 # ============================================================================
 
 # Terminal colours. printf, not `echo -e`: the escape syntax of echo differs between
@@ -230,6 +230,22 @@ choose_outdir() {
     return
   fi
   return
+}
+
+# note_image_state / drop_partial_image: a build tool that failed leaves a half written (or empty)
+# $pack_d.new.img in the save folder. It looks like a result and can be flashed, so it is removed.
+# note_image_state is called when a build starts and remembers an image of the same name that is
+# already there (inode, time, size); drop_partial_image removes the image only if the failed build
+# touched it. A tool that stopped before it opened its output leaves the earlier image alone.
+note_image_state() {
+  img_state_before="$(busybox stat -c '%i %Y %s' "$outdir/$pack_d.new.img" 2> /dev/null)"
+}
+
+drop_partial_image() {
+  [ -n "$outdir" ] && [ -n "$pack_d" ] || return 0
+  [ "$(busybox stat -c '%i %Y %s' "$outdir/$pack_d.new.img" 2> /dev/null)" = "$img_state_before" ] && return 0
+  busybox rm -f "$outdir/$pack_d.new.img" 2> /dev/null
+  return 0
 }
 
 try_make_ext4() {

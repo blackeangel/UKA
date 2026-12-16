@@ -1,6 +1,8 @@
 #!/system/bin/sh
 
 
+note_image_state
+
  size_output_raw()
 {
  if busybox test -s "$outdir"/"$pack_d".new.img; then
@@ -123,6 +125,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
 fi
  else

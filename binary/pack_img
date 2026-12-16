@@ -1,6 +1,7 @@
 #!/system/bin/sh
 
 clear
+note_image_state
 
 size_output_sparse()
 {
@@ -137,6 +138,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
 
@@ -150,6 +152,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -186,6 +189,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -199,6 +203,7 @@ if [ "$size" = "111" ]; then
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -249,6 +254,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
 
@@ -262,6 +268,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -298,6 +305,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
@@ -311,6 +319,7 @@ echo
  else
  echo
  echo ".....$M_pack_build_error"
+ drop_partial_image
  echo
  fi
  fi
