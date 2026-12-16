@@ -217,7 +217,14 @@ END {print a*b}')"
  busybox echo "$size" >> config/pack_size.txt
  fi
 
- busybox echo -ne " --partition="$a":"$attr":"$size":"$group_part" --image="$a"="$line"" >> config/pack_super.tmp
+ # a partition without data (for example system_b of a one-slot flash) is declared with size 0 and no --image:
+ # lpmake of newer AOSP releases refuses an empty image file ("Partition should only have linear extents")
+ if busybox test "$size" = "0"; then
+ img_arg=""
+ else
+ img_arg=" --image=$a=$line"
+ fi
+ busybox echo -ne " --partition=$a:$attr:$size:$group_part$img_arg" >> config/pack_super.tmp
  fi
  done
  done
