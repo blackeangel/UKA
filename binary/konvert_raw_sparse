@@ -30,7 +30,7 @@ if [ -z "$(busybox hexdump -C -n 4 ./"$file" | grep '3a ff 26 ed')" ]; then
 echo
 echo ".....$M_converting"
 echo
-img2simg ./"$file" ./"$r_name".sparse.img 2> /dev/nul
+img2simg ./"$file" ./"$r_name".sparse.img 2> /dev/null
  if [ $(echo $?) -eq 0 ]; then
 echo
 printf ".....$M_conv_got_sparse\n" "$r_name"
