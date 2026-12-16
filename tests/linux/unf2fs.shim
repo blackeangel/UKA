@@ -1,0 +1,30 @@
+#!/bin/bash
+# Test double for the device's `unf2fs` (usage: unf2fs [-o OUT] INPUT), built on the user's f2fs_extract.
+# Layout produced (what unpack_img_f2fs expects):  OUT/<name>/...  OUT/config/<name>_fs_config  OUT/config/<name>_fs_contexts
+set -u
+out=.
+while [ $# -gt 0 ]; do
+    case $1 in
+        -o|--out-path) out=$2; shift 2;;
+        -h|--help) echo "Usage: command [OPTIONS] INPUT"; exit 0;;
+        *) break;;
+    esac
+done
+in=${1:?usage: unf2fs [-o OUT] INPUT}
+name=$(basename "$in"); name=${name%.img}
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$out/config" "$out/$name" || exit 1
+"$here/f2fs_extract" -q -M "$out/config/.meta.$name" "$in" "$out/$name" || exit $?
+# f2fs_extract writes AOSP canned fs_config ("app/", "app/Foo/Foo.apk", root "/"); UKA's ext4 flow keeps
+# "<partition>/app", "<partition>/app/Foo/Foo.apk" and "/" for the root - the shape make_ext4fs -C wants.
+awk -v n="$name" '/^#/ || NF==0 {next} $1=="/" {print; next} {p=$1; sub(/\/$/,"",p); $1=n "/" p; print}' \
+    "$out/config/.meta.$name/fs_config.txt" > "$out/config/${name}_fs_config" || exit 1
+if grep -qv '^#' "$out/config/.meta.$name/file_contexts.txt" 2>/dev/null; then
+    grep -v '^#' "$out/config/.meta.$name/file_contexts.txt" > "$out/config/${name}_fs_contexts"
+else
+    # the test image carries no security.selinux xattrs (mainline sload.f2fs cannot write them here), so fake what a
+    # real unf2fs would read from a labelled image: one exact-path line per file, all system_file
+    { echo "/$name u:object_r:system_file:s0"
+      awk -v n="$name" '$1!="/" {print "/" $1 " u:object_r:system_file:s0"}' "$out/config/${name}_fs_config"; } > "$out/config/${name}_fs_contexts"
+fi
+rm -rf "$out/config/.meta.$name"

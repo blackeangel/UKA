@@ -168,6 +168,9 @@ tests/test-variant.sh     checks how the menu picks its folders (menu.d/00_env.s
 tests/test-erofs-helpers.sh   checks the helpers of unpack_img_erofs (setuid / setgid / sticky bits back
                           into fs_config, the mkfs.erofs options of the repack command)
 tests/test-partial-image.sh   checks that a failed build does not leave a half written <name>.new.img
+tests/linux/              the real menu on a PC with x86_64 builds of the tools: ext4 and erofs round
+                          trips (unpack, build, look at the result with tools that are not UKA's),
+                          see tests/linux/README.md
 docs/                     FUNCTION-MAP.md (old and new function names),
                           DEPENDENCIES.md (what the code needs: groundwork for the C++26 rewrite)
 ```
