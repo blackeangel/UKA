@@ -216,8 +216,11 @@ choose_outdir() {
   else
     clear
     echo
-    echo "....$M_outdir_warn_missing"
-    echo
+    # Enter alone is the way the hint offers to take the default folder: no warning for it
+    if [ -n "$h" ]; then
+      echo "....$M_outdir_warn_missing"
+      echo
+    fi
     echo "    $M_outdir_set"
     outdir=$UKA_WORK/UnpackerSystem
     set -- $outdir
