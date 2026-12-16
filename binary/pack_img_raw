@@ -1,10 +1,20 @@
 #!/system/bin/sh
 
 
+ # The UUID of the original image goes back before avbtool hashes the image. Changing it later
+ # rewrites the superblock (even to the same value: tune2fs also sets the write time), the hash
+ # tree of the footer then no longer matches the data and dm-verity refuses the image.
+ uuid_restored=
+ restore_uuid()
+{
+ uuid_restored=1
+ tune2fs -U "$(busybox cat "$dir_avb"/"$pack_d"_uuid.txt 2> /dev/null | busybox head -1)" "$outdir"/"$pack_d".new.img >/dev/null 2>&1
+}
+
  size_output_raw()
 {
  if busybox test -s "$outdir"/"$pack_d".new.img; then
- tune2fs -U "$(busybox cat "$dir_avb"/"$pack_d"_uuid.txt 2> /dev/null | busybox head -1)" "$outdir"/"$pack_d".new.img >/dev/null 2>&1
+ [ -n "$uuid_restored" ] || restore_uuid
  echo
  printf "\033[33;1m.....$M_pack_created_ok\033[0m\n" "$pack_d"
  echo
@@ -113,6 +123,7 @@ if [ "$size" = "111" ]; then
  if [ $(echo $?) -eq 0 ]; then
  echo
  echo ".....$M_pack_avb_creating"
+ restore_uuid
  
  echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$r_size" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
@@ -155,6 +166,7 @@ if [ "$size" = "111" ]; then
  if [ $(echo $?) -eq 0 ]; then
   echo
  echo ".....$M_pack_avb_creating"
+ restore_uuid
   
   echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$size_obraz" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
@@ -221,6 +233,7 @@ echo
  if [ $(echo $?) -eq 0 ]; then
  echo
  echo ".....$M_pack_avb_creating"
+ restore_uuid
  
  echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$r_size" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
@@ -263,6 +276,7 @@ echo
  if [ $(echo $?) -eq 0 ]; then
   echo
  echo ".....$M_pack_avb_creating"
+ restore_uuid
  
  echo "avbtool add_hashtree_footer --image "$outdir"/"$pack_d".new.img --partition_size "$size_obraz" "$part_name" --do_not_generate_fec "$prop_avb" "$sign_print" "$check_hash" "$sign_file"" > ./"$config"/"$pack_d"_pack_avb_str.sh
  
