@@ -6,6 +6,10 @@
 #   erofs_fix_special_bits  setuid / setgid / sticky bits back into fs_config. erofs-tools
 #                           writes the low nine bits of the mode there, so a 4755 file came
 #                           back from a repack as 0755.
+#   erofs_pack_options      the mkfs.erofs options of the repack command. An image that is not
+#                           compressed must not get -z / -C (extract.erofs prints -zlz4hc for
+#                           it as the "historical default"); the xattr name filter is switched
+#                           off again for an image that was made without it.
 #
 # The functions are cut out of the script (it does a lot when it is sourced), the tools they
 # call are the ones of the machine: `busybox X` runs X, dump.erofs is a stub that prints what
@@ -106,6 +110,36 @@ chmod 1755 "$tmp/w3/system"
 printf '/ 0 0 0755\n' > "$tmp/w3/fs_config"
 (cd "$tmp/w3" && erofs_fix_special_bits system fs_config)
 check "special bits: the root entry" "$(cat "$tmp/w3/fs_config")" "/ 0 0 1755"
+
+# --- erofs_pack_options -----------------------------------------------------
+opts() { # "options on the line"
+  printf 'Filesystem created:    Thu Jan  1 00:00:00 2009\nmkfs.erofs options:    %s --fs-config-file=./config/system_fs_config --file-contexts=./config/system_file_contexts system_repack.img ./system\n' "$1" > "$tmp/mkfs_options"
+}
+U=57f8f4bc-abf4-655f-bf67-946fc0f9f25b
+
+# compressed, with the xattr filter (new erofs-utils)
+printf 'Filesystem magic number: 0xE0F5E1E2\nFilesystem compr_algs: lz4\nFilesystem compatible features: sb_csum mtime xattr_filter \nFilesystem incompatible features: lz4_0padding compr_cfgs big_pcluster \n' > "$tmp/dump.out"
+opts "-zlz4hc -C 16384 -T 1230768000 -U $U"
+check "compressed image keeps -z and -C" "$(erofs_pack_options "$tmp/mkfs_options" x.img)" "-zlz4hc -C 16384 -T 1230768000 -U $U"
+
+# compressed with the old flag only, no name filter
+printf 'Filesystem magic number: 0xE0F5E1E2\nFilesystem compatible features: sb_csum mtime \nFilesystem incompatible features: lz4_0padding \n' > "$tmp/dump.out"
+opts "-zlz4hc -T 1230768000 -U $U"
+check "old lz4 image: filter switched off, -z kept" "$(erofs_pack_options "$tmp/mkfs_options" x.img)" "-E^xattr-name-filter -zlz4hc -T 1230768000 -U $U"
+
+# not compressed: neither compr_algs nor lz4_0padding
+printf 'Filesystem magic number: 0xE0F5E1E2\nFilesystem compatible features: sb_csum mtime \nFilesystem incompatible features: \n' > "$tmp/dump.out"
+opts "-zlz4hc -T 1230768000 -U $U"
+check "plain image: no -z" "$(erofs_pack_options "$tmp/mkfs_options" x.img)" "-E^xattr-name-filter -T 1230768000 -U $U"
+opts "-zlz4hc -C 65536 -T 1230768000 -U $U"
+check "plain image: no -z, no -C" "$(erofs_pack_options "$tmp/mkfs_options" x.img)" "-E^xattr-name-filter -T 1230768000 -U $U"
+opts "-z lz4hc -C 65536 -T 1230768000 -U $U"
+check "plain image: options with a separate argument go with it" "$(erofs_pack_options "$tmp/mkfs_options" x.img)" "-E^xattr-name-filter -T 1230768000 -U $U"
+
+# the image cannot be read: what UKA always did (compression kept, filter off)
+rm -f "$tmp/dump.out"
+opts "-zlz4hc -T 1230768000 -U $U"
+check "unreadable image: as before" "$(erofs_pack_options "$tmp/mkfs_options" x.img)" "-E^xattr-name-filter -zlz4hc -T 1230768000 -U $U"
 
 echo
 echo "$pass checks passed, $fail failed"

@@ -59,23 +59,44 @@ opla=$(busybox hexdump -C -n 20000 "$file" | busybox grep -o "30 50 4c 41")
  erofs_pack_options()
 {
  _eo_img="$2"
+ _eo_info=$(dump.erofs -s "$_eo_img" 2> /dev/null)
+ # An image that names no compressor (neither compr_algs nor the old lz4_0padding flag in the
+ # superblock) keeps its data as it is: extract.erofs still prints -zlz4hc for it as the
+ # "historical default", and packing with that would compress what was not compressed.
+ _eo_plain=
+ case "$_eo_info" in
+ *compr_algs:* | *lz4_0padding*) ;;
+ *"Filesystem magic number"*) _eo_plain=1 ;;
+ esac
  set -f
  set -- $(busybox sed -n 's/^mkfs\.erofs options: *//p' "$1" | busybox head -1)
  set +f
  _eo_last=$(($# - 2))
  _eo_i=0
  _eo_out=""
+ _eo_skip=""
  for _eo_t in "$@"; do
  _eo_i=$((_eo_i + 1))
  [ "$_eo_i" -gt "$_eo_last" ] && break
+ if [ -n "$_eo_skip" ]; then
+ _eo_skip=""
+ continue
+ fi
  case "$_eo_t" in
  --fs-config-file=* | --file-contexts=* | --mount-point=* | --product-out=*) ;;
+ -z | -C)
+ if [ -n "$_eo_plain" ]; then _eo_skip=1; else _eo_out="$_eo_out $_eo_t"; fi
+ ;;
+ -z* | -C*)
+ [ -n "$_eo_plain" ] || _eo_out="$_eo_out $_eo_t"
+ ;;
  *) _eo_out="$_eo_out $_eo_t" ;;
  esac
  done
- if ! dump.erofs -s "$_eo_img" 2> /dev/null | busybox grep -q "compatible features:.*xattr_filter"; then
- _eo_out=" -E^xattr-name-filter$_eo_out"
- fi
+ case "$_eo_info" in
+ *"compatible features:"*xattr_filter*) ;;
+ *) _eo_out=" -E^xattr-name-filter$_eo_out" ;;
+ esac
  echo "${_eo_out# }"
 }
 
