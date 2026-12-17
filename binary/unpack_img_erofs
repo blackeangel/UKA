@@ -36,7 +36,8 @@ opla=$(busybox hexdump -C -n 20000 "$file" | busybox grep -o "30 50 4c 41")
  # extract.erofs of erofs-tools wrote only the low nine bits of the mode there (0755 for a 4755
  # file) while the extracted folder has the real mode, and mkfs.erofs would then pack the file
  # without the bit. Entries whose path has a space are left alone: the space fix renames them later.
- # Harmless once extract.erofs writes the full mode (the same value goes in again).
+ # erofs-tools fixed that in main (extract.erofs writes the full mode, commit 5b22a39, 2026-12-17);
+ # a build from before it still needs this, and with a fixed build the same value goes in again.
  erofs_fix_special_bits()
 {
  busybox find "$1" -perm /7000 ! -name '* *' -exec busybox stat -c '%a %n' {} \; > "$2.modes" 2> /dev/null
