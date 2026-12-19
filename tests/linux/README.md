@@ -13,6 +13,7 @@ part of the module (`tools/build-zip.sh` does not pack it).
 | `env.sh` | source it (bash). `lx_sync` mirrors `binary/` into a scratch folder and puts the x86_64 tools over the aarch64 ELF files of the repository; `lx_fresh`, `lx_menu` run the menu with answers from a string; `lx_chk_ext4` and `lx_chk_erofs` check an image with e2fsck + debugfs, dump.erofs + extract.erofs |
 | `ext4-roundtrip.sh` | tree -> make_ext4fs -> menu unpack -> menu build (sparse, raw, e2fsdroid) -> the tree in the new image must be the one that went in; and a non-ASCII file name, which e2fsdroid refuses: the build has to fail cleanly and leave no `system.new.img` |
 | `erofs-roundtrip.sh` | tree -> mkfs.erofs (lz4hc, not compressed) -> menu unpack -> erofs to erofs must give the image that went in, byte for byte; erofs to ext4; ext4 to erofs; the setuid bit must survive |
+| `partition-search.sh` | menu 3 "Search for partitions" (`becap` in `binary/mmm`) on a fake `/dev/block` and `/sys/class/block` in a chroot: the list from `bin_utils block_finder`, the shell loops it falls back to, both must give the same names and sizes; the aarch64 `binary/bin_utils` of the module is run too if qemu-user is installed. Needs root; exit 77 when it cannot run |
 | `gen_tree.py` | a reproducible Android-like partition tree (setuid, capabilities, symlinks incl. dangling, hard link, empty file, 8 MiB sparse file, non-ASCII name; `NOUNI=1`, `NOHL=1` leave the last two out) with `file_contexts` and `fs_config` |
 | `treesig.py` | one line per file / directory / link of a tree (type, path, size, sha256, mode, link target): two trees are the same if the lists are the same |
 | `sdat_py.py` | an independent encoder and decoder of `new.dat` + `transfer.list` (v1-v4; new, zero, erase), to check what sdat-tools and menu 5 / 8 produce without using them |
@@ -26,6 +27,7 @@ sudo mkdir -p /system/bin && sudo ln -sf "$(command -v mksh)" /system/bin/sh   #
 export UKA_LX_TOOLS=/path/to/x86_64/tools      # the names of binary/: make_ext4fs, e2fsdroid, mkfs.erofs, ...
 tests/linux/ext4-roundtrip.sh
 tests/linux/erofs-roundtrip.sh
+sudo tests/linux/partition-search.sh               # chroot: needs root; also needs busybox and bin_utils in UKA_LX_TOOLS
 ```
 
 Needs bash, python3, `debugfs` (e2fsprogs), `timeout`. Scratch files go to `$UKA_LX_WORK`

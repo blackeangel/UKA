@@ -477,6 +477,23 @@ case $REPLY in
   echo
   echo ".....$M_mb_finding_parts"
 
+ # The fast way: one native process (bin_utils block_finder) reads the by-name links of
+ # /dev/block and /sys/class/block (sizes, and the logical partitions of super through its
+ # holders) and writes the lines "name = /dev/block/xxx = size", the same lines the shell loops of
+ # becap_shell write, without the few hundred busybox processes (find, readlink, blockdev, sort)
+ # they start. The only difference: a logical partition is /dev/block/dm-N here, /dev/block/mapper/NAME there.
+ busybox rm -f "$UKA_TMP"/ddd.txt
+ if "$UKA_BIN"/bin_utils block_finder "$UKA_TMP"/ddd.txt > /dev/null 2>&1 && [ -s "$UKA_TMP"/ddd.txt ]; then
+ return
+ fi
+ # No bin_utils with block_finder (an older build) or it found nothing: the shell loops
+ becap_shell
+ return
+}
+
+ # The slow way, with the busybox tools only
+ becap_shell()
+{
  busybox find /dev/block ! -iname 'userdata' -type l | busybox grep 'by-name' | while read p
 do
 busybox blockdev --getsize64 $(busybox readlink $p) >/dev/null 2>&1

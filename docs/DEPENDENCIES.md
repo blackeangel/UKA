@@ -173,7 +173,7 @@ The checksums of `abr`, `sdat-tools` and the three erofs tools are in `binary/VE
 | `zstd64` | decompress `.zst`, `.lz4`, `.xz`, `.lzma`, `.gz` files (`52_tools_images`) | 3 sites in 2 files: 52_tools_images, unpack_img | zstd 1.5.2, built with lzma, lz4 and zlib | static |
 | `file` | file type by `binary/magic` (`52_tools_images`) | 1 sites in 1 file: 52_tools_images | not recorded | static |
 | `openssl` | generate AVB keys (`genpkey`); also run by `avbtool.py` | 5 sites in 5 files: 51_tools_avb, pack_img, pack_img_e2fsdroid, pack_img_erofs, and 1 more | OpenSSL 3.0.12 | dynamic |
-| `bin_utils` | find the offset of a byte pattern in an image (`foffset`), write a key into it (`writekey`) | 4 sites in 3 files: rem_key, extract_key, unpack_img | not recorded | static |
+| `bin_utils` | find the offset of a byte pattern in an image (`foffset`), write a key into it (`writekey`), list the partitions of the phone (`block_finder`, menu 3 of `mmm`) | 5 sites in 4 files: rem_key, extract_key, unpack_img, mmm | blackeangel/utils (multi-call) | static |
 | `xxd` | read fields at fixed offsets (AVB key offset and size, sparse header), carve bytes out | 12 sites in 5 files: 34_sdat, pack_img, extract_key, rem_key, and 1 more | Vim xxd V1.10 27oct98 | dynamic |
 | `otadump7x64` | `payload.bin` extractor (preferred) | 1 sites in 1 file: 53_tools_firmware | crazystylus/otadump, Rust | dynamic |
 | `payload-dumper` | `payload.bin` extractor, the "old method" fallback | 1 sites in 1 file: 53_tools_firmware | ssut/payload-dumper-go, Go | static |
