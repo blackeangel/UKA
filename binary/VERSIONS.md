@@ -56,5 +56,5 @@ Not shipped on purpose: `fsck.erofs` and `erofsfuse` (nothing in UKA called them
     with the Go tool on thousands of random trees). `binary/perm_fs` finds out if the build has the
     function with `perm_fs --license`; if not, the old `perm-fs.android` does the job.
   * `foffset`, `writekey` (`unpack_img`, `extract_key`, `rem_key`): as before.
-  * `perm_fs` needs a build of blackeangel/utils from the `perm-fs` change (C++26: NDK r27 or
-    newer), aarch64, static.
+  * `perm_fs` needs a build of blackeangel/utils `main` from 2026-12-21 or later (pull request 1;
+    C++26: NDK r27 or newer), aarch64, static.
