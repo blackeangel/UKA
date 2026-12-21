@@ -4,7 +4,7 @@ clear
 
 config="config/${pack_d}"
 
-if [ "${config_e2fs}" == "1" ]; then
+if [ "${config_e2fs:-}" = "1" ]; then
    file_config="${config}/${pack_d}_fs_config_e2fsdroid"
 else
    file_config="${config}/${pack_d}_fs_config"
@@ -13,9 +13,25 @@ fi
 echo
 printf ".....$M_perm_checking\n" "${pack_d}"
 
-if ! perm-fs.android "${pack_d}" "${file_config}"; then
-   return 1
+# The work is done by `bin_utils perm_fs` (blackeangel/utils, C++26 port of perm-fs): the folder is
+# read on all cores and the computed defaults are kept in <name>_perm-fs.cache, so a second run
+# is nearly instant. A bin_utils without it (an older build) answers "Wrong function name is
+# specified!", and then the old Go tool perm-fs.android does the same job, slower. The probe
+# (`perm_fs --license`) changes nothing and succeeds only where the function exists; its result
+# is kept for the rest of the session.
+if [ -z "${perm_fs_native:-}" ]; then
+   if "$UKA_BIN"/bin_utils perm_fs --license > /dev/null 2>&1; then
+      perm_fs_native=1
+   else
+      perm_fs_native=0
+   fi
 fi
+
+if [ "${perm_fs_native}" = 1 ]; then
+   "$UKA_BIN"/bin_utils perm_fs "${pack_d}" "${file_config}"
+else
+   perm-fs.android "${pack_d}" "${file_config}"
+fi || return 1
 
 unset config_e2fs
 clear

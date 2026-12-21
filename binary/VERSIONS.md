@@ -42,3 +42,19 @@ Not shipped on purpose: `fsck.erofs` and `erofsfuse` (nothing in UKA called them
     had no `xattr_filter`. With that, an untouched folder packs back to the same bytes
     (checked on an LZ4HC image with `-C 65536`, with and without the filter).
   * `dump.erofs -s IMG` is used for that one check.
+* **bin_utils** (github.com/blackeangel/utils, multi-call: `bin_utils FUNCTION ...`). The file in
+  this repository is an older build: it has `block_finder`, it does not have `perm_fs`. Both are
+  optional for UKA, the scripts fall back when a function is missing.
+  * `bin_utils block_finder OUT.txt` (`mmm`, menu "Search for partitions"): the list of the
+    partitions of the phone in one process. Without it the busybox loops of `becap_shell` run.
+  * `bin_utils perm_fs FOLDER FS_CONFIG` (`binary/perm_fs`, before every image build): the C++26
+    port of perm-fs. It reads the folder on all cores and keeps the computed default permissions in
+    `config/<name>/<name>_perm-fs.cache` (the `.gob` file of the Go tool is not used), so the second
+    run is nearly instant. Measured on an x86_64 PC with 2 cores, 200 000 files in the page cache:
+    about 0.15 s, where the Go tool needs 15-18 s the first time and 0.7 s afterwards (not measured
+    on a phone: there both numbers depend on the storage). The result is the same fs_config (compared
+    with the Go tool on thousands of random trees). `binary/perm_fs` finds out if the build has the
+    function with `perm_fs --license`; if not, the old `perm-fs.android` does the job.
+  * `foffset`, `writekey` (`unpack_img`, `extract_key`, `rem_key`): as before.
+  * `perm_fs` needs a build of blackeangel/utils from the `perm-fs` change (C++26: NDK r27 or
+    newer), aarch64, static.

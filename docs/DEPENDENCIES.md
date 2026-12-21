@@ -156,7 +156,7 @@ The checksums of `abr`, `sdat-tools` and the three erofs tools are in `binary/VE
 | `mke2fs` | create an ext image (build step) | generated command lines | e2fsprogs, library v1.45.4-867-g4bc58792 | static |
 | `e2fsdroid` | fill an ext image from a folder with fs_config and file_contexts (build step) | generated command lines | library android-t-qpr1-beta-2-gpl-317-gf5bb4815 | static |
 | `make_ext4fs` | tries to build an ext4 image of a given size (the size search in `10_common`); also written into build command lines | 3 sites in 2 files: 10_common, mmm | not recorded | static |
-| `perm-fs.android` | make the `fs_config` list for a folder (`perm_fs`) | 1 sites in 1 file: perm_fs | not recorded | static |
+| `perm-fs.android` | make the `fs_config` list for a folder (`perm_fs`); only the fallback now, `bin_utils perm_fs` does it when the build has that function | 1 sites in 1 file: perm_fs | not recorded | static |
 | `dump.erofs` | read the superblock and its features (`-s`) | 1 sites in 1 file: unpack_img_erofs | blackeangel/erofs-tools, erofs-utils v1.9.4-gf36cadb5 | static |
 | `extract.erofs` | unpack an EROFS image | 1 sites in 1 file: unpack_img_erofs | blackeangel/erofs-tools, erofs-utils v1.9.4-gf36cadb5 | static |
 | `mkfs.erofs` | build an EROFS image (build step) | generated command lines | blackeangel/erofs-tools, erofs-utils v1.9.4-gf36cadb5 | static |
@@ -173,7 +173,7 @@ The checksums of `abr`, `sdat-tools` and the three erofs tools are in `binary/VE
 | `zstd64` | decompress `.zst`, `.lz4`, `.xz`, `.lzma`, `.gz` files (`52_tools_images`) | 3 sites in 2 files: 52_tools_images, unpack_img | zstd 1.5.2, built with lzma, lz4 and zlib | static |
 | `file` | file type by `binary/magic` (`52_tools_images`) | 1 sites in 1 file: 52_tools_images | not recorded | static |
 | `openssl` | generate AVB keys (`genpkey`); also run by `avbtool.py` | 5 sites in 5 files: 51_tools_avb, pack_img, pack_img_e2fsdroid, pack_img_erofs, and 1 more | OpenSSL 3.0.12 | dynamic |
-| `bin_utils` | find the offset of a byte pattern in an image (`foffset`), write a key into it (`writekey`), list the partitions of the phone (`block_finder`, menu 3 of `mmm`) | 5 sites in 4 files: rem_key, extract_key, unpack_img, mmm | blackeangel/utils (multi-call) | static |
+| `bin_utils` | find the offset of a byte pattern in an image (`foffset`), write a key into it (`writekey`), list the partitions of the phone (`block_finder`, menu 3 of `mmm`), make the `fs_config` list for a folder (`perm_fs`, the C++26 port of perm-fs) | 7 sites in 5 files: perm_fs, rem_key, extract_key, unpack_img, and 1 more | blackeangel/utils (multi-call) | static |
 | `xxd` | read fields at fixed offsets (AVB key offset and size, sparse header), carve bytes out | 12 sites in 5 files: 34_sdat, pack_img, extract_key, rem_key, and 1 more | Vim xxd V1.10 27oct98 | dynamic |
 | `otadump7x64` | `payload.bin` extractor (preferred) | 1 sites in 1 file: 53_tools_firmware | crazystylus/otadump, Rust | dynamic |
 | `payload-dumper` | `payload.bin` extractor, the "old method" fallback | 1 sites in 1 file: 53_tools_firmware | ssut/payload-dumper-go, Go | static |
