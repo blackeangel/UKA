@@ -15,6 +15,7 @@ part of the module (`tools/build-zip.sh` does not pack it).
 | `erofs-roundtrip.sh` | tree -> mkfs.erofs (lz4hc, not compressed) -> menu unpack -> erofs to erofs must give the image that went in, byte for byte; erofs to ext4; ext4 to erofs; the setuid bit must survive |
 | `partition-search.sh` | menu 3 "Search for partitions" (`becap` in `binary/mmm`) on a fake `/dev/block` and `/sys/class/block` in a chroot: the list from `bin_utils block_finder`, the shell loops it falls back to, both must give the same names and sizes; the aarch64 `binary/bin_utils` of the module is run too if qemu-user is installed. Needs root; exit 77 when it cannot run |
 | `perm-fs-wrapper.sh` | `binary/perm_fs` (the "checking fs_config" step of the pack scripts) under mksh, bash and dash: `bin_utils perm_fs` does the work, an old `bin_utils` (answers "Wrong function name is specified!") sends it to `perm-fs.android`, the probe runs once per session, `config_e2fs=1` picks the e2fsdroid config, a failing tool makes the wrapper return 1; with the real tools the fs_config, log and cache are the expected ones. No root needed |
+| `sdat-wrapper.sh` | the `.dat` / `.br` helpers of `binary/menu.d/34_sdat.sh` and `binary/konvert_dat_br` under mksh, bash and dash: `bin_utils sdat-tools` and `bin_utils brotli` do the work, an old `bin_utils` sends it to `sdat-tools` and `brotli`, the probe runs once per session, a failing tool leaves no half-written image; with the real tools images go to `.new.dat[.br]` and back unchanged and both ways write the same files. No root needed |
 | `gen_tree.py` | a reproducible Android-like partition tree (setuid, capabilities, symlinks incl. dangling, hard link, empty file, 8 MiB sparse file, non-ASCII name; `NOUNI=1`, `NOHL=1` leave the last two out) with `file_contexts` and `fs_config` |
 | `treesig.py` | one line per file / directory / link of a tree (type, path, size, sha256, mode, link target): two trees are the same if the lists are the same |
 | `sdat_py.py` | an independent encoder and decoder of `new.dat` + `transfer.list` (v1-v4; new, zero, erase), to check what sdat-tools and menu 5 / 8 produce without using them |
@@ -30,6 +31,7 @@ tests/linux/ext4-roundtrip.sh
 tests/linux/erofs-roundtrip.sh
 sudo tests/linux/partition-search.sh               # chroot: needs root; also needs busybox and bin_utils in UKA_LX_TOOLS
 tests/linux/perm-fs-wrapper.sh                     # no root; the cases with real tools need bin_utils with perm_fs (and perm-fs.android) in UKA_LX_TOOLS
+tests/linux/sdat-wrapper.sh                        # no root; the cases with real tools need bin_utils with sdat-tools (and sdat-tools, brotli) in UKA_LX_TOOLS
 ```
 
 Needs bash, python3, `debugfs` (e2fsprogs), `timeout`. Scratch files go to `$UKA_LX_WORK`
@@ -45,7 +47,7 @@ The names are the ones the scripts call.
 |---|---|
 | e2fsck, e2fsdroid, img2simg, lpdump, lpmake, lpunpack, make_ext4fs, mke2fs, resize2fs, simg2img, tune2fs, brotli, zstd64, xxd, chunk_split, fuser, otadump7x64, sony_dump, awimage, busybox (static 1.36.1), perm-fs.x64 (as `perm-fs.android`), lz4 (AIK-Linux) | UKL v0.18 (x86_64 Linux) |
 | abr, mkfs.erofs, dump.erofs, extract.erofs | the releases of blackeangel/bootimg_repacker and blackeangel/erofs-tools |
-| bin_utils, sdat-tools, f2fs_extract | built from blackeangel/utils (for `perm-fs-wrapper.sh` the build must have `perm_fs`: `main` of blackeangel/utils from 2026-12-21 or later; without it that script runs the stub cases only), blackeangel/sdat-tools, blackeangel/f2fs_unpacker. f2fs_extract with one fix: `xattrSlots()` used `i_inline_xattr_size` also on images without the `flexible_inline_xattr` feature, so a file with a hole at its end came out wrong |
+| bin_utils, sdat-tools, f2fs_extract | built from blackeangel/utils (for `perm-fs-wrapper.sh` the build must have `perm_fs`: `main` of blackeangel/utils from 2026-12-21 or later; without it that script runs the stub cases only; `sdat-wrapper.sh` needs a build with `sdat-tools`, pull request 4), blackeangel/sdat-tools, blackeangel/f2fs_unpacker. f2fs_extract with one fix: `xattrSlots()` used `i_inline_xattr_size` also on images without the `flexible_inline_xattr` feature, so a file with a hole at its end came out wrong |
 | dump.f2fs, mkfs.f2fs, sload.f2fs | built from jaegeuk/f2fs-tools. `write_checkpoint()` (fsck/mount.c) calls `f2fs_finalize_device()`, which closes the device files, and writes the last blocks after that: `sload.f2fs` stops with an assertion (EBADF) at `write_checkpoint:1946`. The test image was made with that call replaced by an fsync loop |
 | mkfs.ubifs, ubinize | built from sigma-star/mtd-utils |
 | ampack | built from 7Ji/ampack |

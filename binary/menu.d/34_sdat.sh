@@ -5,21 +5,54 @@
 # This file is sourced by `menu`; it only defines functions (nothing runs on load).
 # Used by unpack_dat, unpack_br, pack_img_dat, pack_img_br, konvert_img_dat.
 #
-# sdat-tools is one binary with sub-commands (no links needed):
-#   sdat-tools sdat2img -f -t LIST -o OUT.img  IN.new.dat[.br]    (.br is detected by name)
-#   sdat-tools img2sdat -f --format=N [--brotli=L] -o DIR  RAW.img
+# sdat-tools and brotli are functions of bin_utils (blackeangel/utils): one static binary
+# instead of two more that each carry their own brotli, one of them dynamic. A bin_utils without
+# them (an older build) answers "Wrong function name is specified!", and then the separate
+# binaries sdat-tools and brotli do the job. Both take the same arguments either way:
+#   sdat_tools sdat2img -f -t LIST -o OUT.img  IN.new.dat[.br]    (.br is detected by name)
+#   sdat_tools img2sdat -f --format=N [--brotli=L] -o DIR  RAW.img
+#   sdat_brotli -L -f FILE                                         (FILE.br, FILE is kept)
 # img2sdat wants a RAW image whose size is a multiple of 4096 and writes
 #   <name>.new.dat[.br]  <name>.transfer.list  <name>.patch.dat   into DIR,
 # where <name> is the image file name up to its first dot. A sparse image therefore goes
-# through simg2img first (sdat_convert_image does it).
-#
-# The only place that still needs the separate `brotli` binary is konvert_dat_br
+# through simg2img first (sdat_convert_image does it). sdat_brotli is for konvert_dat_br only
 # (recompress an existing .new.dat into .new.dat.br): sdat-tools has no such mode.
 #
-# Functions: sdat_prop, sdat_api_version, sdat_detect_version, sdat_ask_version,
-#            sdat_ask_brotli, sdat_image_kind, sdat_raw_stats, sdat_show_sizes,
-#            sdat_to_img, sdat_convert_image
+# Functions: sdat_in_bin_utils, sdat_tools, sdat_brotli, sdat_prop, sdat_api_version,
+#            sdat_detect_version, sdat_ask_version, sdat_ask_brotli, sdat_image_kind,
+#            sdat_raw_stats, sdat_show_sizes, sdat_to_img, sdat_convert_image
 # ============================================================================
+
+# sdat_in_bin_utils -> succeeds if bin_utils has sdat-tools and brotli. The probe (--version)
+# changes nothing; its answer is kept for the rest of the session.
+sdat_in_bin_utils() {
+  if [ -z "${sdat_native:-}" ]; then
+    if "$UKA_BIN"/bin_utils sdat-tools --version > /dev/null 2>&1; then
+      sdat_native=1
+    else
+      sdat_native=0
+    fi
+  fi
+  [ "$sdat_native" = 1 ]
+}
+
+# sdat_tools sdat2img|img2sdat ARGS...
+sdat_tools() {
+  if sdat_in_bin_utils; then
+    "$UKA_BIN"/bin_utils sdat-tools "$@"
+  else
+    sdat-tools "$@"
+  fi
+}
+
+# sdat_brotli ARGS... (those of the brotli program)
+sdat_brotli() {
+  if sdat_in_bin_utils; then
+    "$UKA_BIN"/bin_utils brotli "$@"
+  else
+    brotli "$@"
+  fi
+}
 
 # sdat_prop KEY FOLDER -> prints KEY's value from FOLDER/build.prop, else from
 # FOLDER/system/build.prop (system-as-root layout); returns 1 if it is nowhere
@@ -155,7 +188,7 @@ sdat_show_sizes() {
 
 # sdat_to_img IN.new.dat[.br] LIST OUT.img -> raw image; no half-written file is left
 sdat_to_img() {
-  if sdat-tools sdat2img -f -t "$2" -o "$3" "$1"; then
+  if sdat_tools sdat2img -f -t "$2" -o "$3" "$1"; then
     return 0
   fi
   rm -f "$3"
@@ -165,7 +198,7 @@ sdat_to_img() {
 # sdat_convert_image IMG DEST [BROTLI_LEVEL] -> DEST.new.dat[.br] DEST.transfer.list DEST.patch.dat
 #   IMG    sparse or raw image (a sparse one is unpacked to a temporary raw image first)
 #   DEST   path of the result without the extension, e.g. /sdcard/out/system
-#   level  given -> DEST.new.dat.br (brotli inside sdat-tools); empty -> DEST.new.dat
+#   level  given -> DEST.new.dat.br (compressed by img2sdat itself); empty -> DEST.new.dat
 # The transfer list format is $dat_ver (default 4). Also sets size_out / size_free
 # (sdat_raw_stats). All work happens in a private folder next to DEST and the finished
 # files are moved out at the end, so a failure leaves nothing half-done behind.
@@ -191,9 +224,9 @@ sdat_convert_image() {
   sdat_raw_stats "$_sc_raw"
 
   if [ -n "$3" ]; then
-    sdat-tools img2sdat -f --format="${dat_ver:-4}" --brotli="$3" -o "$_sc_t" "$_sc_raw"
+    sdat_tools img2sdat -f --format="${dat_ver:-4}" --brotli="$3" -o "$_sc_t" "$_sc_raw"
   else
-    sdat-tools img2sdat -f --format="${dat_ver:-4}" -o "$_sc_t" "$_sc_raw"
+    sdat_tools img2sdat -f --format="${dat_ver:-4}" -o "$_sc_t" "$_sc_raw"
   fi
   _sc_rc=$?
 

@@ -1,14 +1,14 @@
 #!/system/bin/sh
 # Sourced by menu.d/42_build_br.sh ("Convert .dat to .br") with file=<name>.new.dat in the
-# current folder. Recompresses the existing .new.dat into <name>.new.dat.br with brotli;
-# the .new.dat itself is kept. sdat-tools has no such mode (it builds .br from a raw
-# image only), so the separate brotli binary stays for this one job.
+# current folder. Recompresses the existing .new.dat into <name>.new.dat.br with brotli
+# (sdat_brotli of menu.d/34_sdat.sh); the .new.dat itself is kept. sdat-tools has no such
+# mode: it builds .br from a raw image only.
 
  if [ -f ./"$file" ]; then
  sdat_ask_brotli
  echo
  printf ".....$M_br_dat_to_br\n" "$file".br
- if brotli -"$br_level" -f ./"$file"; then
+ if sdat_brotli -"$br_level" -f ./"$file"; then
  echo
  echo ".....$M_br_done"
  echo
